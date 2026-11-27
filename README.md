@@ -1,4 +1,4 @@
-# MapTheGap: Know before you invest
+# MapTheGap: Know before you decide
 
 MapTheGap is a free, open district diagnostic tool for India. It helps government officials, NGOs and corporate CSR teams see where a district stands, what is holding it back, and where an intervention is most likely to make a difference, before they commit money or effort.
 
