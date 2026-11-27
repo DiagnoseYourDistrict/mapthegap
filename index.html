@@ -1,0 +1,284 @@
+<meta charset="utf-8">
+<title>MapTheGap India</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: control bar; map (left) beside place profile (right); then comparison table and trend small multiples */
+:root{
+  --bg:#f5f7f8; --surface:#ffffff; --ink:#17212b; --muted:#5a6572; --line:#dde2e7; --soft:#edf0f3;
+  --accent:#1d6a86; --accent-soft:#e2eff4; --other:#e4e8ec; --pilot:#cfe3ea;
+  --bad:#b8382f; --bad-soft:#fbe9e7; --warn:#a86a00; --warn-soft:#fbf0dc; --good:#2f7d4f; --good-soft:#e5f3ea;
+  --c0:#1d6a86; --c1:#c0582b; --c2:#6a4fa3; --c3:#3d8b3d;
+  --q0:#b8452f; --q1:#e39a6a; --q2:#efe6d2; --q3:#7fb7c7; --q4:#1f6f8b; --qn:#d9dee3;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif; --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#17202a; --ink:#e5eaf0; --muted:#9aa6b3; --line:#2a3541; --soft:#1e2833;
+  --accent:#62b8d4; --accent-soft:#15343f; --other:#26313c; --pilot:#1f4352;
+  --bad:#f07b70; --bad-soft:#3a1f1d; --warn:#e2a843; --warn-soft:#382c14; --good:#6cc490; --good-soft:#17321f;
+  --c0:#62b8d4; --c1:#ec8d5c; --c2:#a891e0; --c3:#7bc47b;
+  --q0:#d9634c; --q1:#a9654a; --q2:#4a4a44; --q3:#3f7f91; --q4:#62b8d4; --qn:#2b3540; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#17202a; --ink:#e5eaf0; --muted:#9aa6b3; --line:#2a3541; --soft:#1e2833;
+  --accent:#62b8d4; --accent-soft:#15343f; --other:#26313c; --pilot:#1f4352;
+  --bad:#f07b70; --bad-soft:#3a1f1d; --warn:#e2a843; --warn-soft:#382c14; --good:#6cc490; --good-soft:#17321f;
+  --c0:#62b8d4; --c1:#ec8d5c; --c2:#a891e0; --c3:#7bc47b;
+  --q0:#d9634c; --q1:#a9654a; --q2:#4a4a44; --q3:#3f7f91; --q4:#62b8d4; --qn:#2b3540; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;padding-block:10px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:17px;margin-right:auto;letter-spacing:-.01em}
+.brand small{display:block;font:400 12px var(--f-body);color:var(--muted)}
+.ctl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctl label,.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+#ind{max-width:330px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:var(--surface);color:var(--ink);padding:5px 10px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+button.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.btn.primary{background:var(--accent);color:var(--surface)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:16px 48px;display:flex;flex-direction:column;gap:28px}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.crumbs button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
+.crumbs span.sep{color:var(--muted)}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.top{grid-template-columns:1fr}}
+.mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+#map{width:100%;height:auto;display:block;aspect-ratio:1/1;max-height:640px}
+#map path{stroke:var(--surface);stroke-width:.6;cursor:pointer;vector-effect:non-scaling-stroke}
+#map path.state-other{fill:var(--other);cursor:default}
+#map path.state-pilot{fill:var(--pilot)}
+#map path.state-pilot:hover,#map path.unit:hover{stroke:var(--ink);stroke-width:1.5}
+#map path.sel{stroke:var(--ink);stroke-width:2.2}
+#map path.ghost{fill:var(--other);cursor:default;stroke:var(--surface)}
+#map text{font:600 11px var(--f-body);fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.maphead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.maphead h2{font:700 17px var(--f-display);margin:0}
+.maphead .note{margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:2px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:13px;padding:5px 8px;border-radius:6px;z-index:20;max-width:260px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel h2{font:800 26px/1.1 var(--f-display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.panel .meta{color:var(--muted);font-size:14px;margin:0}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 92px 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.prow .l{font-size:14px;min-width:0}
+.prow .l small{display:block;color:var(--muted);font-size:12px}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.chip{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;justify-self:end}
+.chip.b{background:var(--bad-soft);color:var(--bad)} .chip.w{background:var(--warn-soft);color:var(--warn)} .chip.g{background:var(--good-soft);color:var(--good)} .chip.n{background:var(--soft);color:var(--muted)}
+.empty{color:var(--muted);font-size:14px}
+section h2.sec{font:800 22px var(--f-display);margin:0;letter-spacing:-.01em}
+.sechead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+.tray{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 6px 3px 10px;font-size:14px}
+.pchip i{width:10px;height:10px;border-radius:50%}
+.pchip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:220px}
+thead th{font-size:13px;position:sticky;top:0;background:var(--surface)}
+td.best{font-weight:700;color:var(--good)} td.worst{font-weight:700;color:var(--bad)}
+tr.theme td{background:var(--soft);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.trendctl{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
+.trendctl select{max-width:260px}
+.multiples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.multiples{grid-template-columns:1fr}}
+.mult{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.mult h3{font:700 15px var(--f-display);margin:0}
+.mult .src{font-size:12px;color:var(--muted)}
+.mult svg{width:100%;height:auto;display:block}
+.mult svg text{font:11px var(--f-body);fill:var(--muted)}
+.foot{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-width:90ch;border-top:1px solid var(--line);padding-top:14px}
+a{color:var(--accent)}
+.note{font-size:12px;color:var(--muted)}
+.loading{padding:40px 0;color:var(--muted)}
+</style>
+
+<header class="bar"><div class="wrap">
+  <div class="brand">MapTheGap<small>Know before you invest · Pilot: Assam, Bihar, Chhattisgarh, Jharkhand, Odisha</small></div>
+  <div class="ctl"><label for="theme">Theme</label><select id="theme"></select></div>
+  <div class="ctl"><label for="ind">Indicator on the map</label><select id="ind"></select></div>
+  <div class="ctl"><span class="lbl" id="lvl-l">Map units</span><div class="seg" role="group" aria-labelledby="lvl-l"><button id="lv-d" aria-pressed="true">Districts</button><button id="lv-s" aria-pressed="false">Sub-districts</button></div></div>
+</div></header>
+
+<main class="wrap">
+  <nav class="crumbs" id="crumbs" aria-label="Map level"></nav>
+  <div class="top">
+    <div class="mapbox">
+      <div class="maphead"><h2 id="maptitle">India</h2><span class="note" id="mapnote"></span></div>
+      <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="panel" id="panel"><p class="loading">Loading data…</p></aside>
+  </div>
+
+  <section>
+    <div class="sechead"><h2 class="sec">Compare places</h2><div class="tray" id="tray"></div><span class="note">Up to 4. Click a place on the map, then "Add to comparison".</span>
+      <div class="ctl" style="margin-left:auto"><label for="ctheme">Themes in table</label><select id="ctheme"></select></div></div>
+    <div class="tablewrap"><table id="ctable"></table></div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2 class="sec">How have they changed?</h2><span class="note">Pick up to 4 indicators. Each chart shows every year the source has, for the places above.</span></div>
+    <div class="trendctl" id="trendctl"></div>
+    <div class="multiples" id="mults"></div>
+  </section>
+
+  <div class="foot">
+    <div><b>Boundaries.</b> Maps and long-run series use the 640 districts and 5,969 sub-districts (tehsils, blocks, talukas) of Census 2011, as harmonised by SHRUG, so the same area is compared over time. Districts created after 2011 sit inside their 2011 parent district. NFHS health figures are matched to 2011 districts by name; <span id="newd"></span> newer districts have NFHS figures that are not shown here.</div>
+    <div><b>Sources.</b> Population Census 1991, 2001, 2011; Economic Census 1990, 1998, 2005, 2013; Socio-Economic and Caste Census 2012; Mission Antyodaya 2020; DMSP and VIIRS night lights; all via <a href="https://www.devdatalab.org/shrug_download/" target="_blank" rel="noopener">SHRUG 2.2 (Development Data Lab, CC BY-NC-SA 4.0)</a>. Health: <a href="https://dhsprogram.com/publications/publication-OF43-Other-Fact-Sheets.cfm" target="_blank" rel="noopener">NFHS-4 and NFHS-5 district fact sheets (MoHFW / IIPS)</a>. Each district panel links to its own fact sheet.</div>
+    <div><b>Read with care.</b> Economic Census rounds differ in coverage, so some jumps between rounds are partly measurement. Night lights are a proxy for activity, and the two satellite series are not comparable. Mission Antyodaya figures cover rural villages only. Signals compare a place with the same kind of unit across the five pilot states; they show where to look, not why.</div>
+  </div>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+const ST={'10':'Bihar','18':'Assam','20':'Jharkhand','21':'Odisha','22':'Chhattisgarh'};
+const THEMES=['Health','Education','Jobs and livelihoods','Industry and enterprise','Agriculture and livestock','Infrastructure','Growth','Population'];
+const S={meta:null,dd:null,geoS:null,geoD:null,sub:{},subGeo:{},view:'india',state:null,district:null,level:'d',theme:'Education',ind:'flit',sel:null,cmp:['10-230','20-364','21-386','22-410'],trend:['flit','farmw','nfjobs','nl_dmsp'],ctheme:'all'};
+const $=s=>document.querySelector(s); const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const IND=id=>S.meta.indicators.find(i=>i.id===id);
+const levelOf=id=>id.split('-').length===3?'s':'d';
+function fmt(v,u){ if(v==null) return '—'; if(u==='people') return Math.round(v).toLocaleString('en-IN'); if(u==='Rs') return '₹'+Math.round(v).toLocaleString('en-IN');
+  return Math.abs(v)>=1000?Math.round(v).toLocaleString('en-IN'):(Math.abs(v)>=100?v.toFixed(0):v.toFixed(1)); }
+const unitSfx=u=>u==='%'||u==='% of villages'?'%':'';
+const ylab=(y,id)=>(id&&id[0]==='h'&&/^h\d/.test(id)&&S.meta.year_labels[y])||y;
+function seriesOf(ind,pid){ const L=levelOf(pid); const src=L==='d'?S.dd:(S.sub[pid.slice(0,2)]||{}); return (src[ind]||{})[pid]||null; }
+function latest(ind,pid){ const s=seriesOf(ind,pid); if(!s) return null; const ys=Object.keys(s).sort(); const y=ys[ys.length-1]; return {y,v:s[y],first:ys.length>1?{y:ys[0],v:s[ys[0]]}:null}; }
+function nameOf(pid){ const L=levelOf(pid); if(L==='d') return S.meta.districts[pid].n; const f=(S.subGeo[pid.slice(0,2)]||{features:[]}).features.find(f=>f.properties.id===pid); return f?f.properties.subdistrict_name:pid; }
+function parentOf(pid){ const L=levelOf(pid); const st=ST[pid.slice(0,2)]; return L==='d'?st:(S.meta.districts[pid.slice(0,6)]?.n+', '+st); }
+// ranking among same-level units across all pilot states (latest year of each)
+function pool(ind,L,yr){ const out=[]; if(L==='d'){ const m=S.dd[ind]||{}; for(const p in m){ const v=m[p][yr]; if(v!=null) out.push(v);} } else { for(const c in S.sub){ const m=(S.sub[c][ind]||{}); for(const p in m){ const v=m[p][yr]; if(v!=null) out.push(v);} } } return out; }
+function signal(ind,pid){ const I=IND(ind); const l=latest(ind,pid); if(!l||!I.dir) return null; const P=pool(ind,levelOf(pid),l.y); if(P.length<5) return null;
+  const better=P.filter(x=>I.dir>0?x>l.v:x<l.v).length; return {share:better/(P.length-1),rank:better+1,n:P.length}; }
+function chip(s){ if(!s) return '<span class="chip n">Context</span>'; if(s.share>=.8) return '<span class="chip b">Worst fifth</span>'; if(s.share>=.6) return '<span class="chip w">Below most</span>'; if(s.share<=.2) return '<span class="chip g">Best fifth</span>'; return '<span class="chip n">Middle</span>'; }
+
+// ---------------- map ----------------
+const svg=d3.select('#map'), W=600,H=600; const gRoot=svg.append('g');
+const tip=$('#tip');
+function showTip(e,html){ tip.innerHTML=html; tip.hidden=false; const x=Math.min(e.clientX+12,innerWidth-270); tip.style.left=x+'px'; tip.style.top=(e.clientY+12)+'px'; }
+function hideTip(){ tip.hidden=true; }
+function colorScale(ind,vals){ const I=IND(ind); const q=d3.scaleQuantile().domain(vals).range([0,1,2,3,4]); const cols=['--q0','--q1','--q2','--q3','--q4'].map(css); const neutral=['--q2','--q3','--q3','--q4','--q4'].map(css);
+  return v=> v==null?css('--qn'): (I.dir===0? d3.interpolateRgb(css('--q2'),css('--q4'))(q(v)/4) : cols[I.dir>0?q(v):4-q(v)]); }
+async function ensureSub(code){ if(!S.subGeo[code]){ const [g,d]=await Promise.all([fetch('geo_subdist_'+code+'.json').then(r=>r.json()),fetch('data_s_'+code+'.json').then(r=>r.json())]); S.subGeo[code]=g; S.sub[code]=d; } }
+async function drawMap(){
+  gRoot.selectAll('*').remove(); hideTip();
+  const I=IND(S.ind); let feats, units, fitTo, ghost=[];
+  if(S.view==='india'){
+    fitTo={type:'FeatureCollection',features:S.geoS.features};
+    const proj=d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],fitTo), path=d3.geoPath(proj);
+    gRoot.selectAll('path').data(S.geoS.features).join('path').attr('d',path).attr('class',d=>d.properties.pilot?'state-pilot':'state-other')
+      .on('mousemove',(e,d)=>showTip(e, d.properties.pilot? `<b>${d.properties.state_name}</b><br>Click to open its districts` : `${d.properties.state_name}<br>Not in the pilot yet`)).on('mouseleave',hideTip)
+      .on('click',(e,d)=>{ if(d.properties.pilot) go('state',d.properties.pc11_state_id); });
+    gRoot.selectAll('text').data(S.geoS.features.filter(f=>f.properties.pilot)).join('text').attr('x',d=>path.centroid(d)[0]).attr('y',d=>path.centroid(d)[1]).attr('text-anchor','middle').text(d=>d.properties.state_name);
+    $('#maptitle').textContent='India'; $('#mapnote').textContent='Pilot states are shaded. Click one.'; $('#legend').innerHTML=''; crumbs(); return;
+  }
+  const wantSub = S.level==='s' && I.level==='ds';
+  if(S.view==='state'){
+    if(wantSub){ await ensureSub(S.state); feats=S.subGeo[S.state].features; } else feats=S.geoD.features.filter(f=>f.properties.pc11_state_id===S.state);
+    fitTo={type:'FeatureCollection',features:S.geoD.features.filter(f=>f.properties.pc11_state_id===S.state)};
+  } else { // district view: its sub-districts
+    await ensureSub(S.state);
+    feats = I.level==='ds'? S.subGeo[S.state].features.filter(f=>f.properties.id.startsWith(S.district+'-')) : S.geoD.features.filter(f=>f.properties.id===S.district);
+    fitTo={type:'FeatureCollection',features:S.geoD.features.filter(f=>f.properties.id===S.district)};
+    ghost=S.geoD.features.filter(f=>f.properties.pc11_state_id===S.state && f.properties.id!==S.district);
+  }
+  const proj=d3.geoMercator().fitExtent([[10,10],[W-10,H-10]],fitTo), path=d3.geoPath(proj);
+  const val=f=>{ const l=latest(S.ind,f.properties.id); return l?l.v:null; };
+  const vals=feats.map(val).filter(v=>v!=null); const col=vals.length?colorScale(S.ind,vals):()=>css('--qn');
+  gRoot.selectAll('path.ghost').data(ghost).join('path').attr('class','ghost').attr('d',path);
+  gRoot.selectAll('path.unit').data(feats).join('path').attr('class',d=>'unit'+(S.sel===d.properties.id?' sel':'')).attr('d',path).attr('fill',d=>col(val(d)))
+    .on('mousemove',(e,d)=>{ const l=latest(S.ind,d.properties.id); showTip(e,`<b>${d.properties.district_name||d.properties.subdistrict_name}</b><br>${I.label}: ${l?fmt(l.v,I.unit)+unitSfx(I.unit)+' ('+ylab(l.y,S.ind)+')':'no data'}`); })
+    .on('mouseleave',hideTip).on('click',(e,d)=>select(d.properties.id));
+  gRoot.selectAll('path.sel').raise();
+  const titlePlace = S.view==='state'?ST[S.state]:S.meta.districts[S.district].n;
+  $('#maptitle').textContent=titlePlace+': '+I.label;
+  const yrs=[...new Set(feats.map(f=>latest(S.ind,f.properties.id)?.y).filter(Boolean))];
+  $('#mapnote').textContent=(yrs.length?ylab(yrs.sort().pop(),S.ind):'')+(S.level==='s'&&I.level==='d'?' · District data only':'')+(wantSub||S.view==='district'?' · Sub-districts':' · Districts');
+  // legend
+  if(vals.length){ const q=d3.scaleQuantile().domain(vals).range([0,1,2,3,4]).quantiles(); const lo=d3.min(vals),hi=d3.max(vals); const edges=[lo,...q,hi];
+    const order = I.dir<0?[4,3,2,1,0]:[0,1,2,3,4];
+    $('#legend').innerHTML=(I.dir===0?'':`<span>${I.dir>0?'Lower is worse':'Higher is worse'}:</span>`)+edges.slice(0,5).map((e,k)=>`<span><i style="background:${I.dir===0?d3.interpolateRgb(css('--q2'),css('--q4'))(k/4):css('--q'+(I.dir>0?k:4-k))}"></i>${fmt(e,I.unit)}–${fmt(edges[k+1],I.unit)}</span>`).join('')+`<span><i style="background:var(--qn)"></i>No data</span>`;
+  } else $('#legend').innerHTML='<span>No data for this indicator at this level.</span>';
+  crumbs();
+}
+function crumbs(){ const c=[`<button data-go="india">India</button>`]; if(S.state) c.push(`<span class="sep">›</span>`+(S.view==='state'?`<b>${ST[S.state]}</b>`:`<button data-go="state">${ST[S.state]}</button>`)); if(S.view==='district') c.push(`<span class="sep">›</span><b>${S.meta.districts[S.district].n}</b>`);
+  $('#crumbs').innerHTML=c.join(' '); $('#crumbs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.go, b.dataset.go==='state'?S.state:null)); }
+async function go(view,arg){ S.view=view; if(view==='india'){S.state=null;S.district=null;} if(view==='state'){S.state=arg||S.state;S.district=null;} if(view==='district'){S.district=arg;S.state=arg.slice(0,2);} await drawMap(); }
+async function select(pid){ S.sel=pid; if(levelOf(pid)==='s') await ensureSub(pid.slice(0,2)); renderPanel(); d3.selectAll('#map path.unit').classed('sel',d=>d.properties.id===pid); d3.selectAll('#map path.sel').raise(); }
+
+// ---------------- panel ----------------
+function renderPanel(){
+  const pid=S.sel; const P=$('#panel');
+  if(!pid){ P.innerHTML=`<h2>Pick a place</h2><p class="meta">Click a pilot state on the map, then a district or sub-district. Its figures for the chosen theme appear here.</p><p class="note">The map colours each place by the indicator chosen at the top. Use "Sub-districts" to see blocks and tehsils.</p>`; return; }
+  const L=levelOf(pid); const inds=S.meta.indicators.filter(i=>i.theme===S.theme && (L==='d'||i.level==='ds'));
+  const pop=latest('pop',pid); const pdf=L==='d'?S.meta.districts[pid].pdf:null;
+  let h=`<div><h2>${nameOf(pid)}</h2><p class="meta">${L==='d'?'District':'Sub-district'} · ${parentOf(pid)}${pop?' · '+fmt(pop.v,'people')+' people (2011)':''}</p></div>`;
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap">${L==='d'?`<button class="btn" id="b-sub">Show its sub-districts</button>`:''}<button class="btn primary" id="b-add" ${S.cmp.includes(pid)||S.cmp.length>=4?'disabled':''}>${S.cmp.includes(pid)?'In comparison':'Add to comparison'}</button></div>`;
+  h+=`<div class="lbl">${S.theme} · latest year, with signal among all ${L==='d'?'districts':'sub-districts'} in the pilot</div><div>`;
+  if(!inds.length) h+=`<p class="empty">${S.theme} data is available for districts only. Pick the district to see it.</p>`;
+  for(const i of inds){ const l=latest(i.id,pid); const sg=signal(i.id,pid);
+    const ch = l&&l.first? (l.v-l.first.v) : null;
+    h+=`<div class="prow"><div class="l">${i.label}<small>${l?ylab(l.y,i.id):'no data'}${l&&l.first?' · '+(ch>0?'+':'')+fmt(ch,i.unit)+' since '+ylab(l.first.y,i.id):''}${sg?' · rank '+sg.rank+' of '+sg.n:''}</small></div><div class="num">${l?fmt(l.v,i.unit)+unitSfx(i.unit):'—'}</div>${chip(sg)}</div>`; }
+  h+=`</div><p class="note">${pdf?`Health figures: <a href="${pdf}" target="_blank" rel="noopener">NFHS-5 fact sheet for ${nameOf(pid)} (PDF)</a>. `:''}Other figures: SHRUG 2.2 tables built from the official sources listed at the foot of the page.</p>`;
+  P.innerHTML=h;
+  const bs=$('#b-sub'); if(bs) bs.onclick=()=>go('district',pid);
+  $('#b-add').onclick=()=>{ if(!S.cmp.includes(pid)&&S.cmp.length<4){ S.cmp.push(pid); renderCompare(); renderTrends(); renderPanel(); } };
+}
+
+// ---------------- compare ----------------
+const CC=['--c0','--c1','--c2','--c3'];
+function renderCompare(){
+  $('#tray').innerHTML=S.cmp.map((p,k)=>`<span class="pchip"><i style="background:var(${CC[k]})"></i>${nameOf(p)} <span class="note">${levelOf(p)==='d'?ST[p.slice(0,2)]:'sub-district'}</span><button aria-label="Remove ${nameOf(p)}" data-p="${p}">×</button></span>`).join('')||'<span class="note">No places yet.</span>';
+  $('#tray').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.cmp=S.cmp.filter(x=>x!==b.dataset.p); renderCompare(); renderTrends(); renderPanel(); });
+  const themes = S.ctheme==='all'?THEMES:[S.ctheme];
+  let h=`<thead><tr><th>Indicator</th>${S.cmp.map((p,k)=>`<th><span style="color:var(${CC[k]})">●</span> ${nameOf(p)}</th>`).join('')}</tr></thead><tbody>`;
+  for(const t of themes){ const inds=S.meta.indicators.filter(i=>i.theme===t); h+=`<tr class="theme"><td colspan="${S.cmp.length+1}">${t}</td></tr>`;
+    for(const i of inds){ const ls=S.cmp.map(p=>latest(i.id,p)); const vs=ls.map(l=>l?l.v:null).filter(v=>v!=null);
+      const best= i.dir? (i.dir>0?Math.max(...vs):Math.min(...vs)) : null, worst= i.dir? (i.dir>0?Math.min(...vs):Math.max(...vs)) : null;
+      h+=`<tr><td>${i.label} <span class="note">${i.unit==='people'?'':'('+i.unit+')'}</span></td>${ls.map(l=>`<td class="num ${vs.length>1&&l&&l.v===best?'best':''} ${vs.length>1&&l&&l.v===worst?'worst':''}">${l?fmt(l.v,i.unit)+' <span class="note">'+ylab(l.y,i.id)+'</span>':'<span class="note">'+(i.level==='d'?'district only':'—')+'</span>'}</td>`).join('')}</tr>`; } }
+  $('#ctable').innerHTML=h+'</tbody>';
+}
+
+// ---------------- trends ----------------
+function renderTrendCtl(){ const multi=S.meta.indicators.filter(i=>i.id!=='pop'&&(()=>{ for(const p in (S.dd[i.id]||{})) return Object.keys(S.dd[i.id][p]).length>1; return false; })());
+  $('#trendctl').innerHTML=[0,1,2,3].map(k=>`<div class="ctl"><label for="tr${k}">Chart ${k+1}</label><select id="tr${k}">${THEMES.map(t=>{ const o=multi.filter(i=>i.theme===t); return o.length?`<optgroup label="${t}">${o.map(i=>`<option value="${i.id}" ${S.trend[k]===i.id?'selected':''}>${i.label}</option>`).join('')}</optgroup>`:''; }).join('')}</select></div>`).join('');
+  [0,1,2,3].forEach(k=>$('#tr'+k).onchange=e=>{ S.trend[k]=e.target.value; renderTrends(); }); }
+function renderTrends(){
+  $('#mults').innerHTML=S.trend.map(id=>{ const I=IND(id); const ser=S.cmp.map(p=>({p,s:seriesOf(id,p)})).filter(x=>x.s);
+    const pts=ser.flatMap(x=>Object.entries(x.s).map(([y,v])=>[+y,v])); if(!pts.length) return `<div class="mult"><h3>${I.label}</h3><p class="empty">No series for these places${I.level==='d'?' (district-level indicator)':''}.</p></div>`;
+    const w=520,h=220,m={l:44,r:12,t:10,b:26}; const xs=d3.extent(pts,d=>d[0]); const ys=d3.extent(pts,d=>d[1]); const pad=(ys[1]-ys[0])*.1||1;
+    const x=d3.scaleLinear().domain(xs[0]===xs[1]?[xs[0]-1,xs[1]+1]:xs).range([m.l,w-m.r]); const y=d3.scaleLinear().domain([Math.max(0,ys[0]-pad),ys[1]+pad]).nice().range([h-m.b,m.t]);
+    const yt=y.ticks(4), xt=[...new Set(pts.map(d=>d[0]))].sort((a,b)=>a-b); const xtShow = xt.length>8? xt.filter((v,i)=>i%Math.ceil(xt.length/7)===0||i===xt.length-1):xt;
+    let g=yt.map(t=>`<line x1="${m.l}" x2="${w-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${fmt(t,I.unit)}</text>`).join('');
+    g+=xtShow.map(t=>`<text x="${x(t)}" y="${h-8}" text-anchor="middle">${ylab(String(t),id)}</text>`).join('');
+    ser.forEach(({p,s})=>{ const k=S.cmp.indexOf(p); const d=Object.entries(s).map(([yy,v])=>[+yy,v]).sort((a,b)=>a[0]-b[0]); const c=`var(${CC[k]})`;
+      g+=`<path d="${d3.line().x(q=>x(q[0])).y(q=>y(q[1]))(d)}" fill="none" stroke="${c}" stroke-width="2.2"/>`+d.map(q=>`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${d.length>12?2:3.5}" fill="${c}"><title>${nameOf(p)}, ${ylab(String(q[0]),id)}: ${fmt(q[1],I.unit)}</title></circle>`).join('');
+      const last=d[d.length-1]; });
+    return `<div class="mult"><h3>${I.label}</h3><div class="src">${I.unit==='people'?'':I.unit+' · '}${I.source}${I.note?' · '+I.note:''}</div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${I.label} over time">${g}</svg></div>`; }).join('');
+}
+
+// ---------------- controls ----------------
+function fillInd(){ const opts=S.meta.indicators.filter(i=>i.theme===S.theme); if(!opts.some(i=>i.id===S.ind)) S.ind=opts[0].id;
+  $('#ind').innerHTML=opts.map(i=>`<option value="${i.id}" ${i.id===S.ind?'selected':''}>${i.label}${i.level==='d'?' (districts)':''}</option>`).join(''); }
+Promise.all(['meta.json','data_d.json','geo_states.json','geo_districts.json'].map(f=>fetch(f).then(r=>r.json()))).then(async ([m,dd,gs,gd])=>{
+  S.meta=m; S.dd=dd; S.geoS=gs; S.geoD=gd; $('#newd').textContent=m.nfhs_new_districts.length;
+  $('#theme').innerHTML=THEMES.map(t=>`<option ${t===S.theme?'selected':''}>${t}</option>`).join('');
+  $('#ctheme').innerHTML='<option value="all">All themes</option>'+THEMES.map(t=>`<option>${t}</option>`).join('');
+  fillInd();
+  $('#theme').onchange=e=>{ S.theme=e.target.value; fillInd(); drawMap(); renderPanel(); };
+  $('#ind').onchange=e=>{ S.ind=e.target.value; drawMap(); };
+  $('#ctheme').onchange=e=>{ S.ctheme=e.target.value; renderCompare(); };
+  const setL=l=>{ S.level=l; $('#lv-d').setAttribute('aria-pressed',l==='d'); $('#lv-s').setAttribute('aria-pressed',l==='s'); drawMap(); };
+  $('#lv-d').onclick=()=>setL('d'); $('#lv-s').onclick=()=>setL('s');
+  S.sel='20-364'; await go('state','20'); renderPanel(); renderCompare(); renderTrendCtl(); renderTrends();
+}).catch(e=>{ $('#panel').innerHTML='<p class="loading">The data files did not load. Reload the page to try again.</p>'; console.error(e); });
+</script>
