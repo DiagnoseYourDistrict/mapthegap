@@ -16,6 +16,7 @@ Every view has its own link, so any chart can be shared.
 | Trends | `/trends/?places=20-364&ind=flit,nfjobs` | Up to four indicators over 30 years |
 | Frameworks | `/frameworks/?place=20-364&fw=binding` | Eight frameworks computed from rule files: binding constraints (4 sector trees), SDG targets and Aspirational Districts, NITI MPI, Panchayat Advancement Index, theory of change, life cycle, structural change, peer gaps; 10 similar places for every district and block |
 | Solutions | `/solutions/?place=20-364` | 28 evidence-backed interventions, each with its government scheme, published Indian evaluations, an evidence rating and CSR Schedule VII tags, matched to a place's red flags |
+| Report | `/report/?place=22-409&sectors=Education,Health` | District Diagnostic Report: pick a district, block or gram panchayat, sectors and indicators, then download a PDF (asks for sign-up once) |
 | Data and methods | `/data/` | Every source, year, level and licence; CSV downloads |
 
 Every chart and table has a "cite this" line, a CSV download and a copy-link button. Downloading, copying a link or citation, or using the site for 5 minutes asks the visitor to sign up once (stored in the browser; submissions go to the project's Google Form).
