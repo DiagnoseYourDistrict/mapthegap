@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Compare places" active="Compare" description="Compare up to six districts or blocks side by side on official indicators.">
+  <div class="page-head" slot="head"><div class="wrap">
+    <h1>Compare</h1>
+    <p>Up to six districts or blocks side by side. The best value in each row is in green, the worst in red.</p>
+  </div></div>
+  <section id="compare" style="margin-top:4px">
+    <div class="tray"><div id="tray" class="tray"></div>
+      <div class="search" style="min-width:260px"><label for="addp" class="sr">Add a district or block</label><input id="addp" type="search" placeholder="+ Add a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;width:100%;background:var(--surface);color:var(--ink)"></div>
+    </div>
+    <div id="peers" class="tray"></div>
+    <div class="ctabs" id="ctabs" role="tablist" aria-label="Sector"></div>
+    <div class="ccards" id="ccards"></div>
+    <div id="cite-cards"></div>
+    <details class="full" id="full"><summary>All indicators</summary><div class="tablewrap"><table id="ctable"></table></div><div id="cite-table"></div></details>
+  </section>
+</Base>
+
+<script>
+  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace } from '../lib/core';
+  import { attachSearch } from '../lib/search';
+  import { citeBar } from '../lib/share';
+
+  const MAX = 6;
+  const CC = ['--c0', '--c1', '--c2', '--c3', '--q0', '--gold'];
+  const KEY: Record<string, string[]> = {
+    'Health': ['h73', 'h84'], 'Education': ['flit', 'h15'], 'Jobs and livelihoods': ['fwpr', 'pov'], 'Industry and enterprise': ['nfjobs', 'mfgjobs'],
+    'Agriculture and livestock': ['irrig', 'v_soil'], 'Infrastructure': ['v_piped', 'kutcha'], 'Growth': ['nl_viirs', 'urban'], 'Population': ['pop', 'st'],
+  };
+  let cmp: string[] = []; let ctheme = 'all';
+  const sync = () => setQ({ places: cmp.join(','), sector: ctheme === 'all' ? '' : ctheme });
+
+  /** Districts most like the first place on size, literacy and urban share (2011). A simple start; peer groups come in Phase 3. */
+  function suggest() {
+    const p = cmp[0]; if (!p || levelOf(p) !== 'd') { $('#peers').innerHTML = ''; return; }
+    const f = (id: string) => { const a = latest('pop', id), b = latest('lit', id), c = latest('urban', id); return a && b && c ? [Math.log(a.v), b.v / 10, c.v / 10] : null; };
+    const me = f(p); if (!me) { $('#peers').innerHTML = ''; return; }
+    const out = Object.keys(S.meta.districts).filter(id => id !== p && !cmp.includes(id)).map(id => { const v = f(id); return v ? [id, Math.hypot(...v.map((x, k) => x - me[k]))] as [string, number] : null; })
+      .filter(Boolean).sort((a, b) => a![1] - b![1]).slice(0, 5) as [string, number][];
+    $('#peers').innerHTML = `<span class="note">Similar to ${esc(nameOf(p))} on population, literacy and urban share (2011):</span> ` + out.map(([id]) => `<button class="btn" data-p="${id}" style="padding:3px 10px;font-size:13px">+ ${esc(nameOf(id))} <span class="note">${esc(parentOf(id))}</span></button>`).join(' ');
+    $('#peers').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => add(b.dataset.p!, 'peer'));
+  }
+  async function add(id: string, from: string) {
+    if (cmp.includes(id)) return; await ensureFor(id);
+    if (cmp.length >= MAX) cmp.shift(); cmp.push(id); track('add_compare', { place: id, from }); sync(); render();
+  }
+
+  function render() {
+    $('#tray').innerHTML = cmp.map((p, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i><a href="${placeUrl(p)}" style="color:inherit;text-decoration:none">${esc(nameOf(p))}</a> <span class="note">${levelOf(p) === 'd' ? esc(S.meta.states[p.slice(0, 2)]) : 'block'}</span><button aria-label="Remove ${esc(nameOf(p))}" data-p="${p}">×</button></span>`).join('') || '<span class="note">No places yet. Add one with the search box.</span>';
+    $('#tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { cmp = cmp.filter(x => x !== b.dataset.p); sync(); render(); });
+    suggest();
+    const tabs: [string, string][] = [['all', 'Highlights'], ...THEMES.map(t => [t, shortTheme(t)] as [string, string])];
+    $('#ctabs').innerHTML = tabs.map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === ctheme}">${l}</button>`).join('');
+    $('#ctabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { ctheme = b.dataset.v!; track('choose_sector', { sector: ctheme }); sync(); render(); });
+    const themes = ctheme === 'all' ? THEMES : [ctheme];
+    // table
+    let h = `<thead><tr><th>Indicator</th>${cmp.map((p, k) => `<th><span style="color:var(${CC[k]})">●</span> ${esc(nameOf(p))}</th>`).join('')}</tr></thead><tbody>`;
+    for (const t of themes) {
+      h += `<tr class="theme"><td colspan="${cmp.length + 1}">${t}</td></tr>`;
+      for (const i of S.meta.indicators.filter(i => i.theme === t)) {
+        const ls = cmp.map(p => latest(i.id, p)); const vs = ls.map(l => l?.v).filter((v): v is number => v != null);
+        const best = i.dir ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null, worst = i.dir ? (i.dir > 0 ? Math.min(...vs) : Math.max(...vs)) : null;
+        h += `<tr><td>${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : '(' + esc(i.unit) + ')'}</span></td>${ls.map(l => `<td class="num ${vs.length > 1 && l && l.v === best ? 'best' : ''} ${vs.length > 1 && l && l.v === worst ? 'worst' : ''}">${l ? fmtU(l.v, i.unit) + ' <span class="note">' + ylab(l.y, i.id) + '</span>' : '<span class="note">' + (i.level === 'd' ? 'district only' : '—') + '</span>'}</td>`).join('')}</tr>`;
+      }
+    }
+    $('#ctable').innerHTML = h + '</tbody>';
+    const allInds = themes.flatMap(t => S.meta.indicators.filter(i => i.theme === t));
+    const rows = () => [['indicator_id', 'indicator', 'theme', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])],
+      ...allInds.map(i => [i.id, i.label, i.theme, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])];
+    const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + ctheme + ')'}`;
+    citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'mapthegap_compare', rows });
+    // cards
+    $('#ccards').classList.toggle('one', ctheme !== 'all');
+    $('#ccards').innerHTML = themes.map(t => {
+      const ids = (ctheme === 'all' ? KEY[t] || [] : S.meta.indicators.filter(i => i.theme === t).map(i => i.id));
+      const body = ids.map(id => {
+        const i = IND(id); const ls = cmp.map(p => latest(id, p)); const vs = ls.filter(Boolean).map(l => l!.v);
+        if (!vs.length) return `<div class="kind"><div class="kl">${esc(i.label)}</div><p class="note">${i.level === 'd' ? 'District-level data only' : 'No data'}</p></div>`;
+        const mx = Math.max(...vs.map(Math.abs)) || 1; const best = i.dir && vs.length > 1 ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null; const yr = ls.find(Boolean)!.y;
+        return `<div class="kind"><div class="kl">${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yr, id)}${i.dir < 0 ? ' · lower is better' : ''}</span></div>${cmp.map((p, k) => { const l = ls[k]; return `<div class="kb"><span class="kn">${esc(nameOf(p))}</span><span class="track"><i style="width:${l ? Math.max(2, 100 * Math.abs(l.v) / mx) : 0}%;background:var(${CC[k]})"></i></span><span class="num${l && l.v === best ? ' kbest' : ''}">${l ? fmtU(l.v, i.unit) : '—'}</span></div>`; }).join('')}</div>`;
+      }).join('');
+      return `<article class="ccard"><h3>${t}</h3>${body}</article>`;
+    }).join('');
+    const cardInds = themes.flatMap(t => ctheme === 'all' ? KEY[t] || [] : S.meta.indicators.filter(i => i.theme === t).map(i => i.id)).map(IND);
+    citeBar($('#cite-cards'), { title, sources: cardInds.map(i => i.source), file: 'mapthegap_compare_highlights',
+      rows: () => [['indicator_id', 'indicator', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])], ...cardInds.map(i => [i.id, i.label, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])] });
+    if (ctheme !== 'all') ($('#full') as HTMLDetailsElement).open = false;
+  }
+
+  (async () => {
+    await loadCore();
+    const q = Q();
+    cmp = (q.get('places') || '10-230,20-364,27-521,32-595').split(',').filter(isPlace).slice(0, MAX);
+    await Promise.all(cmp.map(ensureFor));
+    const sec = q.get('sector'); if (sec && THEMES.includes(sec)) ctheme = sec;
+    attachSearch($<HTMLInputElement>('#addp'), id => add(id, 'search'));
+    sync(); render();
+  })();
+</script>

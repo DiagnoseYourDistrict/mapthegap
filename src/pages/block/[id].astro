@@ -1,0 +1,18 @@
+---
+import PlaceProfile from '../../components/PlaceProfile.astro';
+import meta from '../../../public/data/meta.json';
+import places from '../../../public/data/places.json';
+
+export function getStaticPaths() {
+  return (places as string[][])
+    .filter(([id]) => id.split('-').length === 3)
+    .map(([id, name]) => {
+      const did = id.slice(0, 6);
+      const d = (meta.districts as Record<string, { n: string; s: string }>)[did];
+      return { params: { id }, props: { name, state: d.s, district: { id: did, name: d.n } } };
+    });
+}
+const { id } = Astro.params;
+const { name, state, district } = Astro.props;
+---
+<PlaceProfile id={id} kind="Block" name={name} state={state} district={district} />

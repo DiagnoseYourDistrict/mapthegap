@@ -1,0 +1,55 @@
+# Data pipeline
+
+Everything the site shows is built from the files in this folder. Each step can be checked by
+anyone with Python 3.11 or later.
+
+```
+pipeline/
+  sources.csv          one row per source: publisher, URL, licence, years, download date, checksum
+  indicators.csv       the indicator catalogue (id, label, theme, unit, direction, level, source)
+  places/              Census 2011 states, districts and blocks (sub-districts)
+  tidy/<source_id>/    observations, one file per source and level:
+                       place_id, indicator_id, year, value, source_id
+  tidy/MANIFEST.csv    row count and SHA-256 of every tidy file (written by build_site.py)
+  crosswalk/           today's LGD districts and sub-districts linked to 2011 units
+  raw/                 original downloads (small ones committed, large ones ignored)
+  sources/             one script per source that writes tidy files
+  build_site.py        checks the tidy files and writes public/data/*.json for the site
+```
+
+## Rules
+
+- Panchayat level: Panchayat Advancement Index (Ministry of Panchayati Raj) only.
+- Every other indicator: data published by the central or a state government.
+- Every row of a tidy file names its `source_id`, which must exist in `sources.csv`.
+- `build_site.py` stops with an error, and writes nothing, if a tidy file has an unknown place,
+  an unknown indicator, a duplicate, a non-number or a source that does not match the catalogue.
+
+## Common tasks
+
+Rebuild the site data after changing a tidy file:
+
+```
+python pipeline/build_site.py
+```
+
+Check that the committed site data matches the pipeline (this runs on every pull request):
+
+```
+python pipeline/build_site.py --check
+```
+
+Add a new source:
+
+1. Add a row to `sources.csv` (status `planned` until it is in the site).
+2. Add its indicators to `indicators.csv`.
+3. Write `sources/<source_id>.py` that reads the raw download and writes
+   `tidy/<source_id>/district.csv` (and `block_<state>.csv` for block data).
+   Copy `sources/_template.py` to start.
+4. Run `python pipeline/build_site.py`, commit the tidy files and `public/data`, and open a pull request.
+
+## History
+
+The first versions of the site were built by hand. `sources/legacy_import.py` converted the release
+of 2026-11-28 into tidy files; the rebuilt site data matches that release value for value. Rebuilding
+those indicators from the original SHRUG and NFHS files is part of Phase 2.

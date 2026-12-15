@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import meta from '../../public/data/meta.json';
+import places from '../../public/data/places.json';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nDistricts = Object.keys(meta.districts).length;
+const nBlocks = (places as string[][]).filter(([id]) => id.split('-').length === 3).length;
+const nInds = meta.indicators.length;
+const years = meta.indicators.flatMap(i => i.years).map(Number);
+const span = `${Math.min(...years)}–${Math.max(...years)}`;
+const SECTORS: [string, string][] = [['Health', 'Health'], ['Education', 'Education'], ['Jobs and livelihoods', 'Jobs'], ['Industry and enterprise', 'Industry'], ['Agriculture and livestock', 'Agriculture'], ['Infrastructure', 'Infrastructure']];
+---
+<Base title="MapTheGap India" search={false}>
+  <div class="intro" slot="head"><div class="wrap">
+    <div>
+      <h1>Where is your district falling behind?</h1>
+      <div class="search big" style="max-width:560px;margin:0 0 14px"><label for="q" class="sr">Type a district or block</label><input id="q" type="search" placeholder="Type a district or block, e.g. Ranchi" autocomplete="off"></div>
+      <div class="pills" role="group" aria-label="Compare by sector">{SECTORS.map(([v, l]) => <a href={`${base}compare/?sector=${encodeURIComponent(v)}`}>{l}</a>)}</div>
+      <p class="lede">Official data · 30 years · Free</p>
+    </div>
+    <div class="figs" aria-label="Coverage">
+      <div class="fig"><b>{nDistricts}</b><span>districts</span></div>
+      <div class="fig"><b>{nBlocks.toLocaleString('en-IN')}</b><span>blocks</span></div>
+      <div class="fig"><b>{nInds}</b><span>indicators</span></div>
+      <div class="fig"><b>{span}</b><span>years</span></div>
+    </div>
+  </div></div>
+
+  <section>
+    <div class="sechead"><h2>India at a glance</h2><p>Female literacy by district (Census 2011). Click a district to open its profile.</p></div>
+    <div class="top">
+      <div class="mapbox">
+        <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map of India by district"></svg>
+        <div class="legend" id="legend"></div>
+        <div id="cite-map"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="lbl">Featured stories</div>
+        <a class="card story" href={`${base}district/20-364/`}><span class="k">Place profile</span><h3>Ranchi, Jharkhand</h3><p class="note">Who lives there, what changed since 1991, and where it trails other districts.</p></a>
+        <a class="card story" href={`${base}explore/?view=scatter&x=flit&y=h73`}><span class="k">Explore</span><h3>Do districts where more women read have fewer stunted children?</h3><p class="note">Female literacy (Census 2011) against child stunting (NFHS), for every district with both.</p></a>
+        <a class="card story" href={`${base}trends/?places=10-230,20-364,21-386,22-410&ind=farmw,nfjobs,flit,nl_dmsp`}><span class="k">Trends</span><h3>Four eastern capitals leave the farm</h3><p class="note">Patna, Ranchi, Khordha and Raipur: farm work, non-farm jobs, female literacy and night lights since 1991.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Ways in</h2></div>
+    <div class="grid3">
+      <a class="card story" href={`${base}explore/`}><span class="k">Explore</span><h3>Map, scatter and ranking</h3><p class="note">Any indicator, any year, for districts or blocks.</p></a>
+      <a class="card story" href={`${base}compare/`}><span class="k">Compare</span><h3>Up to six places side by side</h3><p class="note">With suggested peers of similar size.</p></a>
+      <a class="card story" href={`${base}trends/`}><span class="k">Trends</span><h3>30 years of change</h3><p class="note">Census, Economic Census, NFHS and night lights.</p></a>
+      <a class="card story" href={`${base}frameworks/`}><span class="k">Frameworks</span><h3>Read the data through a framework</h3><p class="note">Peer gaps and a life-cycle view today; binding constraints and more to come.</p></a>
+      <a class="card story" href={`${base}solutions/`}><span class="k">Solutions</span><h3>Government programmes by gap</h3><p class="note">Which central schemes address which indicator.</p></a>
+      <a class="card story" href={`${base}data/`}><span class="k">Data and methods</span><h3>Every source, year and licence</h3><p class="note">Download what the site uses as CSV.</p></a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { S, $, loadCore, loadGeo, latest, nameOf, placeUrl, IND, isPlace } from '../lib/core';
+  import { drawChoropleth, legendHTML } from '../lib/charts';
+  import { citeBar } from '../lib/share';
+  import { attachSearch } from '../lib/search';
+  attachSearch($<HTMLInputElement>('#q'));
+  (async () => {
+    await Promise.all([loadCore(), loadGeo()]);
+    const ind = 'flit'; const I = IND(ind);
+    const feats = S.geoD.features.filter((f: any) => isPlace(f.properties.id));
+    const { vals } = drawChoropleth({ svg: $<SVGSVGElement>('#map'), features: feats, fitTo: { type: 'FeatureCollection', features: S.geoS.features }, borders: S.geoS.features,
+      ind, value: id => latest(ind, id), name: f => nameOf(f.properties.id), onClick: id => { location.href = placeUrl(id); } });
+    $('#legend').innerHTML = legendHTML(ind, vals);
+    citeBar($('#cite-map'), { title: `${I.label} by district, India`, sources: [I.source], file: 'mapthegap_india_flit',
+      rows: () => [['district_id', 'district', 'state', 'year', 'value'], ...feats.map((f: any) => { const l = latest(ind, f.properties.id); return [f.properties.id, nameOf(f.properties.id), S.meta.districts[f.properties.id].s, l?.y ?? '', l?.v ?? '']; })] });
+  })();
+</script>
