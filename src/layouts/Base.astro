@@ -1,0 +1,102 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description?: string; active?: string; search?: boolean }
+const { title, description = 'MapTheGap: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const u = (p: string) => base + p;
+const NAV: [string, string][] = [['', 'Home'], ['explore/', 'Explore'], ['compare/', 'Compare'], ['trends/', 'Trends'], ['frameworks/', 'Frameworks'], ['solutions/', 'Solutions'], ['data/', 'Data']];
+const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:description" content={description}>
+  <link rel="icon" href={u('favicon.svg')} type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="logo" href={u('')} aria-label="MapTheGap home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#16708f"/><path d="M8.5 30V10l7.5 9.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 30V10L24 19.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="27.5" r="3.4" fill="#e3a72f"/></svg>
+    <b><span class="wm">MapThe<span>Gap</span></span><small>Decisions with data</small></b>
+  </a>
+  {search && <div class="hsearch search"><label for="hsearch" class="sr">Search a district or block</label><input id="hsearch" type="search" placeholder="Search a district or block" autocomplete="off"></div>}
+  <nav class="nav" aria-label="Pages">
+    {NAV.map(([p, l]) => <a href={u(p)} aria-current={active === l ? 'page' : undefined}>{l}</a>)}
+  </nav>
+</div></header>
+
+<slot name="head" />
+<main class="wrap"><slot /></main>
+
+<footer class="site"><div class="wrap">
+  <span><b>MapTheGap</b> · Decisions with data</span>
+  <span><a href={u('data/')}>Data and methods</a> · <a href="https://github.com/DiagnoseYourDistrict/mapthegap" rel="noopener">Source on GitHub</a></span>
+  <span>© 2026 MapTheGap. All rights reserved.</span>
+  <span class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. MapTheGap and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.</span>
+  <span class="fine">Data: CC BY-NC-SA 4.0 · SHRUG (Development Data Lab) · MoHFW / IIPS · Census of India · MoSPI · MoRD</span>
+</div></footer>
+<div class="tip" id="tip" hidden></div>
+<aside class="gate" id="gate" hidden aria-labelledby="g-title">
+  <div class="gbox">
+    <div class="ghead"><div><h2 id="g-title">Free access</h2><p>One minute · asked once</p></div><button type="button" class="gtoggle" id="g-toggle" aria-expanded="false" aria-controls="gform">Sign up</button></div>
+    <form class="gform" id="gform" novalidate>
+      <label>Full name<input id="g-name" name="name" autocomplete="name" required></label>
+      <label>Designation<input id="g-desig" name="designation" autocomplete="organization-title" required></label>
+      <label class="full">Organisation<input id="g-org" name="organisation" autocomplete="organization" required></label>
+      <label>Email<input id="g-email" name="email" type="email" autocomplete="email" required></label>
+      <label>Mobile <span class="opt">(optional)</span><input id="g-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label class="full">Purpose<select id="g-purpose" name="purpose" required>
+        <option value="">Choose one</option><option>Government Strategy and Planning</option><option>NGO Strategy and Planning</option><option>CSR Strategy and Planning</option><option>Research and Learning</option><option>Media</option><option>Others</option></select></label>
+      <label class="ck full"><input type="checkbox" id="g-consent" required>I agree that MapTheGap may store these details to understand who uses the tool. I understand the data comes from public sources and I will verify it before use.</label>
+      <p class="gerr full" id="g-err" hidden></p>
+      <button type="submit" class="full" id="g-go">Get free access</button>
+    </form>
+  </div>
+</aside>
+<script>
+  import { track, $ } from '../lib/core';
+  import { attachSearch } from '../lib/search';
+  // ---------- sign-up and analytics ----------
+  const CFG = {
+    formAction: 'https://docs.google.com/forms/d/e/1FAIpQLSezr1Go5O_7ZlLnaeLTdnuNkNPXQ4-dfEScW3Vdjfq3TnEouQ/formResponse',
+    fields: { name: 'entry.1364075698', designation: 'entry.2144990692', organisation: 'entry.471775928', email: 'entry.1978232292', phone: 'entry.1759845996', purpose: 'entry.1512995377' } as Record<string, string>,
+    ga4: 'G-X20N9N6PJ4',
+  };
+  const LS = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const LSset = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
+  if (CFG.ga4 && !/claude|localhost|127\.0\.0\.1/.test(location.hostname)) {
+    const g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + CFG.ga4; document.head.appendChild(g);
+    window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer!.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', CFG.ga4, { anonymize_ip: true });
+  }
+  (function gateInit() {
+    const G = $('#gate'); if (LS('mtg_reg')) return; G.hidden = false; document.body.classList.add('gated');
+    const tg = $<HTMLButtonElement>('#g-toggle');
+    tg.onclick = () => { const o = G.classList.toggle('open'); tg.setAttribute('aria-expanded', String(o)); tg.textContent = o ? 'Hide' : 'Sign up'; if (o) $<HTMLInputElement>('#g-name').focus(); };
+    $('#gform').addEventListener('submit', e => {
+      e.preventDefault(); const v = (id: string) => $<HTMLInputElement>('#' + id).value.trim(); const err = $('#g-err');
+      const d: Record<string, string> = { name: v('g-name'), designation: v('g-desig'), organisation: v('g-org'), email: v('g-email'), phone: v('g-phone'), purpose: v('g-purpose') };
+      let msg = '';
+      if (!d.name || !d.designation || !d.organisation) msg = 'Add your name, designation and organisation.';
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) msg = 'Check the email address.';
+      else if (d.phone && !/^[+0-9 ()-]{8,16}$/.test(d.phone)) msg = 'Check the mobile number, or leave it blank.';
+      else if (!d.purpose) msg = 'Choose a purpose.';
+      else if (!$<HTMLInputElement>('#g-consent').checked) msg = 'Tick the consent box to continue.';
+      if (msg) { err.textContent = msg; err.hidden = false; return; }
+      if (CFG.formAction) { const fd = new FormData(); for (const k in CFG.fields) if (CFG.fields[k]) fd.append(CFG.fields[k], d[k]); fetch(CFG.formAction, { method: 'POST', mode: 'no-cors', body: fd }).catch(() => {}); }
+      LSset('mtg_reg', JSON.stringify({ purpose: d.purpose, t: Date.now() })); track('sign_up', { purpose: d.purpose });
+      G.hidden = true; document.body.classList.remove('gated');
+    });
+  })();
+  const hs = document.getElementById('hsearch') as HTMLInputElement | null;
+  if (hs) attachSearch(hs);
+</script>
+</body>
+</html>

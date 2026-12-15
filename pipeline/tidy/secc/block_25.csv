@@ -1,0 +1,5 @@
+place_id,indicator_id,year,value,source_id
+25-494-03947,cons,2012,21597,secc
+25-495-03948,cons,2012,26819,secc
+25-494-03947,pov,2012,13.23,secc
+25-495-03948,pov,2012,9.36,secc

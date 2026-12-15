@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import { FRAMEWORKS } from '../lib/frameworks';
+---
+<Base title="Frameworks" active="Frameworks" description="Read a district's data through a conceptual framework: peer gaps, the life cycle, binding constraints, SDG targets and more.">
+  <div class="page-head" slot="head"><div class="wrap">
+    <h1>Frameworks</h1>
+    <p>The same data, read through different frameworks. Each framework is written down as rules the site computes, so every flag can show the rule and the data behind it.</p>
+  </div></div>
+  <section style="margin-top:4px">
+    <div class="toolbar">
+      <div class="ctl search" style="min-width:260px;flex:1 1 260px;max-width:380px"><label for="fp">Place</label><input id="fp" type="search" placeholder="Search a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)"></div>
+      <div class="ctl"><span class="lbl">Selected</span><b id="fplace" style="padding:7px 0"></b></div>
+    </div>
+    <div class="ctabs" id="fwtabs" role="tablist" aria-label="Framework">
+      {FRAMEWORKS.map(f => <button role="tab" data-v={f.id} aria-selected="false">{f.short}{f.status === 'planned' ? ' ·' : ''}</button>)}
+    </div>
+    <div id="fwbody" style="display:flex;flex-direction:column;gap:14px"></div>
+  </section>
+</Base>
+
+<script>
+  import { S, $, Q, setQ, loadCore, ensureFor, latest, signal, chip, band, BAND_LABEL, fmtU, ylab, esc, nameOf, parentOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, IND, SCH, levelOf } from '../lib/core';
+  import { FRAMEWORKS } from '../lib/frameworks';
+  import { attachSearch } from '../lib/search';
+  import { citeBar } from '../lib/share';
+
+  let pid = '20-364'; let fw = 'peer';
+  const sync = () => setQ({ place: pid, fw });
+
+  function readiness(f: typeof FRAMEWORKS[number]) {
+    if (!f.needs.length) return '';
+    const have = f.needs.filter(n => n.ind && S.meta.indicators.some(i => i.id === n.ind));
+    return `<div class="card"><h3>Data it needs</h3><p class="note">${have.length} of ${f.needs.length} in the site today.</p><ul style="margin:0;padding-left:18px">${f.needs.map(n => {
+      const ok = n.ind && S.meta.indicators.some(i => i.id === n.ind);
+      return `<li>${esc(n.label)} ${ok ? `<span class="status in_site">In site</span> <span class="note">${(() => { const l = latest(n.ind!, pid); return l ? fmtU(l.v, IND(n.ind!).unit) + ' (' + ylab(l.y, n.ind) + ') ' + chip(signal(n.ind!, pid)) : 'no value for this place'; })()}</span>` : '<span class="status planned">To add</span>'}</li>`;
+    }).join('')}</ul></div>`;
+  }
+
+  function peer(body: HTMLElement) {
+    const { gaps, strengths, rows } = diagnose(pid);
+    body.insertAdjacentHTML('beforeend', `<div class="grid2"><div class="card"><h3>Gaps</h3>${gaps.length ? gaps.map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${BAND_LABEL[band(r.sg)]}: ${Math.round(r.sg.share * 100)}% of ${r.sg.n - 1} peers do better · ${ylab(r.l.y, r.i.id)} · ${esc(r.i.source)}</div>${SCH[r.i.id] ? `<div class="sch">${SCH[r.i.id].map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>`).join('') : '<p class="empty">No gaps.</p>'}</div>
+      <div class="card"><h3>Strengths</h3>${strengths.length ? strengths.map(r => `<div class="gap" style="border-left-color:var(--good)"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">Best fifth: ${Math.round(r.sg.share * 100)}% of peers do better · ${ylab(r.l.y, r.i.id)}</div></div>`).join('') : '<p class="empty">None in the top fifth.</p>'}</div></div><div id="fw-cite"></div>`);
+    citeBar($('#fw-cite'), { title: `Peer gaps for ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `mapthegap_${pid}_peer_gaps`,
+      rows: () => [['indicator', 'theme', 'unit', 'year', 'value', 'share_of_peers_doing_better', 'rank', 'of', 'band', 'rule', 'source'],
+        ...rows.map(r => [r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.share.toFixed(3), r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], 'worst fifth >= 0.8; below most >= 0.6; best fifth <= 0.2', r.i.source])] });
+  }
+
+  function lifecycle(body: HTMLElement, f: typeof FRAMEWORKS[number]) {
+    const out: (string | number)[][] = [['stage', 'indicator', 'unit', 'year', 'value', 'rank', 'of', 'band', 'source']];
+    const cards = f.stages!.map(s => {
+      const items = s.inds.filter(id => S.meta.indicators.some(i => i.id === id) && (levelOf(pid) === 'd' || IND(id).level === 'ds'))
+        .map(id => ({ I: IND(id), l: latest(id, pid), sg: signal(id, pid) })).filter(x => x.l);
+      const worst = items.reduce((m, x) => Math.max(m, x.sg?.share ?? -1), -1);
+      const b = worst < 0 ? '' : band({ share: worst, rank: 0, n: 0 });
+      items.forEach(x => out.push([s.name, x.I.label, x.I.unit, x.l!.y, x.l!.v, x.sg?.rank ?? '', x.sg?.n ?? '', BAND_LABEL[band(x.sg)], x.I.source]));
+      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l!.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : `<p class="note">${s.inds.length ? 'No data for this place.' : 'No indicator yet.'}</p>`}</div>`;
+    });
+    body.insertAdjacentHTML('beforeend', `<div class="life">${cards.join('')}</div><p class="note">Each card takes the colour of its weakest indicator against ${peerLabel(pid)}.</p><div id="fw-cite"></div>`);
+    citeBar($('#fw-cite'), { title: `Life-cycle view of ${nameOf(pid)}`, sources: out.slice(1).map(r => String(r[8])), file: `mapthegap_${pid}_lifecycle`, rows: () => out });
+  }
+
+  function render() {
+    document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === fw)));
+    $('#fplace').innerHTML = `<a href="${placeUrl(pid)}">${esc(nameOf(pid))}</a> <span class="note">${kindOf(pid)} · ${esc(parentOf(pid))}</span>`;
+    const f = FRAMEWORKS.find(x => x.id === fw)!; const body = $('#fwbody');
+    body.innerHTML = `<div class="card"><h3>${esc(f.name)} <span class="status ${f.status === 'live' ? 'in_site' : 'planned'}">${f.status === 'live' ? 'Working' : 'Planned · ' + esc(f.phase || '')}</span></h3><p>${esc(f.what)}</p><p class="note"><b>Charts:</b> ${esc(f.charts)}</p>${f.caveat ? `<p class="note"><b>Read with care:</b> ${esc(f.caveat)}</p>` : ''}</div>`;
+    if (f.id === 'peer') peer(body);
+    else if (f.id === 'lifecycle') lifecycle(body, f);
+    body.insertAdjacentHTML('beforeend', readiness(f));
+  }
+
+  (async () => {
+    await loadCore(); const q = Q();
+    if (isPlace(q.get('place'))) pid = q.get('place')!;
+    if (FRAMEWORKS.some(f => f.id === q.get('fw'))) fw = q.get('fw')!;
+    await ensureFor(pid);
+    document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.onclick = () => { fw = b.dataset.v!; track('choose_framework', { fw }); sync(); render(); });
+    attachSearch($<HTMLInputElement>('#fp'), async id => { await ensureFor(id); pid = id; sync(); render(); });
+    sync(); render();
+  })();
+</script>

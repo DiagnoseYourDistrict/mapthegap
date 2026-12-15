@@ -1,0 +1,641 @@
+district_id,name,state_code,nfhs_pdf
+01-001,Kupwara,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Kupwara.pdf
+01-002,Badgam,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Badgam.pdf
+01-003,Leh(Ladakh),01,
+01-004,Kargil,01,
+01-005,Punch,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Punch.pdf
+01-006,Rajouri,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Rajouri.pdf
+01-007,Kathua,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Kathua.pdf
+01-008,Baramula,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Baramula.pdf
+01-009,Bandipore,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Bandipore.pdf
+01-010,Srinagar,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Srinagar.pdf
+01-011,Ganderbal,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Ganderbal.pdf
+01-012,Pulwama,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Pulwama.pdf
+01-013,Shupiyan,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Shupiyan.pdf
+01-014,Anantnag,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Anantnag.pdf
+01-015,Kulgam,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Kulgam.pdf
+01-016,Doda,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Doda.pdf
+01-017,Ramban,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Ramban.pdf
+01-018,Kishtwar,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Kishtwar.pdf
+01-019,Udhampur,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Udhampur.pdf
+01-020,Reasi,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Reasi.pdf
+01-021,Jammu,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Jammu.pdf
+01-022,Samba,01,https://dhsprogram.com/pubs/pdf/OF43/JK_Samba.pdf
+02-023,Chamba,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Chamba.pdf
+02-024,Kangra,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Kangra.pdf
+02-025,Lahul & Spiti,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Lahul_and_Spiti.pdf
+02-026,Kullu,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Kullu.pdf
+02-027,Mandi,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Mandi.pdf
+02-028,Hamirpur,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Hamirpur.pdf
+02-029,Una,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Una.pdf
+02-030,Bilaspur,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Bilaspur.pdf
+02-031,Solan,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Solan.pdf
+02-032,Sirmaur,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Sirmaur.pdf
+02-033,Shimla,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Shimla.pdf
+02-034,Kinnaur,02,https://dhsprogram.com/pubs/pdf/OF43/HP_Kinnaur.pdf
+03-035,Gurdaspur,03,
+03-036,Kapurthala,03,
+03-037,Jalandhar,03,
+03-038,Hoshiarpur,03,
+03-039,Shahid Bhagat Singh Nagar,03,
+03-040,Fatehgarh Sahib,03,
+03-041,Ludhiana,03,
+03-042,Moga,03,
+03-043,Firozpur,03,
+03-044,Muktsar,03,
+03-045,Faridkot,03,
+03-046,Bathinda,03,
+03-047,Mansa,03,
+03-048,Patiala,03,
+03-049,Amritsar,03,
+03-050,Tarn Taran,03,
+03-051,Rupnagar,03,
+03-052,Sahibzada Ajit Singh Nagar,03,
+03-053,Sangrur,03,
+03-054,Barnala,03,
+04-055,Chandigarh,04,
+05-056,Uttarkashi,05,
+05-057,Chamoli,05,
+05-058,Rudraprayag,05,
+05-059,Tehri Garhwal,05,
+05-060,Dehradun,05,
+05-061,Garhwal,05,
+05-062,Pithoragarh,05,
+05-063,Bageshwar,05,
+05-064,Almora,05,
+05-065,Champawat,05,
+05-066,Nainital,05,
+05-067,Udham Singh Nagar,05,
+05-068,Hardwar,05,
+06-069,Panchkula,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Panchkula.pdf
+06-070,Ambala,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Ambala.pdf
+06-071,Yamunanagar,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Yamunanagar.pdf
+06-072,Kurukshetra,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Kurukshetra.pdf
+06-073,Kaithal,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Kaithal.pdf
+06-074,Karnal,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Karnal.pdf
+06-075,Panipat,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Panipat.pdf
+06-076,Sonipat,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Sonipat.pdf
+06-077,Jind,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Jind.pdf
+06-078,Fatehabad,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Fatehabad.pdf
+06-079,Sirsa,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Sirsa.pdf
+06-080,Hisar,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Hisar.pdf
+06-081,Bhiwani,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Bhiwani.pdf
+06-082,Rohtak,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Rohtak.pdf
+06-083,Jhajjar,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Jhajjar.pdf
+06-084,Mahendragarh,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Mahendragarh.pdf
+06-085,Rewari,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Rewari.pdf
+06-086,Gurgaon,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Gurgaon.pdf
+06-087,Mewat,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Mewat.pdf
+06-088,Faridabad,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Faridabad.pdf
+06-089,Palwal,06,https://dhsprogram.com/pubs/pdf/OF43/HR_Palwal.pdf
+07-090,North West,07,https://dhsprogram.com/pubs/pdf/OF43/DL_North_West.pdf
+07-091,North,07,https://dhsprogram.com/pubs/pdf/OF43/DL_North.pdf
+07-092,North East,07,https://dhsprogram.com/pubs/pdf/OF43/DL_North_East.pdf
+07-093,East,07,https://dhsprogram.com/pubs/pdf/OF43/DL_East.pdf
+07-094,New Delhi,07,https://dhsprogram.com/pubs/pdf/OF43/DL_New_Delhi.pdf
+07-095,Central,07,https://dhsprogram.com/pubs/pdf/OF43/DL_Central.pdf
+07-096,West,07,https://dhsprogram.com/pubs/pdf/OF43/DL_West.pdf
+07-097,South West,07,https://dhsprogram.com/pubs/pdf/OF43/DL_South_West.pdf
+07-098,South,07,https://dhsprogram.com/pubs/pdf/OF43/DL_South.pdf
+08-099,Ganganagar,08,
+08-100,Hanumangarh,08,
+08-101,Bikaner,08,
+08-102,Churu,08,
+08-103,Jhunjhunun,08,
+08-104,Alwar,08,
+08-105,Bharatpur,08,
+08-106,Dhaulpur,08,
+08-107,Karauli,08,
+08-108,Sawai Madhopur,08,
+08-109,Dausa,08,
+08-110,Jaipur,08,
+08-111,Sikar,08,
+08-112,Nagaur,08,
+08-113,Jodhpur,08,
+08-114,Jaisalmer,08,
+08-115,Barmer,08,
+08-116,Jalor,08,
+08-117,Sirohi,08,
+08-118,Pali,08,
+08-119,Ajmer,08,
+08-120,Tonk,08,
+08-121,Bundi,08,
+08-122,Bhilwara,08,
+08-123,Rajsamand,08,
+08-124,Dungarpur,08,
+08-125,Banswara,08,
+08-126,Chittaurgarh,08,
+08-127,Kota,08,
+08-128,Baran,08,
+08-129,Jhalawar,08,
+08-130,Udaipur,08,
+08-131,Pratapgarh,08,
+09-132,Saharanpur,09,
+09-133,Muzaffarnagar,09,
+09-134,Bijnor,09,
+09-135,Moradabad,09,
+09-136,Rampur,09,
+09-137,Jyotiba Phule Nagar,09,
+09-138,Meerut,09,
+09-139,Baghpat,09,
+09-140,Ghaziabad,09,
+09-141,Gautam Buddha Nagar,09,
+09-142,Bulandshahr,09,
+09-143,Aligarh,09,
+09-144,Mahamaya Nagar,09,
+09-145,Mathura,09,
+09-146,Agra,09,
+09-147,Firozabad,09,
+09-148,Mainpuri,09,
+09-149,Budaun,09,
+09-150,Bareilly,09,
+09-151,Pilibhit,09,
+09-152,Shahjahanpur,09,
+09-153,Kheri,09,
+09-154,Sitapur,09,
+09-155,Hardoi,09,
+09-156,Unnao,09,
+09-157,Lucknow,09,
+09-158,Rae Bareli,09,
+09-159,Farrukhabad,09,
+09-160,Kannauj,09,
+09-161,Etawah,09,
+09-162,Auraiya,09,
+09-163,Kanpur Dehat,09,
+09-164,Kanpur Nagar,09,
+09-165,Jalaun,09,
+09-166,Jhansi,09,
+09-167,Lalitpur,09,
+09-168,Hamirpur,09,
+09-169,Mahoba,09,
+09-170,Banda,09,
+09-171,Chitrakoot,09,
+09-172,Fatehpur,09,
+09-173,Pratapgarh,09,
+09-174,Kaushambi,09,
+09-175,Allahabad,09,
+09-176,Bara Banki,09,
+09-177,Faizabad,09,
+09-178,Ambedkar Nagar,09,
+09-179,Sultanpur,09,
+09-180,Bahraich,09,
+09-181,Shrawasti,09,
+09-182,Balrampur,09,
+09-183,Gonda,09,
+09-184,Siddharthnagar,09,
+09-185,Basti,09,
+09-186,Sant Kabir Nagar,09,
+09-187,Mahrajganj,09,
+09-188,Gorakhpur,09,
+09-189,Kushinagar,09,
+09-190,Deoria,09,
+09-191,Azamgarh,09,
+09-192,Mau,09,
+09-193,Ballia,09,
+09-194,Jaunpur,09,
+09-195,Ghazipur,09,
+09-196,Chandauli,09,
+09-197,Varanasi,09,
+09-198,Sant Ravidas Nagar (Bhadohi),09,
+09-199,Mirzapur,09,
+09-200,Sonbhadra,09,
+09-201,Etah,09,
+09-202,Kanshiram Nagar,09,
+10-203,Pashchim Champaran,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Pashchim_Champaran.pdf
+10-204,Purba Champaran,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Purba_Champaran.pdf
+10-205,Sheohar,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Sheohar.pdf
+10-206,Sitamarhi,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Sitamarhi.pdf
+10-207,Madhubani,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Madhubani.pdf
+10-208,Supaul,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Supaul.pdf
+10-209,Araria,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Araria.pdf
+10-210,Kishanganj,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Kishanganj.pdf
+10-211,Purnia,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Purnia.pdf
+10-212,Katihar,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Katihar.pdf
+10-213,Madhepura,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Madhepura.pdf
+10-214,Saharsa,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Saharsa.pdf
+10-215,Darbhanga,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Darbhanga.pdf
+10-216,Muzaffarpur,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Muzaffarpur.pdf
+10-217,Gopalganj,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Gopalganj.pdf
+10-218,Siwan,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Siwan.pdf
+10-219,Saran,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Saran.pdf
+10-220,Vaishali,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Vaishali.pdf
+10-221,Samastipur,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Samastipur.pdf
+10-222,Begusarai,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Begusarai.pdf
+10-223,Khagaria,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Khagaria.pdf
+10-224,Bhagalpur,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Bhagalpur.pdf
+10-225,Banka,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Banka.pdf
+10-226,Munger,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Munger.pdf
+10-227,Lakhisarai,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Lakhisarai.pdf
+10-228,Sheikhpura,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Sheikhpura.pdf
+10-229,Nalanda,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Nalanda.pdf
+10-230,Patna,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Patna.pdf
+10-231,Bhojpur,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Bhojpur.pdf
+10-232,Buxar,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Buxar.pdf
+10-233,Kaimur (Bhabua),10,https://dhsprogram.com/pubs/pdf/OF43/BR_Kaimur_(Bhabua).pdf
+10-234,Rohtas,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Rohtas.pdf
+10-235,Aurangabad,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Aurangabad.pdf
+10-236,Gaya,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Gaya.pdf
+10-237,Nawada,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Nawada.pdf
+10-238,Jamui,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Jamui.pdf
+10-239,Jehanabad,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Jehanabad.pdf
+10-240,Arwal,10,https://dhsprogram.com/pubs/pdf/OF43/BR_Arwal.pdf
+11-241,North  District,11,
+11-242,West District,11,
+11-243,South District,11,
+11-244,East District,11,
+12-245,Tawang,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Tawang.pdf
+12-246,West Kameng,12,https://dhsprogram.com/pubs/pdf/OF43/AR_West_Kameng.pdf
+12-247,East Kameng,12,https://dhsprogram.com/pubs/pdf/OF43/AR_East_Kameng.pdf
+12-248,Papum Pare,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Papumpare.pdf
+12-249,Upper Subansiri,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Upper_Subansiri.pdf
+12-250,West Siang,12,https://dhsprogram.com/pubs/pdf/OF43/AR_West_Siang.pdf
+12-251,East Siang,12,https://dhsprogram.com/pubs/pdf/OF43/AR_East_Siang.pdf
+12-252,Upper Siang,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Upper_Siang.pdf
+12-253,Changlang,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Changlang.pdf
+12-254,Tirap,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Tirap.pdf
+12-255,Lower Subansiri,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Lower_Subansiri.pdf
+12-256,Kurung Kumey,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Kurung_Kumey.pdf
+12-257,Dibang Valley,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Dibang_Valley.pdf
+12-258,Lower Dibang Valley,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Lower_Dibang_Valley.pdf
+12-259,Lohit,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Lohit.pdf
+12-260,Anjaw,12,https://dhsprogram.com/pubs/pdf/OF43/AR_Anjaw.pdf
+13-261,Mon,13,
+13-262,Mokokchung,13,
+13-263,Zunheboto,13,
+13-264,Wokha,13,
+13-265,Dimapur,13,
+13-266,Phek,13,
+13-267,Tuensang,13,
+13-268,Longleng,13,
+13-269,Kiphire,13,
+13-270,Kohima,13,
+13-271,Peren,13,
+14-272,Senapati,14,
+14-273,Tamenglong,14,
+14-274,Churachandpur,14,
+14-275,Bishnupur,14,
+14-276,Thoubal,14,
+14-277,Imphal West,14,
+14-278,Imphal East,14,
+14-279,Ukhrul,14,
+14-280,Chandel,14,
+15-281,Mamit,15,
+15-282,Kolasib,15,
+15-283,Aizawl,15,
+15-284,Champhai,15,
+15-285,Serchhip,15,
+15-286,Lunglei,15,
+15-287,Lawngtlai,15,
+15-288,Saiha,15,
+16-289,West Tripura,16,
+16-290,South Tripura,16,
+16-291,Dhalai,16,
+16-292,North Tripura,16,
+17-293,West Garo Hills,17,
+17-294,East Garo Hills,17,
+17-295,South Garo Hills,17,
+17-296,West Khasi Hills,17,
+17-297,Ribhoi,17,
+17-298,East Khasi Hills,17,
+17-299,Jaintia Hills,17,
+18-300,Kokrajhar,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Kokrajhar.pdf
+18-301,Dhubri,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Dhubri.pdf
+18-302,Goalpara,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Goalpara.pdf
+18-303,Barpeta,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Barpeta.pdf
+18-304,Morigaon,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Morigaon.pdf
+18-305,Nagaon,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Nagaon.pdf
+18-306,Sonitpur,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Sonitpur.pdf
+18-307,Lakhimpur,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Lakhimpur.pdf
+18-308,Dhemaji,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Dhemaji.pdf
+18-309,Tinsukia,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Tinsukia.pdf
+18-310,Dibrugarh,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Dibrugarh.pdf
+18-311,Sivasagar,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Sivasagar.pdf
+18-312,Jorhat,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Jorhat.pdf
+18-313,Golaghat,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Golaghat.pdf
+18-314,Karbi Anglong,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Karbi_Anglong.pdf
+18-315,Dima Hasao,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Dima_Hasao.pdf
+18-316,Cachar,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Cachar.pdf
+18-317,Karimganj,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Karimganj.pdf
+18-318,Hailakandi,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Hailakandi.pdf
+18-319,Bongaigaon,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Bongaigaon.pdf
+18-320,Chirang,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Chirang.pdf
+18-321,Kamrup,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Kamrup.pdf
+18-322,Kamrup Metropolitan,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Kamrup_Metropolitan.pdf
+18-323,Nalbari,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Nalbari.pdf
+18-324,Baksa,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Baksa.pdf
+18-325,Darrang,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Darrang.pdf
+18-326,Udalguri,18,https://dhsprogram.com/pubs/pdf/OF43/AS_Udalguri.pdf
+19-327,Darjiling,19,
+19-328,Jalpaiguri,19,
+19-329,Koch Bihar,19,
+19-330,Uttar Dinajpur,19,
+19-331,Dakshin Dinajpur,19,
+19-332,Maldah,19,
+19-333,Murshidabad,19,
+19-334,Birbhum,19,
+19-335,Barddhaman,19,
+19-336,Nadia,19,
+19-337,North Twenty Four Parganas,19,
+19-338,Hugli,19,
+19-339,Bankura,19,
+19-340,Puruliya,19,
+19-341,Haora,19,
+19-342,Kolkata,19,
+19-343,South Twenty Four Parganas,19,
+19-344,Paschim Medinipur,19,
+19-345,Purba Medinipur,19,
+20-346,Garhwa,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Garhwa.pdf
+20-347,Chatra,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Chatra.pdf
+20-348,Kodarma,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Kodarma.pdf
+20-349,Giridih,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Giridih.pdf
+20-350,Deoghar,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Deoghar.pdf
+20-351,Godda,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Godda.pdf
+20-352,Sahibganj,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Sahibganj.pdf
+20-353,Pakur,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Pakur.pdf
+20-354,Dhanbad,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Dhanbad.pdf
+20-355,Bokaro,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Bokaro.pdf
+20-356,Lohardaga,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Lohardaga.pdf
+20-357,Purbi Singhbhum,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Purbi_Singhbhum.pdf
+20-358,Palamu,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Palamu.pdf
+20-359,Latehar,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Latehar.pdf
+20-360,Hazaribagh,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Hazaribagh.pdf
+20-361,Ramgarh,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Ramgarh.pdf
+20-362,Dumka,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Dumka.pdf
+20-363,Jamtara,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Jamtara.pdf
+20-364,Ranchi,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Ranchi.pdf
+20-365,Khunti,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Khunti.pdf
+20-366,Gumla,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Gumla.pdf
+20-367,Simdega,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Simdega.pdf
+20-368,Pashchimi Singhbhum,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Pashchimi_Singhbhum.pdf
+20-369,Saraikela-Kharsawan,20,https://dhsprogram.com/pubs/pdf/OF43/JH_Saraikela-Kharsawan.pdf
+21-370,Bargarh,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Bargarh.pdf
+21-371,Jharsuguda,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Jharsuguda.pdf
+21-372,Sambalpur,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Sambalpur.pdf
+21-373,Debagarh,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Debagarh.pdf
+21-374,Sundargarh,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Sundargarh.pdf
+21-375,Kendujhar,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Kendujhar.pdf
+21-376,Mayurbhanj,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Mayurbhanj.pdf
+21-377,Baleshwar,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Baleshwar.pdf
+21-378,Bhadrak,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Bhadrak.pdf
+21-379,Kendrapara,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Kendrapara.pdf
+21-380,Jagatsinghapur,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Jagatsinghapur.pdf
+21-381,Cuttack,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Cuttack.pdf
+21-382,Jajapur,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Jajapur.pdf
+21-383,Dhenkanal,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Dhenkanal.pdf
+21-384,Anugul,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Anugul.pdf
+21-385,Nayagarh,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Nayagarh.pdf
+21-386,Khordha,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Khordha.pdf
+21-387,Puri,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Puri.pdf
+21-388,Ganjam,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Ganjam.pdf
+21-389,Gajapati,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Gajapati.pdf
+21-390,Kandhamal,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Kandhamal.pdf
+21-391,Baudh,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Baudh.pdf
+21-392,Subarnapur,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Subarnapur.pdf
+21-393,Balangir,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Balangir.pdf
+21-394,Nuapada,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Nuapada.pdf
+21-395,Kalahandi,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Kalahandi.pdf
+21-396,Rayagada,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Rayagada.pdf
+21-397,Nabarangapur,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Nabarangapur.pdf
+21-398,Koraput,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Koraput.pdf
+21-399,Malkangiri,21,https://dhsprogram.com/pubs/pdf/OF43/OR_Malkangiri.pdf
+22-400,Koriya,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Koriya.pdf
+22-401,Surguja,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Surguja.pdf
+22-402,Jashpur,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Jashpur.pdf
+22-403,Raigarh,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Raigarh.pdf
+22-404,Korba,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Korba.pdf
+22-405,Janjgir - Champa,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Janjgir-Champa.pdf
+22-406,Bilaspur,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Bilaspur.pdf
+22-407,Kabeerdham,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Kabeerdham.pdf
+22-408,Rajnandgaon,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Rajnandgaon.pdf
+22-409,Durg,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Durg.pdf
+22-410,Raipur,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Raipur.pdf
+22-411,Mahasamund,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Mahasamund.pdf
+22-412,Dhamtari,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Dhamtari.pdf
+22-413,Uttar Bastar Kanker,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Uttar_Bastar_Kanker.pdf
+22-414,Bastar,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Bastar.pdf
+22-415,Narayanpur,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Narayanpur.pdf
+22-416,Dakshin Bastar Dantewada,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Dantewada.pdf
+22-417,Bijapur,22,https://dhsprogram.com/pubs/pdf/OF43/CT_Bijapur.pdf
+23-418,Sheopur,23,
+23-419,Morena,23,
+23-420,Bhind,23,
+23-421,Gwalior,23,
+23-422,Datia,23,
+23-423,Shivpuri,23,
+23-424,Tikamgarh,23,
+23-425,Chhatarpur,23,
+23-426,Panna,23,
+23-427,Sagar,23,
+23-428,Damoh,23,
+23-429,Satna,23,
+23-430,Rewa,23,
+23-431,Umaria,23,
+23-432,Neemuch,23,
+23-433,Mandsaur,23,
+23-434,Ratlam,23,
+23-435,Ujjain,23,
+23-436,Shajapur,23,
+23-437,Dewas,23,
+23-438,Dhar,23,
+23-439,Indore,23,
+23-440,Khargone (West Nimar),23,
+23-441,Barwani,23,https://dhsprogram.com/pubs/pdf/OF43/MP_Barwani.pdf
+23-442,Rajgarh,23,
+23-443,Vidisha,23,
+23-444,Bhopal,23,
+23-445,Sehore,23,
+23-446,Raisen,23,
+23-447,Betul,23,https://dhsprogram.com/pubs/pdf/OF43/MP_Betul.pdf
+23-448,Harda,23,
+23-449,Hoshangabad,23,
+23-450,Katni,23,
+23-451,Jabalpur,23,
+23-452,Narsimhapur,23,
+23-453,Dindori,23,
+23-454,Mandla,23,
+23-455,Chhindwara,23,
+23-456,Seoni,23,
+23-457,Balaghat,23,https://dhsprogram.com/pubs/pdf/OF43/MP_Balaghat.pdf
+23-458,Guna,23,
+23-459,Ashoknagar,23,https://dhsprogram.com/pubs/pdf/OF43/MP_Ashoknagar.pdf
+23-460,Shahdol,23,
+23-461,Anuppur,23,https://dhsprogram.com/pubs/pdf/OF43/MP_Anuppur.pdf
+23-462,Sidhi,23,
+23-463,Singrauli,23,
+23-464,Jhabua,23,
+23-465,Alirajpur,23,https://dhsprogram.com/pubs/pdf/OF43/MP_Alirajpur.pdf
+23-466,Khandwa (East Nimar),23,
+23-467,Burhanpur,23,
+24-468,Kachchh,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Kachchh.pdf
+24-469,Banas Kantha,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Banaskantha.pdf
+24-470,Patan,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Patan.pdf
+24-471,Mahesana,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Mahesana.pdf
+24-472,Sabar Kantha,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Sabarkantha.pdf
+24-473,Gandhinagar,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Gandhinagar.pdf
+24-474,Ahmadabad,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Ahmedabad.pdf
+24-475,Surendranagar,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Surendranagar.pdf
+24-476,Rajkot,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Rajkot.pdf
+24-477,Jamnagar,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Jamnagar.pdf
+24-478,Porbandar,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Porbandar.pdf
+24-479,Junagadh,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Junagadh.pdf
+24-480,Amreli,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Amreli.pdf
+24-481,Bhavnagar,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Bhavnagar.pdf
+24-482,Anand,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Anand.pdf
+24-483,Kheda,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Kheda.pdf
+24-484,Panch Mahals,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Panchmahal.pdf
+24-485,Dohad,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Dahod.pdf
+24-486,Vadodara,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Vadodara.pdf
+24-487,Narmada,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Narmada.pdf
+24-488,Bharuch,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Bharuch.pdf
+24-489,The Dangs,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_The_Dangs.pdf
+24-490,Navsari,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Navsari.pdf
+24-491,Valsad,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Valsad.pdf
+24-492,Surat,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Surat.pdf
+24-493,Tapi,24,https://dhsprogram.com/pubs/pdf/OF43/GJ_Tapi.pdf
+25-494,Diu,25,https://dhsprogram.com/pubs/pdf/OF43/DD_Diu.pdf
+25-495,Daman,25,https://dhsprogram.com/pubs/pdf/OF43/DD_Daman.pdf
+26-496,Dadra & Nagar Haveli,26,https://dhsprogram.com/pubs/pdf/OF43/DD_Dadra_and_Nagar_Haveli.pdf
+27-497,Nandurbar,27,
+27-498,Dhule,27,
+27-499,Jalgaon,27,
+27-500,Buldana,27,
+27-501,Akola,27,
+27-502,Washim,27,
+27-503,Amravati,27,
+27-504,Wardha,27,
+27-505,Nagpur,27,
+27-506,Bhandara,27,
+27-507,Gondiya,27,
+27-508,Gadchiroli,27,
+27-509,Chandrapur,27,
+27-510,Yavatmal,27,
+27-511,Nanded,27,
+27-512,Hingoli,27,
+27-513,Parbhani,27,
+27-514,Jalna,27,
+27-515,Aurangabad,27,
+27-516,Nashik,27,
+27-517,Thane,27,
+27-518,Mumbai Suburban,27,
+27-519,Mumbai,27,
+27-520,Raigarh,27,
+27-521,Pune,27,
+27-522,Ahmadnagar,27,
+27-523,Bid,27,
+27-524,Latur,27,
+27-525,Osmanabad,27,
+27-526,Solapur,27,
+27-527,Satara,27,
+27-528,Ratnagiri,27,
+27-529,Sindhudurg,27,
+27-530,Kolhapur,27,
+27-531,Sangli,27,
+28-532,Adilabad,28,
+28-533,Nizamabad,28,
+28-534,Karimnagar,28,
+28-535,Medak,28,
+28-536,Hyderabad,28,
+28-537,Rangareddy,28,
+28-538,Mahbubnagar,28,
+28-539,Nalgonda,28,
+28-540,Warangal,28,
+28-541,Khammam,28,
+28-542,Srikakulam,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Srikakulam.pdf
+28-543,Vizianagaram,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Vizianagaram.pdf
+28-544,Visakhapatnam,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Visakhapatnam.pdf
+28-545,East Godavari,28,https://dhsprogram.com/pubs/pdf/OF43/AP_East_Godavari.pdf
+28-546,West Godavari,28,https://dhsprogram.com/pubs/pdf/OF43/AP_West_Godavari.pdf
+28-547,Krishna,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Krishna.pdf
+28-548,Guntur,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Guntur.pdf
+28-549,Prakasam,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Prakasam.pdf
+28-550,Sri Potti Sriramulu Nellore,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Sri_Potti_Sriramulu_Nellore.pdf
+28-551,Y.S.R.,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Y.S.R..pdf
+28-552,Kurnool,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Kurnool.pdf
+28-553,Anantapur,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Anantapur.pdf
+28-554,Chittoor,28,https://dhsprogram.com/pubs/pdf/OF43/AP_Chittoor.pdf
+29-555,Belgaum,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Belgaum.pdf
+29-556,Bagalkot,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Bagalkot.pdf
+29-557,Bijapur,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Bijapur.pdf
+29-558,Bidar,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Bidar.pdf
+29-559,Raichur,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Raichur.pdf
+29-560,Koppal,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Koppal.pdf
+29-561,Gadag,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Gadag.pdf
+29-562,Dharwad,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Dharwad.pdf
+29-563,Uttara Kannada,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Uttara_Kannada.pdf
+29-564,Haveri,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Haveri.pdf
+29-565,Bellary,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Bellary.pdf
+29-566,Chitradurga,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Chitradurga.pdf
+29-567,Davanagere,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Davanagere.pdf
+29-568,Shimoga,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Shimoga.pdf
+29-569,Udupi,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Udupi.pdf
+29-570,Chikmagalur,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Chikmagalur.pdf
+29-571,Tumkur,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Tumkur.pdf
+29-572,Bangalore,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Bangalore.pdf
+29-573,Mandya,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Mandya.pdf
+29-574,Hassan,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Hassan.pdf
+29-575,Dakshina Kannada,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Dakshina_Kannada.pdf
+29-576,Kodagu,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Kodagu.pdf
+29-577,Mysore,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Mysore.pdf
+29-578,Chamarajanagar,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Chamarajanagar.pdf
+29-579,Gulbarga,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Gulbarga.pdf
+29-580,Yadgir,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Yadgir.pdf
+29-581,Kolar,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Kolar.pdf
+29-582,Chikkaballapura,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Chikkaballapura.pdf
+29-583,Bangalore Rural,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Bangalore_Rural.pdf
+29-584,Ramanagara,29,https://dhsprogram.com/pubs/pdf/OF43/KA_Ramanagara.pdf
+30-585,North Goa,30,https://dhsprogram.com/pubs/pdf/OF43/GA_North_Goa.pdf
+30-586,South Goa,30,https://dhsprogram.com/pubs/pdf/OF43/GA_South_Goa.pdf
+31-587,Lakshadweep,31,
+32-588,Kasaragod,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Kasaragod.pdf
+32-589,Kannur,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Kannur.pdf
+32-590,Wayanad,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Wayanad.pdf
+32-591,Kozhikode,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Kozhikode.pdf
+32-592,Malappuram,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Malappuram.pdf
+32-593,Palakkad,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Palakkad.pdf
+32-594,Thrissur,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Thrissur.pdf
+32-595,Ernakulam,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Ernakulam.pdf
+32-596,Idukki,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Idukki.pdf
+32-597,Kottayam,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Kottayam.pdf
+32-598,Alappuzha,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Alappuzha.pdf
+32-599,Pathanamthitta,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Pathanamthitta.pdf
+32-600,Kollam,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Kollam.pdf
+32-601,Thiruvananthapuram,32,https://dhsprogram.com/pubs/pdf/OF43/KL_Thiruvananthapuram.pdf
+33-602,Thiruvallur,33,
+33-603,Chennai,33,
+33-604,Kancheepuram,33,
+33-605,Vellore,33,
+33-606,Tiruvannamalai,33,
+33-607,Viluppuram,33,
+33-608,Salem,33,
+33-609,Namakkal,33,
+33-610,Erode,33,
+33-611,The Nilgiris,33,
+33-612,Dindigul,33,
+33-613,Karur,33,
+33-614,Tiruchirappalli,33,
+33-615,Perambalur,33,
+33-616,Ariyalur,33,
+33-617,Cuddalore,33,
+33-618,Nagapattinam,33,
+33-619,Thiruvarur,33,
+33-620,Thanjavur,33,
+33-621,Pudukkottai,33,
+33-622,Sivaganga,33,
+33-623,Madurai,33,
+33-624,Theni,33,
+33-625,Virudhunagar,33,
+33-626,Ramanathapuram,33,
+33-627,Thoothukkudi,33,
+33-628,Tirunelveli,33,
+33-629,Kanniyakumari,33,
+33-630,Dharmapuri,33,
+33-631,Krishnagiri,33,
+33-632,Coimbatore,33,
+33-633,Tiruppur,33,
+34-634,Yanam,34,
+34-635,Puducherry,34,
+34-636,Mahe,34,
+34-637,Karaikal,34,
+35-638,Nicobars,35,https://dhsprogram.com/pubs/pdf/OF43/AN_Nicobar.pdf
+35-639,North  & Middle Andaman,35,https://dhsprogram.com/pubs/pdf/OF43/AN_North_and_Middle_Andaman.pdf
+35-640,South Andaman,35,https://dhsprogram.com/pubs/pdf/OF43/AN_South_Andaman.pdf

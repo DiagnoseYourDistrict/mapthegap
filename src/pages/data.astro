@@ -1,0 +1,98 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import meta from '../../public/data/meta.json';
+import sources from '../../public/data/sources.json';
+const GH = 'https://github.com/DiagnoseYourDistrict/mapthegap';
+const THEMES = ['Health', 'Education', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth', 'Population'];
+const srcName = Object.fromEntries((sources as any[]).map(s => [s.source_id, s.name]));
+const yl = (meta as any).year_labels as Record<string, string>;
+const yrs = (i: any) => {
+  const ys: string[] = i.years.map((y: string) => (/^h\d/.test(i.id) && yl[y]) || y);
+  return ys.length > 6 ? `${ys[0]} to ${ys[ys.length - 1]} (${ys.length} years)` : ys.join(', ');
+};
+// The crosswalk file exists only once the LGD files have been processed (pipeline/crosswalk).
+const cwPath = path.join(process.cwd(), 'public/data/crosswalk.json');
+const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSync(cwPath, 'utf-8')).built || 'yes' : '';
+---
+<Base title="Data and methods" active="Data" description="Every dataset MapTheGap uses, with its publisher, years, level, licence and a download link.">
+  <div class="page-head" slot="head"><div class="wrap">
+    <h1>Data and methods</h1>
+    <p>Every figure on this site comes from a published source listed here. The data is built by scripts in the <a href={`${GH}/tree/main/pipeline`} style="color:var(--band-ink)">pipeline folder</a> on GitHub, which check each file and record its checksum, so anyone can trace a number back to its source.</p>
+  </div></div>
+
+  <section class="chapter">
+    <h2>Data rule</h2>
+    <div class="prose"><p>The panchayat level uses only the <b>Panchayat Advancement Index</b> (Ministry of Panchayati Raj). Every other indicator uses data published by the central or a state government, in some cases harmonised to Census 2011 boundaries by SHRUG (Development Data Lab). Night lights are published by the US NOAA and are used only as a proxy for economic activity.</p></div>
+  </section>
+
+  <section class="chapter">
+    <h2>Sources</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Source</th><th>Publisher</th><th>Years</th><th>Level</th><th>Licence</th><th>Status</th></tr></thead>
+      <tbody>{(sources as any[]).map(s => <tr>
+        <td><a href={s.original_url} target="_blank" rel="noopener">{s.name}</a>{s.via && <> <span class="note">via <a href={s.via_url} target="_blank" rel="noopener">{s.via}</a></span></>}{s.notes && <div class="note" style="white-space:normal">{s.notes}</div>}</td>
+        <td style="white-space:normal">{s.publisher}</td><td>{s.years}</td><td style="white-space:normal">{s.levels}</td><td style="white-space:normal">{s.licence}</td>
+        <td><span class={`status ${s.status}`}>{s.status === 'in_site' ? 'In site' : 'Planned'}</span></td></tr>)}</tbody>
+    </table></div>
+    <p class="note">Machine-readable: <a href={`${GH}/blob/main/pipeline/sources.csv`}>sources.csv</a> (URL, download date, licence, checksum) and <a href={`${GH}/blob/main/pipeline/tidy/MANIFEST.csv`}>MANIFEST.csv</a> (SHA-256 of every data file).</p>
+  </section>
+
+  <section class="chapter">
+    <h2>Indicators</h2>
+    <div class="toolbar"><button class="btn" id="dl-cat">Download the indicator list (CSV)</button><span class="note">Each row has a button for all district values. Block values for every state are in the <a href={`${GH}/tree/main/pipeline/tidy`}>tidy files</a>.</span></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Indicator</th><th>Unit</th><th>Years</th><th>Level</th><th>Source</th><th>Download</th></tr></thead>
+      <tbody>{THEMES.map(t => <>
+        <tr class="theme"><td colspan="6">{t}</td></tr>
+        {(meta as any).indicators.filter((i: any) => i.theme === t).map((i: any) => <tr>
+          <td style="white-space:normal">{i.label}{i.note && <div class="note">{i.note}</div>}</td><td>{i.unit}</td><td>{yrs(i)}</td>
+          <td>{i.level === 'ds' ? 'District, block' : 'District'}</td><td style="white-space:normal">{srcName[i.source_id]}</td>
+          <td><button class="btn" data-dl={i.id} style="padding:3px 8px;font-size:12px">Districts CSV</button></td></tr>)}
+      </>)}</tbody>
+    </table></div>
+  </section>
+
+  <section class="chapter">
+    <h2>Places and boundaries</h2>
+    <div class="grid2">
+      <div class="card"><h3>Census 2011 units</h3><p>All data is shown on Census 2011 boundaries: {Object.keys((meta as any).districts).length} districts and their sub-districts (shown as blocks). Long-run series from 1991 are harmonised to these boundaries by SHRUG. Districts are ranked across India; blocks within their state.</p></div>
+      <div class="card"><h3>Today's districts, blocks and panchayats</h3>
+        {crosswalkBuilt
+          ? <p>Search also finds today's districts, blocks and gram panchayats from the Local Government Directory (LGD). Each is linked to the 2011 unit that holds its data, with the share of the 2011 population it covers. Built: {crosswalkBuilt}. Method: <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>crosswalk README</a>.</p>
+          : <p>About 140 districts created after 2011 sit inside their 2011 parent. A crosswalk to today's units using Local Government Directory (LGD) codes is built by <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>pipeline/crosswalk</a> and will be switched on once the LGD files are added. Until then, search by the 2011 name. {(meta as any).nfhs_new_districts.length} newer NFHS districts are not shown yet.</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>Read with care</h2>
+    <div class="methods">
+      <div class="mcard"><h3>Ranking</h3><ul><li>Districts ranked across India</li><li>Blocks ranked within their state</li><li>Worst fifth: 80% or more of peers do better</li><li>Each place on its latest year</li></ul></div>
+      <div class="mcard"><h3>Surveys</h3><ul><li>NFHS district values carry wide error margins</li><li>Survey years differ: check the year beside every figure</li><li>Economic Census rounds differ in coverage</li><li>Night lights: a proxy only</li></ul></div>
+      <div class="mcard"><h3>Use</h3><ul><li>Signals for local inquiry, not causes</li><li>Schemes: central, for orientation</li><li>Public data · verify before use</li><li>Cite the original source with each figure</li></ul></div>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <h2>Licence</h2>
+    <div class="prose"><p>Data files: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, following SHRUG. Credit the original publisher when you reuse a figure. Site design, code, name and logo © 2026 MapTheGap, all rights reserved.</p></div>
+  </section>
+</Base>
+
+<script>
+  import { S, $, loadCore, esc } from '../lib/core';
+  import { downloadCSV } from '../lib/share';
+  (async () => {
+    await loadCore();
+    $('#dl-cat').onclick = () => downloadCSV('mapthegap_indicators.csv', [['id', 'label', 'theme', 'unit', 'direction', 'level', 'years', 'source', 'note'],
+      ...S.meta.indicators.map(i => [i.id, i.label, i.theme, i.unit, i.dir, i.level, i.years.join(' '), i.source, i.note])]);
+    document.querySelectorAll<HTMLButtonElement>('[data-dl]').forEach(b => b.onclick = () => {
+      const id = b.dataset.dl!; const I = S.meta.indicators.find(i => i.id === id)!;
+      const rows: (string | number)[][] = [['district_id', 'district', 'state', 'indicator_id', 'indicator', 'unit', 'year', 'value', 'source']];
+      for (const [pid, s] of Object.entries(S.dd[id] || {})) for (const [y, v] of Object.entries(s)) rows.push([pid, S.meta.districts[pid].n, S.meta.districts[pid].s, id, I.label, I.unit, y, v, I.source]);
+      downloadCSV(`mapthegap_${id}_districts.csv`, rows);
+    });
+  })();
+</script>

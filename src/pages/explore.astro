@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Explore the map" active="Explore" description="Map any of 56 indicators for India's districts and blocks, plot one against another, or rank places.">
+  <div class="page-head" slot="head"><div class="wrap">
+    <h1>Explore</h1>
+    <p>Pick an indicator and a year. Click a state, then a district, to go down to its blocks. Switch to a scatter or a ranking table. The address bar always holds a link to this exact view.</p>
+  </div></div>
+  <section id="explore" style="margin-top:4px">
+    <div class="toolbar">
+      <div class="ctl"><label for="theme">Sector</label><select id="theme"></select></div>
+      <div class="ctl"><label for="ind">Indicator</label><select id="ind"></select></div>
+      <div class="ctl"><label for="year">Year</label><select id="year"></select></div>
+      <div class="ctl"><span class="lbl" id="lvl-l">Map level</span><div class="seg" role="group" aria-labelledby="lvl-l"><button id="lv-d" aria-pressed="true">Districts</button><button id="lv-s" aria-pressed="false">Blocks</button></div></div>
+      <div class="ctl"><span class="lbl" id="vw-l">View</span><div class="vtabs" role="tablist" aria-labelledby="vw-l"><button role="tab" data-v="map" aria-selected="true">Map</button><button role="tab" data-v="scatter" aria-selected="false">Scatter</button><button role="tab" data-v="table" aria-selected="false">Ranking</button></div></div>
+      <nav class="crumbs" id="crumbs" aria-label="Map level"></nav>
+    </div>
+    <div class="top">
+      <div class="mapbox">
+        <div id="v-map">
+          <div class="maphead"><h3 id="maptitle">India</h3><span class="note" id="mapnote"></span></div>
+          <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map"></svg>
+          <div class="legend" id="legend"></div>
+          <div id="cite-map"></div>
+        </div>
+        <div id="v-scatter" hidden>
+          <div class="toolbar" style="border:0;padding:0">
+            <div class="ctl"><label for="sx">Across (x)</label><select id="sx"></select></div>
+            <div class="ctl"><label for="sy">Up (y)</label><select id="sy"></select></div>
+          </div>
+          <div class="maphead"><h3 id="sctitle"></h3><span class="note" id="scnote"></span></div>
+          <svg id="scatter" viewBox="0 0 600 460" role="img" aria-label="Scatter plot"></svg>
+          <div id="cite-scatter"></div>
+        </div>
+        <div id="v-table" hidden>
+          <div class="maphead"><h3 id="tbtitle"></h3><span class="note" id="tbnote"></span></div>
+          <div class="tablewrap" style="max-height:620px;box-shadow:none"><table class="rank-table" id="rtable"></table></div>
+          <div id="cite-table"></div>
+        </div>
+      </div>
+      <aside class="panel" id="panel"><p class="loading">Loading…</p></aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import * as d3 from 'd3';
+  import { S, THEMES, IND, $, Q, setQ, loadCore, loadGeo, ensureSub, ensureSubGeo, valueAt, signal, chip, fmtU, ylab, esc, nameOf, parentOf,
+    levelOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, css } from '../lib/core';
+  import { drawChoropleth, legendHTML, markSelected, showTip, hideTip } from '../lib/charts';
+  import { citeBar } from '../lib/share';
+
+  type View = 'india' | 'state' | 'district';
+  const st = { ind: 'flit', year: '', level: 'd' as 'd' | 's', view: 'india' as View, state: '', district: '', sel: '', tab: 'map', x: 'flit', y: 'nfjobs' };
+  const svgMap = $<SVGSVGElement>('#map');
+
+  function sync() {
+    setQ({ ind: st.ind, year: st.year, level: st.level === 's' ? 's' : '', state: st.view !== 'india' ? st.state : '', district: st.view === 'district' ? st.district : '',
+      sel: st.sel, view: st.tab === 'map' ? '' : st.tab, x: st.tab === 'scatter' ? st.x : '', y: st.tab === 'scatter' ? st.y : '' });
+  }
+
+  /** The units drawn at the current view and level, with their geometry. */
+  async function units() {
+    const I = IND(st.ind); const wantSub = st.level === 's' && I.level === 'ds';
+    let feats: any[], fitTo: any, ghost: any[] = [], borders: any[] | undefined;
+    if (st.view === 'india') { feats = S.geoD.features; fitTo = { type: 'FeatureCollection', features: S.geoS.features }; borders = S.geoS.features; }
+    else if (st.view === 'state') {
+      if (wantSub) { await Promise.all([ensureSubGeo(st.state), ensureSub(st.state)]); feats = S.subGeo[st.state].features; }
+      else feats = S.geoD.features.filter((f: any) => f.properties.pc11_state_id === st.state);
+      fitTo = { type: 'FeatureCollection', features: S.geoD.features.filter((f: any) => f.properties.pc11_state_id === st.state) };
+    } else {
+      await Promise.all([ensureSubGeo(st.state), ensureSub(st.state)]);
+      feats = I.level === 'ds' ? S.subGeo[st.state].features.filter((f: any) => f.properties.id.startsWith(st.district + '-')) : S.geoD.features.filter((f: any) => f.properties.id === st.district);
+      fitTo = { type: 'FeatureCollection', features: S.geoD.features.filter((f: any) => f.properties.id === st.district) };
+      ghost = S.geoD.features.filter((f: any) => f.properties.pc11_state_id === st.state && f.properties.id !== st.district);
+    }
+    feats = feats.filter((f: any) => isPlace(f.properties.id));
+    return { feats, fitTo, ghost, borders, wantSub };
+  }
+  const placeLabel = () => st.view === 'india' ? 'India' : st.view === 'state' ? S.meta.states[st.state] : nameOf(st.district);
+
+  async function drawMap() {
+    const I = IND(st.ind); const { feats, fitTo, ghost, borders, wantSub } = await units();
+    const val = (id: string) => valueAt(st.ind, id, st.year);
+    const { vals } = drawChoropleth({ svg: svgMap, features: feats, fitTo, ghost, borders, ind: st.ind, value: val, name: f => nameOf(f.properties.id), selected: st.sel,
+      onClick: async (id) => { if (st.view === 'india') await go('state', id.slice(0, 2)); select(id); } });
+    $('#maptitle').textContent = placeLabel() + ': ' + I.label;
+    const yrs = [...new Set(feats.map((f: any) => val(f.properties.id)?.y).filter(Boolean))].sort();
+    $('#mapnote').textContent = (yrs.length ? (yrs.length > 1 && !st.year ? 'Latest: ' : '') + ylab(yrs[yrs.length - 1]!, st.ind) : '') + (st.level === 's' && I.level === 'd' ? ' · District data only' : '') + (wantSub || (st.view === 'district' && I.level === 'ds') ? ' · Blocks' : ' · Districts');
+    $('#legend').innerHTML = legendHTML(st.ind, vals);
+    citeBar($('#cite-map'), { title: `${I.label}, ${placeLabel()}, ${st.year ? ylab(st.year, st.ind) : 'latest year'}`, sources: [I.source], file: `mapthegap_${st.ind}_${st.state || 'india'}`,
+      rows: () => [['place_id', 'place', 'parent', 'indicator_id', 'indicator', 'unit', 'year', 'value', 'source'], ...feats.map((f: any) => { const l = val(f.properties.id); return [f.properties.id, nameOf(f.properties.id), parentOf(f.properties.id), st.ind, I.label, I.unit, l?.y ?? '', l?.v ?? '', I.source]; })] });
+    crumbs();
+  }
+  function crumbs() {
+    const c = [`<button data-go="india">India</button>`];
+    if (st.state) c.push(`<span class="sep">›</span>` + (st.view === 'state' ? `<b>${esc(S.meta.states[st.state])}</b>` : `<button data-go="state">${esc(S.meta.states[st.state])}</button>`));
+    if (st.view === 'district') c.push(`<span class="sep">›</span><b>${esc(nameOf(st.district))}</b>`);
+    $('#crumbs').innerHTML = c.join(' ');
+    $('#crumbs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => go(b.dataset.go as View, b.dataset.go === 'state' ? st.state : ''));
+  }
+  async function go(view: View, arg = '') {
+    st.view = view;
+    if (view === 'india') { st.state = ''; st.district = ''; }
+    if (view === 'state') { st.state = arg || st.state; st.district = ''; }
+    if (view === 'district') { st.district = arg; st.state = arg.slice(0, 2); }
+    sync(); await redraw();
+  }
+  async function select(pid: string) {
+    st.sel = pid; track('view_place', { place: pid }); sync();
+    if (levelOf(pid) === 's') await ensureSub(pid.slice(0, 2));
+    renderPanel(); markSelected(svgMap, pid);
+    if (st.tab === 'scatter') drawScatter();
+  }
+
+  function renderPanel() {
+    const P = $('#panel'); const pid = st.sel;
+    if (!pid || !isPlace(pid)) { P.innerHTML = `<h2>Pick a place</h2><p class="meta">Click a state, then a district. Or search for a district or block at the top of the page.</p>`; return; }
+    const I = IND(st.ind); const L = levelOf(pid);
+    const l = valueAt(st.ind, pid, st.year); const sg = signal(st.ind, pid, st.year);
+    const pop = valueAt('pop', pid, '2011');
+    const { gaps } = diagnose(pid);
+    let h = `<div><h2>${esc(nameOf(pid))}</h2><p class="meta">${kindOf(pid)} · ${esc(parentOf(pid))}${pop ? ' · ' + fmtU(pop.v, 'people') + ' people (2011)' : ''}</p></div>`;
+    h += `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="${placeUrl(pid, '?ind=' + st.ind)}">Open profile</a>${L === 'd' ? `<button class="btn" id="b-sub">Show blocks</button>` : ''}<a class="btn" href="${url('compare/')}?places=${pid}">Compare</a><a class="btn" href="${url('trends/')}?places=${pid}&ind=${st.ind}">Trends</a></div>`;
+    h += `<div class="diag"><div class="lbl">${esc(I.label)}</div>`;
+    if (L === 's' && I.level === 'd') h += `<p class="empty">This indicator is published for districts only.</p>`;
+    else h += `<div class="gt"><b class="num" style="font-size:22px">${l ? fmtU(l.v, I.unit) : '—'}</b>${chip(sg)}</div><div class="note">${l ? ylab(l.y, st.ind) : 'No data'}${sg ? ` · rank ${sg.rank} of ${sg.n} ${peerLabel(pid)}` : ''}</div><div class="note">${esc(I.source)}</div>`;
+    h += `</div><div class="lbl">Biggest gaps</div>`;
+    h += gaps.length ? gaps.slice(0, 4).map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${r.sg.share >= .8 ? 'Worst fifth' : 'Below most'} · ${esc(r.i.theme)} · ${ylab(r.l.y, r.i.id)} · rank ${r.sg.rank} of ${r.sg.n}</div></div>`).join('') : `<p class="empty">No major gaps among its peers.</p>`;
+    h += `<p class="note"><a href="${placeUrl(pid)}">Full profile, trends and possible schemes →</a></p>`;
+    P.innerHTML = h;
+    const bs = document.getElementById('b-sub'); if (bs) bs.onclick = () => go('district', pid);
+  }
+
+  // ---------- scatter ----------
+  async function drawScatter() {
+    const X = IND(st.x), Y = IND(st.y);
+    const { feats } = await units();
+    let ids: string[] = feats.map((f: any) => f.properties.id);
+    // Scatter needs both values: if an indicator is district-only, plot districts.
+    if (ids.some(id => levelOf(id) === 's') && (X.level === 'd' || Y.level === 'd')) ids = st.view === 'india' ? Object.keys(S.meta.districts) : Object.keys(S.meta.districts).filter(id => id.startsWith(st.state));
+    const pts = ids.map(id => ({ id, x: valueAt(st.x, id, null), y: valueAt(st.y, id, null) })).filter(p => p.x && p.y) as { id: string; x: { v: number; y: string }; y: { v: number; y: string } }[];
+    const W = 600, H = 460, m = { l: 56, r: 16, t: 12, b: 44 };
+    const svg = d3.select('#scatter'); svg.selectAll('*').remove();
+    $('#sctitle').textContent = `${Y.label} against ${X.label}`;
+    if (pts.length < 3) { $('#scnote').textContent = 'Not enough places with both values.'; return; }
+    const x = d3.scaleLinear().domain(d3.extent(pts, p => p.x.v) as [number, number]).nice().range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(d3.extent(pts, p => p.y.v) as [number, number]).nice().range([H - m.b, m.t]);
+    const g = svg.append('g');
+    g.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6)).call(a => a.selectAll('line,path').attr('stroke', css('--line')));
+    g.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6)).call(a => a.selectAll('line,path').attr('stroke', css('--line')));
+    g.append('text').attr('x', W - m.r).attr('y', H - 8).attr('text-anchor', 'end').text(`${X.label} (${X.unit})`);
+    g.append('text').attr('x', m.l).attr('y', m.t - 2).attr('text-anchor', 'start').attr('dy', '.8em').attr('transform', `translate(6,0)`).text(`↑ ${Y.label} (${Y.unit})`);
+    const n = pts.length, mx = d3.mean(pts, p => p.x.v)!, my = d3.mean(pts, p => p.y.v)!;
+    const sxy = d3.sum(pts, p => (p.x.v - mx) * (p.y.v - my)), sxx = d3.sum(pts, p => (p.x.v - mx) ** 2), syy = d3.sum(pts, p => (p.y.v - my) ** 2);
+    const r = sxy / Math.sqrt(sxx * syy);
+    if (sxx > 0) { const b = sxy / sxx, a0 = my - b * mx; const [x0, x1] = x.domain(); g.append('line').attr('x1', x(x0)).attr('x2', x(x1)).attr('y1', y(a0 + b * x0)).attr('y2', y(a0 + b * x1)).attr('stroke', css('--muted')).attr('stroke-dasharray', '4 4'); }
+    g.selectAll('circle').data(pts).join('circle').attr('cx', p => x(p.x.v)).attr('cy', p => y(p.y.v))
+      .attr('r', p => p.id === st.sel ? 7 : 3.6).attr('fill', p => p.id === st.sel ? css('--gold') : css('--accent')).attr('fill-opacity', p => p.id === st.sel ? 1 : .55)
+      .attr('stroke', p => p.id === st.sel ? css('--ink') : 'none')
+      .on('mousemove', (e: MouseEvent, p) => showTip(e, `<b>${esc(nameOf(p.id))}</b> <span style="opacity:.8">${esc(parentOf(p.id))}</span><br>${esc(X.label)}: ${fmtU(p.x.v, X.unit)} (${ylab(p.x.y, st.x)})<br>${esc(Y.label)}: ${fmtU(p.y.v, Y.unit)} (${ylab(p.y.y, st.y)})`))
+      .on('mouseleave', hideTip).on('click', (_e, p) => select(p.id));
+    g.selectAll('circle').filter((p: any) => p.id === st.sel).raise();
+    const yx = [...new Set(pts.map(p => p.x.y))].sort(), yy = [...new Set(pts.map(p => p.y.y))].sort();
+    $('#scnote').textContent = `${n} ${levelOf(pts[0].id) === 'd' ? 'districts' : 'blocks'} · latest year for each · correlation r = ${r.toFixed(2)} · years ${yx.map(v => ylab(v, st.x)).join(', ')} and ${yy.map(v => ylab(v, st.y)).join(', ')}`;
+    citeBar($('#cite-scatter'), { title: `${Y.label} against ${X.label}, ${placeLabel()}`, sources: [X.source, Y.source], file: `mapthegap_scatter_${st.x}_${st.y}`,
+      rows: () => [['place_id', 'place', 'parent', 'x_indicator', 'x_year', 'x_value', 'y_indicator', 'y_year', 'y_value'], ...pts.map(p => [p.id, nameOf(p.id), parentOf(p.id), X.label, p.x.y, p.x.v, Y.label, p.y.y, p.y.v])] });
+  }
+
+  // ---------- ranking table ----------
+  async function drawTable() {
+    const I = IND(st.ind); const { feats } = await units();
+    const rows = feats.map((f: any) => { const id = f.properties.id; return { id, l: valueAt(st.ind, id, st.year), sg: signal(st.ind, id, st.year) }; }).filter(r => r.l) as { id: string; l: { v: number; y: string }; sg: any }[];
+    rows.sort((a, b) => I.dir < 0 ? a.l.v - b.l.v : b.l.v - a.l.v);
+    $('#tbtitle').textContent = `${placeLabel()}: ${I.label}`;
+    $('#tbnote').textContent = `${rows.length} places · ${I.dir === 0 ? 'sorted high to low' : 'best first'} · rank among ${rows[0] ? peerLabel(rows[0].id) : ''}`;
+    $('#rtable').innerHTML = `<thead><tr><th>Place</th><th>Value</th><th>Year</th><th>Rank</th><th>Band</th></tr></thead><tbody>` + rows.map(r =>
+      `<tr><td><a href="${placeUrl(r.id, '?ind=' + st.ind)}">${esc(nameOf(r.id))}</a> <span class="note">${esc(parentOf(r.id))}</span></td><td class="num">${fmtU(r.l.v, I.unit)}</td><td class="num">${ylab(r.l.y, st.ind)}</td><td class="num">${r.sg ? r.sg.rank + ' / ' + r.sg.n : '—'}</td><td>${chip(r.sg)}</td></tr>`).join('') + '</tbody>';
+    citeBar($('#cite-table'), { title: `Ranking: ${I.label}, ${placeLabel()}`, sources: [I.source], file: `mapthegap_rank_${st.ind}_${st.state || 'india'}`,
+      rows: () => [['place_id', 'place', 'parent', 'indicator', 'unit', 'year', 'value', 'rank', 'of'], ...rows.map(r => [r.id, nameOf(r.id), parentOf(r.id), I.label, I.unit, r.l.y, r.l.v, r.sg?.rank ?? '', r.sg?.n ?? ''])] });
+  }
+
+  async function redraw() {
+    (['map', 'scatter', 'table'] as const).forEach(v => { $('#v-' + v).hidden = st.tab !== v; });
+    document.querySelectorAll<HTMLButtonElement>('.vtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === st.tab)));
+    if (st.tab === 'map') await drawMap(); else { crumbs(); if (st.tab === 'scatter') await drawScatter(); else await drawTable(); }
+    renderPanel();
+  }
+
+  // ---------- controls ----------
+  const theme = () => IND(st.ind).theme;
+  function fillInd() {
+    const opts = S.meta.indicators.filter(i => i.theme === theme());
+    $('#theme').innerHTML = THEMES.map(t => `<option ${t === theme() ? 'selected' : ''}>${t}</option>`).join('');
+    $('#ind').innerHTML = opts.map(i => `<option value="${i.id}" ${i.id === st.ind ? 'selected' : ''}>${esc(i.label)}${i.level === 'd' ? ' (districts)' : ''}</option>`).join('');
+    const I = IND(st.ind); if (st.year && !I.years.includes(st.year)) st.year = '';
+    $('#year').innerHTML = `<option value="">Latest</option>` + [...I.years].reverse().map(y => `<option value="${y}" ${y === st.year ? 'selected' : ''}>${ylab(y, st.ind)}</option>`).join('');
+  }
+  function indOptions(sel: string) {
+    return THEMES.map(t => `<optgroup label="${t}">${S.meta.indicators.filter(i => i.theme === t).map(i => `<option value="${i.id}" ${i.id === sel ? 'selected' : ''}>${esc(i.label)}</option>`).join('')}</optgroup>`).join('');
+  }
+  const setL = (l: 'd' | 's') => { st.level = l; $('#lv-d').setAttribute('aria-pressed', String(l === 'd')); $('#lv-s').setAttribute('aria-pressed', String(l === 's')); };
+
+  (async () => {
+    try { await Promise.all([loadCore(), loadGeo()]); } catch (e) { $('#panel').innerHTML = '<p class="loading">The data files did not load. Reload the page to try again.</p>'; console.error(e); return; }
+    const q = Q(); const has = (id: string | null) => !!id && S.meta.indicators.some(i => i.id === id);
+    if (has(q.get('ind'))) st.ind = q.get('ind')!;
+    st.year = q.get('year') || '';
+    if (has(q.get('x'))) st.x = q.get('x')!; if (has(q.get('y'))) st.y = q.get('y')!;
+    if (['map', 'scatter', 'table'].includes(q.get('view') || '')) st.tab = q.get('view')!;
+    setL(q.get('level') === 's' ? 's' : 'd');
+    const sel = q.get('sel'), dist = q.get('district'), state = q.get('state');
+    if (dist && S.meta.districts[dist]) { st.view = 'district'; st.district = dist; st.state = dist.slice(0, 2); }
+    else if (state && S.meta.states[state]) { st.view = 'state'; st.state = state; }
+    st.sel = sel && isPlace(sel) ? sel : '20-364';
+    if (levelOf(st.sel) === 's') await ensureSub(st.sel.slice(0, 2));
+    fillInd();
+    $('#sx').innerHTML = indOptions(st.x); $('#sy').innerHTML = indOptions(st.y);
+    $<HTMLSelectElement>('#theme').onchange = e => { const t = (e.target as HTMLSelectElement).value; st.ind = S.meta.indicators.find(i => i.theme === t)!.id; fillInd(); sync(); redraw(); };
+    $<HTMLSelectElement>('#ind').onchange = e => { st.ind = (e.target as HTMLSelectElement).value; track('choose_indicator', { indicator: st.ind }); fillInd(); sync(); redraw(); };
+    $<HTMLSelectElement>('#year').onchange = e => { st.year = (e.target as HTMLSelectElement).value; sync(); redraw(); };
+    $<HTMLSelectElement>('#sx').onchange = e => { st.x = (e.target as HTMLSelectElement).value; sync(); drawScatter(); };
+    $<HTMLSelectElement>('#sy').onchange = e => { st.y = (e.target as HTMLSelectElement).value; sync(); drawScatter(); };
+    $('#lv-d').onclick = () => { setL('d'); sync(); redraw(); };
+    $('#lv-s').onclick = () => { setL('s'); sync(); redraw(); };
+    document.querySelectorAll<HTMLButtonElement>('.vtabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.v!; track('choose_view', { view: st.tab }); sync(); redraw(); });
+    sync(); await redraw();
+  })();
+</script>

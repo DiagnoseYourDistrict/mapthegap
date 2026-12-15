@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Trends since 1991" active="Trends" description="Follow up to four indicators over 30 years for up to six districts or blocks.">
+  <div class="page-head" slot="head"><div class="wrap">
+    <h1>Trends</h1>
+    <p>Up to four indicators over time for up to six places. Each survey keeps its own years: Census (1991, 2001, 2011), Economic Census (1990 to 2013), NFHS (2015-16, 2019-21) and night lights (yearly). Lines join the years a survey was run; they do not show what happened in between.</p>
+  </div></div>
+  <section style="margin-top:4px">
+    <div class="tray"><div id="tray" class="tray"></div>
+      <div class="search" style="min-width:260px"><label for="addp" class="sr">Add a district or block</label><input id="addp" type="search" placeholder="+ Add a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;width:100%;background:var(--surface);color:var(--ink)"></div>
+    </div>
+    <div class="trendctl" id="trendctl"></div>
+    <div class="tlegend" id="tlegend"></div>
+    <div class="multiples" id="mults"></div>
+  </section>
+</Base>
+
+<script>
+  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, seriesOf, esc, nameOf, levelOf, placeUrl, track, isPlace, css } from '../lib/core';
+  import { lineChart, lineRows } from '../lib/charts';
+  import { attachSearch } from '../lib/search';
+  import { citeBar } from '../lib/share';
+
+  const MAX = 6; const CC = ['--c0', '--c1', '--c2', '--c3', '--q0', '--gold'];
+  let cmp: string[] = []; let trend = ['flit', 'farmw', 'nfjobs', 'nl_dmsp'];
+  const sync = () => setQ({ places: cmp.join(','), ind: trend.join(',') });
+
+  function renderCtl() {
+    const multi = S.meta.indicators.filter(i => i.id !== 'pop' && i.years.length > 1);
+    $('#trendctl').innerHTML = [0, 1, 2, 3].map(k => `<div class="ctl"><label for="tr${k}">Chart ${k + 1}</label><select id="tr${k}">${THEMES.map(t => { const o = multi.filter(i => i.theme === t); return o.length ? `<optgroup label="${t}">${o.map(i => `<option value="${i.id}" ${trend[k] === i.id ? 'selected' : ''}>${esc(i.label)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>`).join('');
+    [0, 1, 2, 3].forEach(k => $<HTMLSelectElement>('#tr' + k).onchange = e => { trend[k] = (e.target as HTMLSelectElement).value; track('choose_trend', { indicator: trend[k] }); sync(); render(); });
+  }
+  function render() {
+    $('#tray').innerHTML = cmp.map((p, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i><a href="${placeUrl(p)}" style="color:inherit;text-decoration:none">${esc(nameOf(p))}</a><button aria-label="Remove ${esc(nameOf(p))}" data-p="${p}">×</button></span>`).join('') || '<span class="note">No places yet. Add one with the search box.</span>';
+    $('#tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { cmp = cmp.filter(x => x !== b.dataset.p); sync(); render(); });
+    $('#tlegend').innerHTML = cmp.length ? cmp.map((p, k) => `<span><i style="background:var(${CC[k]})"></i>${esc(nameOf(p))}</span>`).join('') : '<span class="note">Add places to compare</span>';
+    const box = $('#mults'); box.innerHTML = '';
+    for (const id of trend) {
+      const I = IND(id); const div = document.createElement('div'); div.className = 'mult'; box.appendChild(div);
+      const lines = cmp.map((p, k) => ({ key: p, name: nameOf(p), color: css(CC[k]), s: seriesOf(id, p) || {} })).filter(x => Object.keys(x.s).length);
+      if (!lines.length) { div.innerHTML = `<h3>${esc(I.label)}</h3><p class="empty">No series for these places${I.level === 'd' ? ' (published for districts only)' : ''}.</p>`; continue; }
+      const blocksSkipped = I.level === 'd' && cmp.some(p => levelOf(p) === 's');
+      div.innerHTML = `<h3>${esc(I.label)}</h3><div class="src">${I.unit === 'people' ? '' : esc(I.unit) + ' · '}${esc(I.source)}${I.note ? ' · ' + esc(I.note) : ''}${blocksSkipped ? ' · districts only' : ''}</div>${lineChart(id, lines)}`;
+      const c = document.createElement('div'); div.appendChild(c);
+      citeBar(c, { title: `${I.label} over time: ${lines.map(l => l.name).join(', ')}`, sources: [I.source], file: `mapthegap_trend_${id}`, rows: () => lineRows(id, lines) });
+    }
+  }
+
+  (async () => {
+    await loadCore(); const q = Q();
+    cmp = (q.get('places') || '10-230,20-364,27-521,32-595').split(',').filter(isPlace).slice(0, MAX);
+    await Promise.all(cmp.map(ensureFor));
+    const inds = (q.get('ind') || '').split(',').filter(id => S.meta.indicators.some(i => i.id === id && i.years.length > 1));
+    inds.slice(0, 4).forEach((id, k) => { trend[k] = id; });
+    attachSearch($<HTMLInputElement>('#addp'), async id => { if (cmp.includes(id)) return; await ensureFor(id); if (cmp.length >= MAX) cmp.shift(); cmp.push(id); track('add_compare', { place: id, from: 'trends' }); sync(); render(); });
+    renderCtl(); sync(); render();
+  })();
+</script>

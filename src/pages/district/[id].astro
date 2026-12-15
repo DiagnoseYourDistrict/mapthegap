@@ -1,0 +1,11 @@
+---
+import PlaceProfile from '../../components/PlaceProfile.astro';
+import meta from '../../../public/data/meta.json';
+
+export function getStaticPaths() {
+  return Object.entries(meta.districts).map(([id, d]) => ({ params: { id }, props: { name: d.n, state: d.s } }));
+}
+const { id } = Astro.params;
+const { name, state } = Astro.props;
+---
+<PlaceProfile id={id} kind="District" name={name} state={state} />

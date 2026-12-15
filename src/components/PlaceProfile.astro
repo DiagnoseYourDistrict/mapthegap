@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+interface Props { id: string; kind: 'District' | 'Block'; name: string; state: string; district?: { id: string; name: string } }
+const { id, kind, name, state, district } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const parent = district ? `${district.name}, ${state}` : state;
+---
+<Base title={`${name}, ${parent}`} description={`${kind} profile of ${name} (${parent}): who lives here, how people live, what changed since 1991, what is holding it back and what could work. Official data.`}>
+  <div class="page-head" slot="head"><div class="wrap">
+    <span class="crumb"><a href={`${base}explore/`}>India</a> › <a href={`${base}explore/?state=${id.slice(0, 2)}`}>{state}</a>{district && <> › <a href={`${base}district/${district.id}/`}>{district.name}</a></>}</span>
+    <h1>{name}</h1>
+    <p id="ph-meta">{kind} · {parent} · Census 2011 boundaries</p>
+    <div class="actions" id="ph-actions">
+      <a class="btn primary" href={`${base}explore/?${kind === 'District' ? `district=${id}` : `district=${id.slice(0, 6)}&level=s`}&sel=${id}`}>See on the map</a>
+      <a class="btn" href={`${base}compare/?places=${id}`}>Compare</a>
+      <a class="btn" href={`${base}trends/?places=${id}`}>Trends</a>
+      <a class="btn" href={`${base}frameworks/?place=${id}`}>Frameworks</a>
+      <a class="btn" href={`${base}solutions/?place=${id}`}>Solutions</a>
+      <button class="btn" type="button" id="copy-link">Copy link</button>
+    </div>
+  </div></div>
+  <div id="profile" data-id={id} style="display:flex;flex-direction:column;gap:40px;margin-top:4px">
+    <div id="from-note" hidden class="notice"></div>
+    <section class="chapter" id="ch1">
+      <span class="num-k">Chapter 1</span><h2>Who lives here</h2>
+      <div class="tiles" id="who"><p class="loading">Loading…</p></div>
+      <div id="cite-who"></div>
+    </section>
+    <section class="chapter" id="ch2">
+      <span class="num-k">Chapter 2</span><h2>How people live</h2>
+      <p class="lead" id="how-lead"></p>
+      <div class="ctabs" id="how-tabs" role="tablist" aria-label="Sector"></div>
+      <div class="top">
+        <div class="panel" id="how-rows" style="box-shadow:none"></div>
+        <div class="mapbox" id="how-mapbox">
+          <div class="maphead"><h3 id="mm-title"></h3><span class="note" id="mm-note"></span></div>
+          <div class="ctl"><label for="mm-ind" class="sr">Indicator for the map</label><select id="mm-ind"></select></div>
+          <svg class="minimap" id="mm" viewBox="0 0 600 450" role="img" aria-label="Map"></svg>
+          <div class="legend" id="mm-legend"></div>
+          <div id="cite-mm"></div>
+        </div>
+      </div>
+      <div id="cite-how"></div>
+    </section>
+    <section class="chapter" id="ch3">
+      <span class="num-k">Chapter 3</span><h2>What has changed since 1991</h2>
+      <p class="lead" id="chg-lead"></p>
+      <div class="multiples" id="chg"></div>
+    </section>
+    <section class="chapter" id="ch4">
+      <span class="num-k">Chapter 4</span><h2>What is holding it back</h2>
+      <p class="lead">Indicators where this place sits in the bottom two-fifths of its peers. Read these as signals for local inquiry, not a verdict on causes.</p>
+      <div class="grid2" id="back"></div>
+      <div id="cite-back"></div>
+    </section>
+    <section class="chapter" id="ch5">
+      <span class="num-k">Chapter 5</span><h2>What could work</h2>
+      <p class="lead">Central government programmes linked to the gaps above, for orientation. Check state schemes and the district plan too. Published evidence for each will be added to the <a href={`${base}solutions/`}>Solutions library</a>.</p>
+      <div class="grid3" id="work"></div>
+    </section>
+    {kind === 'District' && <section class="chapter" id="ch-blocks">
+      <h2>Blocks in {name}</h2>
+      <ul class="blocklist" id="blocks"></ul>
+    </section>}
+    <p class="note" id="srcs"></p>
+  </div>
+</Base>
+
+<script>
+  import { S, THEMES, IND, $, Q, setQ, loadCore, loadGeo, ensureFor, ensureSubGeo, getJSON, latest, valueAt, signal, chip, band, BAND_LABEL, fmtU, fmt, ylab, esc, nameOf, parentOf,
+    levelOf, kindOf, placeUrl, url, track, peerLabel, diagnose, indsFor, peerMedian, shortTheme, SCH, css, ensureSub, seriesOf, type Crosswalk } from '../lib/core';
+  import { drawChoropleth, legendHTML, lineChart, lineRows } from '../lib/charts';
+  import { citeBar, addCite, copy } from '../lib/share';
+
+  const root = $('#profile'); const pid = root.dataset.id!; const L = levelOf(pid);
+  const SECTORS = THEMES.filter(t => t !== 'Population' && t !== 'Growth').concat(['Growth']);
+  let sector = 'Health'; let mmInd = 'flit';
+
+  function who() {
+    const pop = latest('pop', pid); const p91 = valueAt('pop', pid, '1991');
+    const tiles: [string, string, string?][] = [];
+    if (pop) tiles.push([fmtU(pop.v, 'people'), `people (${pop.y})`]);
+    if (pop && p91) tiles.push([(pop.v / p91.v * 100 - 100).toFixed(0) + '%', 'population growth, 1991–2011']);
+    for (const id of ['urban', 'sexr', 'csr', 'sc', 'st', 'lit']) {
+      const I = IND(id); const l = latest(id, pid); if (!l) continue;
+      tiles.push([fmtU(l.v, I.unit), `${I.label} (${l.y})`, I.dir ? chip(signal(id, pid)) : '']);
+    }
+    $('#who').innerHTML = tiles.map(([b, s, c]) => `<div class="tile"><b>${b}</b><span>${esc(s)}</span>${c || ''}</div>`).join('') || '<p class="empty">No population data for this place.</p>';
+    const ids = ['pop', 'urban', 'sexr', 'csr', 'sc', 'st', 'lit'];
+    citeBar($('#cite-who'), { title: `Who lives in ${nameOf(pid)}`, sources: ids.map(i => IND(i).source), file: `mapthegap_${pid}_population`,
+      rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'source'], ...ids.flatMap(i => Object.entries(seriesOf(i, pid) || {}).map(([y, v]) => [pid, nameOf(pid), IND(i).label, IND(i).unit, y, v, IND(i).source]))] });
+  }
+
+  function how() {
+    const tabs = SECTORS.filter(t => indsFor(pid, t).length);
+    if (!tabs.includes(sector)) sector = tabs[0];
+    $('#how-tabs').innerHTML = tabs.map(t => `<button role="tab" data-v="${t}" aria-selected="${t === sector}">${shortTheme(t)}</button>`).join('');
+    $('#how-tabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { sector = b.dataset.v!; setQ({ sector }); track('choose_sector', { sector, from: 'profile' }); how(); });
+    $('#how-lead').textContent = `Latest value for each indicator, the change since the first year available, and the rank among ${peerLabel(pid)}.${L === 's' ? ' Health indicators are published for districts only; see the district profile.' : ''}`;
+    const inds = indsFor(pid, sector);
+    $('#how-rows').innerHTML = `<div class="lbl">${esc(sector)} · rank among ${peerLabel(pid)}</div><div>` + inds.map(i => {
+      const l = latest(i.id, pid); const sg = signal(i.id, pid); const ch = l && l.first ? l.v - l.first.v : null;
+      return `<div class="prow"><div class="l"><a href="#" data-ind="${i.id}" style="color:inherit;text-decoration:none">${esc(i.label)}</a><small>${l ? ylab(l.y, i.id) : 'no data'}${l && l.first ? ' · ' + (ch! > 0 ? '+' : '') + fmt(ch, i.unit) + ' since ' + ylab(l.first.y, i.id) : ''}${sg ? ' · rank ' + sg.rank + ' of ' + sg.n : ''}</small></div><div class="num">${l ? fmtU(l.v, i.unit) : '—'}</div>${chip(sg)}</div>`;
+    }).join('') + '</div><p class="note">Click an indicator to map it.</p>';
+    $('#how-rows').querySelectorAll<HTMLAnchorElement>('a[data-ind]').forEach(a => a.onclick = e => { e.preventDefault(); mmInd = a.dataset.ind!; setQ({ ind: mmInd }); minimap(); });
+    citeBar($('#cite-how'), { title: `${sector} in ${nameOf(pid)}`, sources: inds.map(i => i.source), file: `mapthegap_${pid}_${sector}`,
+      rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'first_year', 'first_value', 'rank', 'of', 'band', 'source'],
+        ...inds.map(i => { const l = latest(i.id, pid); const sg = signal(i.id, pid); return [pid, nameOf(pid), i.label, i.unit, l?.y ?? '', l?.v ?? '', l?.first?.y ?? '', l?.first?.v ?? '', sg?.rank ?? '', sg?.n ?? '', BAND_LABEL[band(sg)], i.source]; })] });
+    if (!indsFor(pid).some(i => i.id === mmInd)) mmInd = inds[0]?.id || 'lit';
+    minimap();
+  }
+
+  /** District: its blocks (or the district among its state's districts for district-only data). Block: blocks of its district. */
+  async function minimap() {
+    const I = IND(mmInd); const st = pid.slice(0, 2); const dist = pid.slice(0, 6);
+    await loadGeo();
+    let feats: any[], fit: any, ghost: any[] = [], title: string;
+    if (I.level === 'ds') {
+      await Promise.all([ensureSubGeo(st), ensureSub(st)]);
+      feats = S.subGeo[st].features.filter((f: any) => f.properties.id.startsWith(dist + '-') && S.places.has(f.properties.id));
+      fit = { type: 'FeatureCollection', features: S.geoD.features.filter((f: any) => f.properties.id === dist) };
+      ghost = S.geoD.features.filter((f: any) => f.properties.pc11_state_id === st && f.properties.id !== dist);
+      title = `Blocks of ${nameOf(dist)}`;
+    } else {
+      feats = S.geoD.features.filter((f: any) => f.properties.pc11_state_id === st);
+      fit = { type: 'FeatureCollection', features: feats };
+      title = `Districts of ${S.meta.states[st]}`;
+    }
+    $('#mm-ind').innerHTML = indsFor(pid).map(i => `<option value="${i.id}" ${i.id === mmInd ? 'selected' : ''}>${esc(i.label)}</option>`).join('');
+    $<HTMLSelectElement>('#mm-ind').onchange = e => { mmInd = (e.target as HTMLSelectElement).value; setQ({ ind: mmInd }); minimap(); };
+    const { vals } = drawChoropleth({ svg: $<SVGSVGElement>('#mm'), features: feats, fitTo: fit, ghost, ind: mmInd, value: id => latest(mmInd, id), name: f => nameOf(f.properties.id),
+      selected: I.level === 'ds' ? (L === 's' ? pid : null) : dist, width: 600, height: 450, onClick: id => { location.href = placeUrl(id, '?ind=' + mmInd); } });
+    $('#mm-title').textContent = title; $('#mm-note').textContent = I.unit === 'people' ? '' : I.unit;
+    $('#mm-legend').innerHTML = legendHTML(mmInd, vals);
+    citeBar($('#cite-mm'), { title: `${I.label}, ${title}`, sources: [I.source], file: `mapthegap_${dist}_${mmInd}_map`,
+      rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'source'], ...feats.map((f: any) => { const l = latest(mmInd, f.properties.id); return [f.properties.id, nameOf(f.properties.id), I.label, I.unit, l?.y ?? '', l?.v ?? '', I.source]; })] });
+  }
+
+  function changes() {
+    const ids = ['lit', 'flit', 'farmw', 'nfjobs', 'urban', 'nl_dmsp', 'nl_viirs', 'h73', 'h49', 'h42'].filter(id => indsFor(pid).some(i => i.id === id));
+    const peer = L === 'd' ? 'Median district in India' : `Median block in ${S.meta.states[pid.slice(0, 2)]}`;
+    $('#chg-lead').innerHTML = `${esc(nameOf(pid))} <span style="color:var(--c0)">●</span> against the ${peer.toLowerCase()} <span style="color:var(--muted)">- - -</span>. Each survey keeps its own years; Census, Economic Census, night lights and NFHS are not on one scale.`;
+    const box = $('#chg'); box.innerHTML = '';
+    for (const id of ids) {
+      const I = IND(id); const s = seriesOf(id, pid);
+      if (!s || Object.keys(s).length < 2) continue;
+      const lines = [{ key: pid, name: nameOf(pid), color: css('--c0'), s }, { key: 'peer', name: peer, color: css('--muted'), s: peerMedian(id, pid), dashed: true }];
+      const div = document.createElement('div'); div.className = 'mult';
+      div.innerHTML = `<h3>${esc(I.label)}</h3><div class="src">${I.unit === 'people' ? '' : esc(I.unit) + ' · '}${esc(I.source)}${I.note ? ' · ' + esc(I.note) : ''}</div>${lineChart(id, lines)}`;
+      box.appendChild(div);
+      const c = document.createElement('div'); div.appendChild(c);
+      citeBar(c, { title: `${I.label}, ${nameOf(pid)}, over time`, sources: [I.source], file: `mapthegap_${pid}_${id}_trend`, rows: () => lineRows(id, lines) });
+    }
+    if (!box.children.length) box.innerHTML = '<p class="empty">No time series for this place.</p>';
+  }
+
+  function back() {
+    const { gaps, strengths } = diagnose(pid);
+    $('#back').innerHTML = `<div class="card"><h3>Biggest gaps</h3>${gaps.length ? gaps.slice(0, 8).map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${r.sg.share >= .8 ? 'Worst fifth' : 'Below most'} · ${esc(r.i.theme)} · ${ylab(r.l.y, r.i.id)} · rank ${r.sg.rank} of ${r.sg.n}</div></div>`).join('') : '<p class="empty">No indicator in the bottom two-fifths.</p>'}</div>`
+      + `<div class="card"><h3>Strengths</h3>${strengths.length ? `<div class="strong">${strengths.slice(0, 10).map(r => `<span class="chip g">${esc(r.i.label)}</span>`).join(' ')}</div>` : '<p class="empty">No indicator in the top fifth.</p>'}<p class="note">Rule: a place is in the worst fifth when at least 80% of its peers do better; below most at 60%; best fifth when at most 20% do better. Peers are ${peerLabel(pid)}, on the same year. See <a href="${url('frameworks/')}?place=${pid}">Frameworks</a> for other ways to read the same data.</p></div>`;
+    citeBar($('#cite-back'), { title: `Gaps and strengths of ${nameOf(pid)}`, sources: [...gaps, ...strengths].map(r => r.i.source), file: `mapthegap_${pid}_gaps`,
+      rows: () => [['place_id', 'place', 'indicator', 'theme', 'unit', 'year', 'value', 'rank', 'of', 'band', 'source'], ...[...gaps, ...strengths].map(r => [pid, nameOf(pid), r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], r.i.source])] });
+    // chapter 5
+    const by = new Map<string, string[]>();
+    for (const r of gaps) for (const s of SCH[r.i.id] || []) { if (!by.has(s)) by.set(s, []); by.get(s)!.push(r.i.label); }
+    $('#work').innerHTML = by.size ? [...by].slice(0, 9).map(([s, labs]) => `<div class="card"><h3>${esc(s)}</h3><p class="note">Linked to: ${labs.map(esc).join(', ')}</p></div>`).join('')
+      : '<p class="empty">No gaps flagged, so no scheme is suggested.</p>';
+  }
+
+  async function fromNote() {
+    const from = Q().get('from'); if (!from) return;
+    try {
+      const cw = await getJSON<Crosswalk>('crosswalk.json'); const [lvl, code] = from.split(':');
+      const row = cw.rows.find(r => r[0] === lvl && r[1] === code && r[4] === pid); if (!row) return;
+      const el = $('#from-note');
+      el.innerHTML = `<b>${esc(row[2])}</b> (${esc(row[3])}) is a ${lvl === 'gp' ? 'gram panchayat' : lvl === 'subdistrict' ? 'sub-district' : lvl} in today's Local Government Directory. Data here is published on Census 2011 boundaries, so this page shows <b>${esc(nameOf(pid))}</b>, the 2011 ${kindOf(pid).toLowerCase()} that holds it${row[5] != null && row[5] < 0.995 ? ` (${Math.round(row[5] * 100)}% of its people in 2011)` : ''}.${row[6] ? ' ' + esc(row[6]) + '.' : ''}`;
+      el.hidden = false;
+    } catch { /* no crosswalk */ }
+  }
+
+  (async () => {
+    try { await ensureFor(pid); } catch (e) { $('#who').innerHTML = '<p class="loading">The data files did not load. Reload the page to try again.</p>'; console.error(e); return; }
+    const q = Q(); if (q.get('sector') && THEMES.includes(q.get('sector')!)) sector = q.get('sector')!;
+    if (q.get('ind') && S.meta.indicators.some(i => i.id === q.get('ind'))) { mmInd = q.get('ind')!; sector = IND(mmInd).theme === 'Population' ? sector : IND(mmInd).theme; }
+    track('view_place', { place: pid, from: 'profile' });
+    const pop = valueAt('pop', pid, '2011');
+    $('#ph-meta').textContent = `${kindOf(pid)} · ${parentOf(pid)}${pop ? ' · ' + fmtU(pop.v, 'people') + ' people (2011)' : ''} · Census 2011 boundaries`;
+    $('#copy-link').onclick = () => copy(location.href, 'Link copied');
+    who(); how(); changes(); back(); fromNote();
+    const bl = document.getElementById('blocks');
+    if (bl) bl.innerHTML = [...S.places].filter(([id]) => id.startsWith(pid + '-')).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, p]) => `<li><a href="${placeUrl(id)}">${esc(p.n)}</a></li>`).join('') || '<li>No blocks listed.</li>';
+    const pdf = L === 'd' ? S.meta.districts[pid].pdf : S.meta.districts[pid.slice(0, 6)]?.pdf;
+    $('#srcs').innerHTML = `Sources: ${pdf ? `<a href="${pdf}" target="_blank" rel="noopener">NFHS-5 district fact sheet (PDF)</a> · ` : ''}Census of India, Economic Census, SECC, Mission Antyodaya and night lights via <a href="https://www.devdatalab.org/shrug_download/" target="_blank" rel="noopener">SHRUG 2.2</a>. <a href="${url('data/')}">All sources and methods</a>.`;
+  })();
+</script>
