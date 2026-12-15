@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/report.css';
+---
+<Base title="District Diagnostic Report" active="Report" description="Build a District Diagnostic Report for any district or block in India: choose the sectors and indicators, then download it as a PDF. Official data, every figure cited.">
+  <div class="page-head no-print" slot="head"><div class="wrap">
+    <h1>District Diagnostic Report</h1>
+    <p>Pick a district or block, the sectors and the indicators you need. The report below updates as you choose, and downloads as a PDF ready to print or share.</p>
+  </div></div>
+  <div class="rbuild">
+    <aside class="rpanel no-print" aria-label="Report options">
+      <div class="rp-sec">
+        <h2>1. Place</h2>
+        <div class="search"><label for="rp-place" class="sr">Search a district or block</label><input id="rp-place" type="search" placeholder="Search a district or block" autocomplete="off"></div>
+        <div id="rp-chosen" class="rp-chosen"></div>
+        <label class="rp-l" for="rp-block">Focus on a block (optional)</label>
+        <select id="rp-block"></select>
+        <label class="rp-l" for="rp-gp">Focus on a gram panchayat (optional)</label>
+        <select id="rp-gp"></select>
+      </div>
+      <div class="rp-sec">
+        <h2>2. Sectors and indicators</h2>
+        <p class="rp-hint">Tick a sector to include it. Open it to choose its indicators.</p>
+        <div id="rp-sectors"></div>
+      </div>
+      <div class="rp-sec">
+        <h2>3. Sections</h2>
+        <label class="ck"><input type="checkbox" id="rp-trends" checked> Trend charts</label>
+        <label class="ck"><input type="checkbox" id="rp-fw" checked> Framework findings</label>
+        <label class="ck"><input type="checkbox" id="rp-sol" checked> Recommended solutions</label>
+      </div>
+      <div class="rp-act">
+        <button class="btn primary" type="button" id="rp-pdf">Download PDF</button>
+        <button class="btn" type="button" id="rp-link">Copy link</button>
+        <p class="rp-hint">In the print window, choose <b>Save as PDF</b> as the destination.</p>
+      </div>
+    </aside>
+    <div class="rview">
+      <div id="report" class="rpt" aria-live="polite"><p class="loading">Loading…</p></div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { S, $, Q, setQ, loadCore, ensureFor, ensureSub, getJSON, nameOf, levelOf, esc, isPlace, track, stateName } from '../lib/core';
+  import { attachSearch } from '../lib/search';
+  import { requireAccess, copy } from '../lib/share';
+  import { buildReport, REPORT_SECTORS, OFF_BY_DEFAULT, type ReportOpts } from '../lib/report';
+
+  let district = '22-409'; let block = ''; let gp = '';
+  let sectors: string[] = ['Education', 'Health', 'Nutrition', 'Panchayats', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure'];
+  let inds = new Set<string>();
+  let gpList: { code: string; n: string; b: string }[] = [];
+  let built = 0;
+
+  const pid = () => block || district;
+  function sync() {
+    const def = defaultInds(); const off = [...def].filter(i => !inds.has(i)); const on = [...inds].filter(i => !def.has(i));
+    setQ({ place: pid(), gp: gp || null, sectors: sectors.join(','), off: off.join(',') || null, add: on.join(',') || null,
+      parts: [($('#rp-trends') as HTMLInputElement).checked ? '' : 't', ($('#rp-fw') as HTMLInputElement).checked ? '' : 'f', ($('#rp-sol') as HTMLInputElement).checked ? '' : 's'].join('') || null });
+  }
+  /** Indicators that have a value for this place (blocks also get their district's NFHS figures). */
+  function available(theme: string) {
+    const p = pid(); const d = district;
+    return S.meta.indicators.filter(i => i.theme === theme && (() => {
+      const u = levelOf(p) === 's' && i.level === 'd' ? d : p;
+      const src = levelOf(u) === 'd' ? S.dd : S.sub[u.slice(0, 2)] || {};
+      return !!(src[i.id] || {})[u];
+    })());
+  }
+  function defaultInds() { const s = new Set<string>(); for (const t of REPORT_SECTORS) for (const i of available(t)) if (!OFF_BY_DEFAULT.has(i.id)) s.add(i.id); return s; }
+
+  function panel() {
+    $('#rp-chosen').innerHTML = `<b>${esc(nameOf(district))}</b> <span>${esc(stateName(district))}</span>`;
+    const blocks = [...S.places].filter(([id]) => id.startsWith(district + '-')).sort((a, b) => a[1].n.localeCompare(b[1].n));
+    $('#rp-block').innerHTML = `<option value="">Whole district</option>` + blocks.map(([id, v]) => `<option value="${id}" ${id === block ? 'selected' : ''}>${esc(v.n)}</option>`).join('');
+    $('#rp-gp').innerHTML = gpList.length ? `<option value="">None</option>` + gpList.map(g => `<option value="${g.code}" ${g.code === gp ? 'selected' : ''}>${esc(g.n)} (${esc(g.b)})</option>`).join('') : '<option value="">No PAI data for this district</option>';
+    ($('#rp-gp') as HTMLSelectElement).disabled = !gpList.length;
+    $('#rp-sectors').innerHTML = REPORT_SECTORS.map(t => {
+      const av = available(t); const on = sectors.includes(t); const k = av.filter(i => inds.has(i.id)).length;
+      return `<details class="rp-sector"><summary><label class="ck" onclick="event.stopPropagation()"><input type="checkbox" data-sec="${esc(t)}" ${on ? 'checked' : ''} ${av.length ? '' : 'disabled'}> ${esc(t)}</label><span class="cnt">${k}/${av.length}</span></summary>
+        <div class="rp-inds"><div class="rp-all"><button type="button" data-all="${esc(t)}">All</button><button type="button" data-none="${esc(t)}">None</button></div>
+        ${av.map(i => `<label class="ck"><input type="checkbox" data-ind="${i.id}" ${inds.has(i.id) ? 'checked' : ''}> ${esc(i.label)}${OFF_BY_DEFAULT.has(i.id) ? ' <small>(not a government source)</small>' : ''}</label>`).join('')}</div></details>`;
+    }).join('');
+    document.querySelectorAll<HTMLInputElement>('[data-sec]').forEach(c => c.onchange = () => {
+      const t = c.dataset.sec!; sectors = REPORT_SECTORS.filter(s => (s === t ? c.checked : sectors.includes(s))); refresh();
+    });
+    document.querySelectorAll<HTMLInputElement>('[data-ind]').forEach(c => c.onchange = () => { c.checked ? inds.add(c.dataset.ind!) : inds.delete(c.dataset.ind!); refresh(false); });
+    document.querySelectorAll<HTMLButtonElement>('[data-all]').forEach(b => b.onclick = () => { for (const i of available(b.dataset.all!)) inds.add(i.id); refresh(); });
+    document.querySelectorAll<HTMLButtonElement>('[data-none]').forEach(b => b.onclick = () => { for (const i of available(b.dataset.none!)) inds.delete(i.id); refresh(); });
+  }
+
+  async function render() {
+    const my = ++built; const el = $('#report');
+    const o: ReportOpts = { pid: pid(), sectors, inds, gp: gp || undefined, gpName: gpList.find(g => g.code === gp)?.n, parts: { trends: ($('#rp-trends') as HTMLInputElement).checked, frameworks: ($('#rp-fw') as HTMLInputElement).checked, solutions: ($('#rp-sol') as HTMLInputElement).checked } };
+    try { const html = await buildReport(o); if (my === built) el.innerHTML = html; }
+    catch (e) { console.error(e); el.innerHTML = '<p class="loading">The report could not be built. Reload the page to try again.</p>'; }
+    document.title = `${nameOf(pid())} · District Diagnostic Report · MapTheGap`;
+  }
+  function refresh(rebuildPanel = true) {
+    if (rebuildPanel) { const open = [...document.querySelectorAll<HTMLDetailsElement>('.rp-sector')].map(d => d.open); panel(); document.querySelectorAll<HTMLDetailsElement>('.rp-sector').forEach((d, k) => d.open = !!open[k]); }
+    else document.querySelectorAll<HTMLDetailsElement>('.rp-sector').forEach(d => { const t = d.querySelector<HTMLInputElement>('[data-sec]')!.dataset.sec!; d.querySelector('.cnt')!.textContent = `${available(t).filter(i => inds.has(i.id)).length}/${available(t).length}`; });
+    sync(); render();
+  }
+
+  async function loadGPs() {
+    gpList = [];
+    try {
+      const ix = await getJSON<any>('pai/index.json');
+      for (const d of ix.districts.filter((x: any) => x.pc11 === district)) {
+        const f = await getJSON<any>(`pai/d_${d.lgd}.json`);
+        for (const g of f.gps) gpList.push({ code: g[0], n: g[1], b: f.blocks[g[2]] || '' });
+      }
+      gpList.sort((a, b) => a.n.localeCompare(b.n));
+    } catch { /* no PAI */ }
+    if (!gpList.some(g => g.code === gp)) gp = '';
+  }
+
+  async function setPlace(id: string, keepInds = false) {
+    await ensureFor(id); await ensureSub(id.slice(0, 2));
+    district = id.split('-').slice(0, 2).join('-'); block = levelOf(id) === 's' ? id : '';
+    await loadGPs();
+    if (!keepInds) inds = defaultInds();
+    sectors = sectors.filter(t => available(t).length);
+    panel(); sync(); render();
+  }
+
+  (async () => {
+    await loadCore();
+    try { S.sources = await getJSON('sources.json'); } catch { S.sources = []; }
+    const q = Q();
+    const p = q.get('place'); if (isPlace(p)) { district = p!.split('-').slice(0, 2).join('-'); block = levelOf(p!) === 's' ? p! : ''; }
+    const sq = q.get('sectors'); if (sq != null) sectors = REPORT_SECTORS.filter(t => sq.split(',').includes(t));
+    gp = q.get('gp') || '';
+    const parts = q.get('parts') || '';
+    ($('#rp-trends') as HTMLInputElement).checked = !parts.includes('t'); ($('#rp-fw') as HTMLInputElement).checked = !parts.includes('f'); ($('#rp-sol') as HTMLInputElement).checked = !parts.includes('s');
+    await ensureFor(pid()); await ensureSub(district.slice(0, 2)); await loadGPs();
+    inds = defaultInds();
+    for (const i of (q.get('off') || '').split(',')) inds.delete(i);
+    for (const i of (q.get('add') || '').split(',')) if (S.meta.indicators.some(x => x.id === i)) inds.add(i);
+    sectors = sectors.filter(t => available(t).length);
+    panel(); sync(); render();
+    attachSearch($<HTMLInputElement>('#rp-place'), id => { gp = ''; track('report_place', { place: id }); setPlace(id); });
+    ($('#rp-block') as HTMLSelectElement).onchange = e => { const v = (e.target as HTMLSelectElement).value; setPlace(v || district, true); };
+    ($('#rp-gp') as HTMLSelectElement).onchange = e => { gp = (e.target as HTMLSelectElement).value; if (gp && !sectors.includes('Panchayats')) sectors = REPORT_SECTORS.filter(t => t === 'Panchayats' || sectors.includes(t)); refresh(); };
+    for (const id of ['rp-trends', 'rp-fw', 'rp-sol']) ($('#' + id) as HTMLInputElement).onchange = () => { sync(); render(); };
+    $('#rp-pdf').onclick = () => requireAccess('download the report', () => { track('download_report', { place: pid(), sectors: sectors.join(','), n: inds.size }); window.print(); });
+    $('#rp-link').onclick = () => copy(location.href, 'Link copied');
+  })();
+</script>
