@@ -42,6 +42,11 @@ const parent = district ? `${district.name}, ${state}` : state;
       </div>
       <div id="cite-how"></div>
     </section>
+    {kind === 'District' && <section class="chapter" id="ch-pai" hidden>
+      <span class="num-k">Panchayats</span><h2>How its gram panchayats score</h2>
+      <p class="lead">Panchayat Advancement Index (Ministry of Panchayati Raj): average score of the gram panchayats in each of today's districts that lie mostly in this 2011 district.</p>
+      <div class="grid2" id="pai-cards"></div>
+    </section>}
     <section class="chapter" id="ch3">
       <span class="num-k">Chapter 3</span><h2>What has changed since 1991</h2>
       <p class="lead" id="chg-lead"></p>
@@ -74,7 +79,7 @@ const parent = district ? `${district.name}, ${state}` : state;
 
   const root = $('#profile'); const pid = root.dataset.id!; const L = levelOf(pid);
   const SECTORS = THEMES.filter(t => t !== 'Population' && t !== 'Growth').concat(['Growth']);
-  let sector = 'Health'; let mmInd = 'flit';
+  let sector = 'Education'; let mmInd = 'flit';
 
   function who() {
     const pop = latest('pop', pid); const p91 = valueAt('pop', pid, '1991');
@@ -91,21 +96,35 @@ const parent = district ? `${district.name}, ${state}` : state;
       rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'source'], ...ids.flatMap(i => Object.entries(seriesOf(i, pid) || {}).map(([y, v]) => [pid, nameOf(pid), IND(i).label, IND(i).unit, y, v, IND(i).source]))] });
   }
 
+  /** Position among peers: left = worse, right = better. */
+  function strip(sg: ReturnType<typeof signal>) {
+    if (!sg) return '<span class="pstrip"></span>';
+    const x = 4 + (1 - sg.share) * 92; const b = band(sg);
+    const col = b === 'b' ? 'var(--bad)' : b === 'w' ? 'var(--warn)' : b === 'g' ? 'var(--good)' : 'var(--accent)';
+    return `<svg class="pstrip" viewBox="0 0 100 16" aria-hidden="true"><rect x="2" y="6.5" width="96" height="3" rx="1.5" fill="var(--soft)"/><rect x="2" y="6.5" width="19.2" height="3" rx="1.5" fill="var(--bad-soft)"/><rect x="78.8" y="6.5" width="19.2" height="3" rx="1.5" fill="var(--good-soft)"/><line x1="50" x2="50" y1="3" y2="13" stroke="var(--muted)" stroke-width="1"/><circle cx="${x}" cy="8" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
+  }
+
   function how() {
-    const tabs = SECTORS.filter(t => indsFor(pid, t).length);
+    // Blocks have no health or nutrition survey data, so those tabs show the district's values.
+    const dpid = pid.slice(0, 6);
+    const tabs = SECTORS.filter(t => indsFor(pid, t).length || (L === 's' && indsFor(dpid, t).length));
     if (!tabs.includes(sector)) sector = tabs[0];
     $('#how-tabs').innerHTML = tabs.map(t => `<button role="tab" data-v="${t}" aria-selected="${t === sector}">${shortTheme(t)}</button>`).join('');
     $('#how-tabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { sector = b.dataset.v!; setQ({ sector }); track('choose_sector', { sector, from: 'profile' }); how(); });
-    $('#how-lead').textContent = `Latest value for each indicator, the change since the first year available, and the rank among ${peerLabel(pid)}.${L === 's' ? ' Health indicators are published for districts only; see the district profile.' : ''}`;
-    const inds = indsFor(pid, sector);
-    $('#how-rows').innerHTML = `<div class="lbl">${esc(sector)} · rank among ${peerLabel(pid)}</div><div>` + inds.map(i => {
-      const l = latest(i.id, pid); const sg = signal(i.id, pid); const ch = l && l.first ? l.v - l.first.v : null;
-      return `<div class="prow"><div class="l"><a href="#" data-ind="${i.id}" style="color:inherit;text-decoration:none">${esc(i.label)}</a><small>${l ? ylab(l.y, i.id) : 'no data'}${l && l.first ? ' · ' + (ch! > 0 ? '+' : '') + fmt(ch, i.unit) + ' since ' + ylab(l.first.y, i.id) : ''}${sg ? ' · rank ' + sg.rank + ' of ' + sg.n : ''}</small></div><div class="num">${l ? fmtU(l.v, i.unit) : '—'}</div>${chip(sg)}</div>`;
-    }).join('') + '</div><p class="note">Click an indicator to map it.</p>';
+    $('#how-lead').textContent = `Latest value for each indicator, the change since the first year available, and the rank among ${peerLabel(pid)}.`;
+    const own = indsFor(pid, sector); const fromDist = L === 's' && !own.length;
+    const inds = fromDist ? indsFor(dpid, sector) : own; const rp = fromDist ? dpid : pid;
+    if (fromDist) $('#how-lead').innerHTML = `${esc(sector)} indicators are published for districts only, so this tab shows the values for <a href="${placeUrl(dpid)}">${esc(nameOf(dpid))} district</a> and its rank among ${peerLabel(dpid)}.`;
+    let lastGroup = '';
+    $('#how-rows').innerHTML = `<div class="lbl">${esc(sector)} · rank among ${peerLabel(rp)}${fromDist ? ' (district values)' : ''}</div><div>` + inds.map(i => {
+      const l = latest(i.id, rp); const sg = signal(i.id, rp); const ch = l && l.first ? l.v - l.first.v : null;
+      const head = i.group && i.group !== lastGroup ? `<div class="pgroup">${esc(i.group)}</div>` : ''; lastGroup = i.group || lastGroup;
+      return `${head}<div class="prow"><div class="l"><a href="#" data-ind="${i.id}" style="color:inherit;text-decoration:none">${esc(i.label)}</a><small>${l ? ylab(l.y, i.id) : 'no data'}${l && l.first ? ' · ' + (ch! > 0 ? '+' : '') + fmt(ch, i.unit) + ' since ' + ylab(l.first.y, i.id) : ''}${sg ? ' · rank ' + sg.rank + ' of ' + sg.n : ''}</small></div>${strip(sg)}<div class="num">${l ? fmtU(l.v, i.unit) : '—'}</div>${chip(sg)}</div>`;
+    }).join('') + '</div><p class="note">The bar shows where this place sits among its peers: left is worse, right is better, the tick is the middle. Click an indicator to map it.</p>';
     $('#how-rows').querySelectorAll<HTMLAnchorElement>('a[data-ind]').forEach(a => a.onclick = e => { e.preventDefault(); mmInd = a.dataset.ind!; setQ({ ind: mmInd }); minimap(); });
     citeBar($('#cite-how'), { title: `${sector} in ${nameOf(pid)}`, sources: inds.map(i => i.source), file: `mapthegap_${pid}_${sector}`,
       rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'first_year', 'first_value', 'rank', 'of', 'band', 'source'],
-        ...inds.map(i => { const l = latest(i.id, pid); const sg = signal(i.id, pid); return [pid, nameOf(pid), i.label, i.unit, l?.y ?? '', l?.v ?? '', l?.first?.y ?? '', l?.first?.v ?? '', sg?.rank ?? '', sg?.n ?? '', BAND_LABEL[band(sg)], i.source]; })] });
+        ...inds.map(i => { const l = latest(i.id, rp); const sg = signal(i.id, rp); return [rp, nameOf(rp), i.label, i.unit, l?.y ?? '', l?.v ?? '', l?.first?.y ?? '', l?.first?.v ?? '', sg?.rank ?? '', sg?.n ?? '', BAND_LABEL[band(sg)], i.source]; })] });
     if (!indsFor(pid).some(i => i.id === mmInd)) mmInd = inds[0]?.id || 'lit';
     minimap();
   }
@@ -167,6 +186,23 @@ const parent = district ? `${district.name}, ${state}` : state;
       : '<p class="empty">No gaps flagged, so no scheme is suggested.</p>';
   }
 
+  async function pai() {
+    const sec = document.getElementById('ch-pai'); if (!sec) return;
+    let ix: any; try { ix = await getJSON('pai/index.json'); } catch { return; }
+    const ds = ix.districts.filter((d: any) => d.pc11 === pid); if (!ds.length) return;
+    const ys = Object.keys(ix.years).sort(); const y = ys[ys.length - 1];
+    const TH = ['Livelihoods', 'Health', 'Child-friendly', 'Water', 'Clean and green', 'Infrastructure', 'Socially just', 'Governance', 'Women-friendly'];
+    const col = (v: number) => css(v >= 90 ? '--q4' : v >= 75 ? '--q3' : v >= 60 ? '--q2' : v >= 40 ? '--q1' : '--q0');
+    const iA = ix.india[y];
+    $('#pai-cards').innerHTML = ds.map((d: any) => {
+      const a = d.avg[y] || d.avg[ys[0]]; if (!a) return '';
+      const p = ys.length > 1 && d.avg[ys[ys.length - 2]] ? a[0] - d.avg[ys[ys.length - 2]][0] : null;
+      const bars = TH.map((t, k) => `<div class="pbar"><span>${t}</span><i><b style="width:${a[k + 1]}%;background:${col(a[k + 1])}"></b><em style="left:${iA[k + 1]}%" title="India ${fmt(iA[k + 1])}"></em></i><span class="num">${fmt(a[k + 1])}</span></div>`).join('');
+      return `<div class="card"><h3><a href="${url('panchayats/')}?d=${d.lgd}">${esc(d.n)}</a></h3><p class="note">${a[12].toLocaleString('en-IN')} gram panchayats · average PAI <b>${fmt(a[0])}</b>${p != null ? ` (${p >= 0 ? '+' : ''}${fmt(p)} since ${ix.years[ys[ys.length - 2]]})` : ''} · India ${fmt(iA[0])} · ${ix.years[y]}</p>${bars}<p class="note"><a href="${url('panchayats/')}?d=${d.lgd}">See every block and gram panchayat →</a></p></div>`;
+    }).join('');
+    sec.hidden = false;
+  }
+
   async function fromNote() {
     const from = Q().get('from'); if (!from) return;
     try {
@@ -186,7 +222,7 @@ const parent = district ? `${district.name}, ${state}` : state;
     const pop = valueAt('pop', pid, '2011');
     $('#ph-meta').textContent = `${kindOf(pid)} · ${parentOf(pid)}${pop ? ' · ' + fmtU(pop.v, 'people') + ' people (2011)' : ''} · Census 2011 boundaries`;
     $('#copy-link').onclick = () => copy(location.href, 'Link copied');
-    who(); how(); changes(); back(); fromNote();
+    who(); how(); changes(); back(); fromNote(); pai();
     const bl = document.getElementById('blocks');
     if (bl) bl.innerHTML = [...S.places].filter(([id]) => id.startsWith(pid + '-')).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, p]) => `<li><a href="${placeUrl(id)}">${esc(p.n)}</a></li>`).join('') || '<li>No blocks listed.</li>';
     const pdf = L === 'd' ? S.meta.districts[pid].pdf : S.meta.districts[pid.slice(0, 6)]?.pdf;

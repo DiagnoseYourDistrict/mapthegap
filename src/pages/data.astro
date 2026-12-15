@@ -5,11 +5,11 @@ import Base from '../layouts/Base.astro';
 import meta from '../../public/data/meta.json';
 import sources from '../../public/data/sources.json';
 const GH = 'https://github.com/DiagnoseYourDistrict/mapthegap';
-const THEMES = ['Health', 'Education', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth', 'Population'];
+const THEMES = ['Education', 'Health', 'Nutrition', 'Panchayats', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth', 'Population'];
 const srcName = Object.fromEntries((sources as any[]).map(s => [s.source_id, s.name]));
-const yl = (meta as any).year_labels as Record<string, string>;
+const yl = (meta as any).year_labels as Record<string, Record<string, string>>;
 const yrs = (i: any) => {
-  const ys: string[] = i.years.map((y: string) => (/^h\d/.test(i.id) && yl[y]) || y);
+  const ys: string[] = i.years.map((y: string) => yl[i.source_id]?.[y] || y);
   return ys.length > 6 ? `${ys[0]} to ${ys[ys.length - 1]} (${ys.length} years)` : ys.join(', ');
 };
 // The crosswalk file exists only once the LGD files have been processed (pipeline/crosswalk).

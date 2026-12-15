@@ -9,7 +9,16 @@ export function toCSV(rows: Row[]) {
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }).join(',')).join('\n') + '\n';
 }
+/** Run `fn` now if this browser has signed up; otherwise open the sign-up form and run it after. */
+export function requireAccess(what: string, fn: () => void) {
+  let ok = false; try { ok = !!localStorage.getItem('mtg_reg'); } catch { ok = true; }
+  if (ok) { fn(); return; }
+  window.dispatchEvent(new CustomEvent('mtg-gate', { detail: { fn, what } }));
+}
 export function downloadCSV(filename: string, rows: Row[]) {
+  requireAccess('download data', () => saveCSV(filename, rows));
+}
+function saveCSV(filename: string, rows: Row[]) {
   const blob = new Blob(['﻿' + toCSV(rows)], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = filename.replace(/[^\w.-]+/g, '_');
@@ -22,9 +31,11 @@ export function toast(msg: string) {
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
-export async function copy(text: string, msg = 'Copied') {
-  try { await navigator.clipboard.writeText(text); toast(msg); }
-  catch { prompt('Copy this:', text); }
+export function copy(text: string, msg = 'Copied') {
+  requireAccess(/citation/i.test(msg) ? 'copy the citation' : 'copy the link', async () => {
+    try { await navigator.clipboard.writeText(text); toast(msg); }
+    catch { prompt('Copy this:', text); }
+  });
 }
 
 const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

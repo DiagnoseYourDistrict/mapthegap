@@ -48,6 +48,15 @@ Add a new source:
    Copy `sources/_template.py` to start.
 4. Run `python pipeline/build_site.py`, commit the tidy files and `public/data`, and open a pull request.
 
+## Sources with their own scripts
+
+- `sources/nfhs_extract.py` downloads the 695 NFHS-5 district fact sheets listed in `raw/nfhs/nfhs5_district_files.csv`
+  (with checksums) and extracts every indicator (needs `pdftotext` from poppler-utils).
+  `sources/nfhs.py` maps the sheets to Census 2011 districts and writes `tidy/nfhs/district.csv`.
+- `sources/pai_download.py` downloads every gram panchayat's Panchayat Advancement Index scores from pai.gov.in
+  into `raw/pai/`. `sources/pai.py` writes `tidy/pai/district.csv` (averages per 2011 district) and the
+  panchayat files `public/data/pai/` used by the Panchayats page. Run it before `build_site.py`.
+
 ## History
 
 The first versions of the site were built by hand. `sources/legacy_import.py` converted the release

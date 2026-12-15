@@ -4,7 +4,7 @@ interface Props { title: string; description?: string; active?: string; search?:
 const { title, description = 'MapTheGap: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p: string) => base + p;
-const NAV: [string, string][] = [['', 'Home'], ['explore/', 'Explore'], ['compare/', 'Compare'], ['trends/', 'Trends'], ['frameworks/', 'Frameworks'], ['solutions/', 'Solutions'], ['data/', 'Data']];
+const NAV: [string, string][] = [['', 'Home'], ['explore/', 'Explore'], ['panchayats/', 'Panchayats'], ['compare/', 'Compare'], ['trends/', 'Trends'], ['frameworks/', 'Frameworks'], ['solutions/', 'Solutions'], ['data/', 'Data']];
 const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
 ---
 <!doctype html>
@@ -43,15 +43,16 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
   <span class="fine">Data: CC BY-NC-SA 4.0 · SHRUG (Development Data Lab) · MoHFW / IIPS · Census of India · MoSPI · MoRD</span>
 </div></footer>
 <div class="tip" id="tip" hidden></div>
-<aside class="gate" id="gate" hidden aria-labelledby="g-title">
+<aside class="gate" id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="g-title">
   <div class="gbox">
-    <div class="ghead"><div><h2 id="g-title">Free access</h2><p>One minute · asked once</p></div><button type="button" class="gtoggle" id="g-toggle" aria-expanded="false" aria-controls="gform">Sign up</button></div>
+    <div class="ghead"><div><h2 id="g-title">Free access</h2><p id="g-sub">One minute · asked once</p></div><button type="button" class="gclose" id="g-close">Not now</button></div>
     <form class="gform" id="gform" novalidate>
+      <p class="gwhy full" id="g-why">MapTheGap is free. Tell us who you are so we can keep it free and improve it for people like you.</p>
       <label>Full name<input id="g-name" name="name" autocomplete="name" required></label>
       <label>Designation<input id="g-desig" name="designation" autocomplete="organization-title" required></label>
       <label class="full">Organisation<input id="g-org" name="organisation" autocomplete="organization" required></label>
       <label>Email<input id="g-email" name="email" type="email" autocomplete="email" required></label>
-      <label>Mobile <span class="opt">(optional)</span><input id="g-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+      <label><span>Mobile <span class="opt">(optional)</span></span><input id="g-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
       <label class="full">Purpose<select id="g-purpose" name="purpose" required>
         <option value="">Choose one</option><option>Government Strategy and Planning</option><option>NGO Strategy and Planning</option><option>CSR Strategy and Planning</option><option>Research and Learning</option><option>Media</option><option>Others</option></select></label>
       <label class="ck full"><input type="checkbox" id="g-consent" required>I agree that MapTheGap may store these details to understand who uses the tool. I understand the data comes from public sources and I will verify it before use.</label>
@@ -76,10 +77,36 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
     window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer!.push(arguments); };
     window.gtag('js', new Date()); window.gtag('config', CFG.ga4, { anonymize_ip: true });
   }
+  // ---------- sign-up gate ----------
+  // Asked once per browser. It opens when someone downloads a CSV, copies a link or citation
+  // (see requireAccess in lib/share.ts), or after 5 minutes of use across pages.
   (function gateInit() {
-    const G = $('#gate'); if (LS('mtg_reg')) return; G.hidden = false; document.body.classList.add('gated');
-    const tg = $<HTMLButtonElement>('#g-toggle');
-    tg.onclick = () => { const o = G.classList.toggle('open'); tg.setAttribute('aria-expanded', String(o)); tg.textContent = o ? 'Hide' : 'Sign up'; if (o) $<HTMLInputElement>('#g-name').focus(); };
+    const G = $('#gate'); const LIMIT = 300; let pending: (() => void) | null = null;
+    const registered = () => !!LS('mtg_reg');
+    const open = (why: string, closable: boolean) => {
+      if (registered()) return;
+      $('#g-why').textContent = why; $('#g-close').hidden = !closable;
+      G.hidden = false; document.body.classList.add('gated'); $<HTMLInputElement>('#g-name').focus();
+      track('gate_shown', { reason: closable ? 'action' : 'time' });
+    };
+    const close = () => { G.hidden = true; document.body.classList.remove('gated'); pending = null; };
+    $('#g-close').onclick = close;
+    G.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#g-close').hidden) close(); });
+    window.addEventListener('mtg-gate', (e: Event) => {
+      const d = (e as CustomEvent).detail as { fn: () => void; what: string };
+      pending = d.fn; open(`Sign up once to ${d.what}. It is free and takes a minute; your ${d.what.startsWith('download') ? 'download' : 'copy'} starts right after.`, true);
+    });
+    // time on site, counted while the page is visible
+    if (!registered()) {
+      let t = +(LS('mtg_t') || 0);
+      const tick = () => {
+        if (document.visibilityState !== 'visible' || registered()) return;
+        t += 10; LSset('mtg_t', String(t));
+        if (t >= LIMIT && G.hidden) open('You have been exploring for a few minutes. Sign up once to keep using MapTheGap for free.', false);
+      };
+      if (t >= LIMIT) open('You have been exploring for a few minutes. Sign up once to keep using MapTheGap for free.', false);
+      setInterval(tick, 10000);
+    }
     $('#gform').addEventListener('submit', e => {
       e.preventDefault(); const v = (id: string) => $<HTMLInputElement>('#' + id).value.trim(); const err = $('#g-err');
       const d: Record<string, string> = { name: v('g-name'), designation: v('g-desig'), organisation: v('g-org'), email: v('g-email'), phone: v('g-phone'), purpose: v('g-purpose') };
@@ -92,7 +119,8 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
       if (msg) { err.textContent = msg; err.hidden = false; return; }
       if (CFG.formAction) { const fd = new FormData(); for (const k in CFG.fields) if (CFG.fields[k]) fd.append(CFG.fields[k], d[k]); fetch(CFG.formAction, { method: 'POST', mode: 'no-cors', body: fd }).catch(() => {}); }
       LSset('mtg_reg', JSON.stringify({ purpose: d.purpose, t: Date.now() })); track('sign_up', { purpose: d.purpose });
-      G.hidden = true; document.body.classList.remove('gated');
+      const fn = pending; G.hidden = true; document.body.classList.remove('gated'); pending = null;
+      if (fn) fn();
     });
   })();
   const hs = document.getElementById('hsearch') as HTMLInputElement | null;

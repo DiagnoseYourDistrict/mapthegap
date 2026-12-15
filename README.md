@@ -10,6 +10,7 @@ Every view has its own link, so any chart can be shared.
 |---|---|---|
 | Home | `/` | Search a district or block, India map, featured stories |
 | Place profile | `/district/20-364/`, `/block/20-346-02495/` | Five chapters: who lives here, how people live, what changed since 1991, what is holding it back, what could work |
+| Panchayats | `/panchayats/?d=378` | Panchayat Advancement Index for every gram panchayat: nine themes, score distribution, blocks, full GP table |
 | Explore | `/explore/?ind=h73&year=2020&state=20` | Map, scatter (`view=scatter&x=flit&y=h73`) or ranking table (`view=table`) |
 | Compare | `/compare/?places=10-230,20-364&sector=Health` | Up to six places, with suggested peers |
 | Trends | `/trends/?places=20-364&ind=flit,nfjobs` | Up to four indicators over 30 years |
@@ -17,11 +18,11 @@ Every view has its own link, so any chart can be shared.
 | Solutions | `/solutions/?place=20-364` | Central programmes linked to each gap |
 | Data and methods | `/data/` | Every source, year, level and licence; CSV downloads |
 
-Every chart and table has a "cite this" line, a CSV download and a copy-link button.
+Every chart and table has a "cite this" line, a CSV download and a copy-link button. Downloading, copying a link or citation, or using the site for 5 minutes asks the visitor to sign up once (stored in the browser; submissions go to the project's Google Form).
 
 ## Where the data comes from
 
-Population Census (1991, 2001, 2011), Economic Census (1990 to 2013), NFHS-4 and NFHS-5 district fact sheets (MoHFW / IIPS), Socio-Economic and Caste Census 2012, Mission Antyodaya 2020, the Census 2011 Village Directory and DMSP/VIIRS night lights. Long-run series are harmonised to 2011 boundaries using [SHRUG 2.2](https://www.devdatalab.org/shrug_download/) from the Development Data Lab. Today's district and sub-district names come from the [Local Government Directory](https://lgdirectory.gov.in). The panchayat level will use only the Panchayat Advancement Index.
+Population Census (1991, 2001, 2011), Economic Census (1990 to 2013), NFHS-5 district fact sheets for 636 districts with NFHS-4 where shown (MoHFW / IIPS), the Panchayat Advancement Index 2022-23 and 2023-24 for every gram panchayat (Ministry of Panchayati Raj), Socio-Economic and Caste Census 2012, Mission Antyodaya 2020, the Census 2011 Village Directory and DMSP/VIIRS night lights. Long-run series are harmonised to 2011 boundaries using [SHRUG 2.2](https://www.devdatalab.org/shrug_download/) from the Development Data Lab. Today's district and sub-district names come from the [Local Government Directory](https://lgdirectory.gov.in). The panchayat level will use only the Panchayat Advancement Index.
 
 See [`pipeline/sources.csv`](pipeline/sources.csv) for URLs, licences, download dates and checksums, and [`pipeline/README.md`](pipeline/README.md) for how the data is built.
 
