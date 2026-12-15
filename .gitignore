@@ -8,3 +8,4 @@ pipeline/raw/*
 !pipeline/raw/pai/
 !pipeline/raw/README.md
 !pipeline/raw/lgd/
+!pipeline/raw/shrug/
