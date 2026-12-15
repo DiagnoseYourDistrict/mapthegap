@@ -56,9 +56,18 @@ Add a new source:
 - `sources/pai_download.py` downloads every gram panchayat's Panchayat Advancement Index scores from pai.gov.in
   into `raw/pai/`. `sources/pai.py` writes `tidy/pai/district.csv` (averages per 2011 district) and the
   panchayat files `public/data/pai/` used by the Panchayats page. Run it before `build_site.py`.
+- `sources/shrug.py download CACHE` fetches the SHRUG 2.2 files (about 2 GB, listed with checksums in
+  `raw/shrug/files.csv`); `sources/shrug.py build CACHE` rebuilds the Population Census (1991, 2001, 2011),
+  Economic Census (1990 to 2013), Village Directory 2011, Mission Antyodaya 2020, SECC 2012 and PM2.5
+  indicators for every 2011 district and sub-district. Towns that span several sub-districts are split so
+  that 2011 totals match SHRUG's own published totals.
 
 ## History
 
 The first versions of the site were built by hand. `sources/legacy_import.py` converted the release
-of 2026-11-28 into tidy files; the rebuilt site data matches that release value for value. Rebuilding
-those indicators from the original SHRUG and NFHS files is part of Phase 2.
+of 2026-11-28 into tidy files. In December 2026 the NFHS indicators were rebuilt from the official fact
+sheets (`sources/nfhs.py`) and the SHRUG-based indicators from the original SHRUG files (`sources/shrug.py`).
+The SHRUG rebuild matches the old values for about 95% of blocks; the main change is for districts with
+large cities (Hyderabad, Delhi, Mumbai, Bengaluru and others), where the hand-built version counted a
+city that spans several districts in full in each of them. The night-time light series still come from
+the hand-built release.
