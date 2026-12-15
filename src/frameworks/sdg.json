@@ -31,6 +31,18 @@
  ],
  "goals": [
   {
+   "goal": 1,
+   "name": "No poverty",
+   "inds": [
+    {
+     "ind": "mpi_h",
+     "target": 12.4,
+     "basis": "SDG 1.2: halve the share of people poor in all dimensions; half of India's 2015-16 NITI MPI headcount (24.85%)",
+     "ref": "sdg_un"
+    }
+   ]
+  },
+  {
    "goal": 2,
    "name": "Zero hunger",
    "inds": [
@@ -335,7 +347,8 @@
   "niti_ner",
   "who_2030",
   "adp_base",
-  "adp"
+  "adp",
+  "sdg_un"
  ],
  "caveat": "Targets come from NITI Aayog's district SDG index or from the national law or mission named beside each one. NFHS district values are survey estimates with margins of a few percentage points, so a score near a band edge is not a firm category. The Aspirational Districts view uses proxies for many of NITI's 49 indicators and is not NITI's official rank.",
  "adp_caps": {

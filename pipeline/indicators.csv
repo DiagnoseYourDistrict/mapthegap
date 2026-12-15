@@ -57,6 +57,9 @@ agl,Main workers who are farm labourers,Jobs and livelihoods,%,-1,ds,pca,,Work
 nonfarmhh,Households mainly in non-farm activity,Jobs and livelihoods,%,1,ds,ma,Rural villages only,Work
 pov,Rural poverty rate,Jobs and livelihoods,%,-1,ds,secc,Estimated from SECC assets; rural areas only,Poverty and consumption
 cons,Rural consumption per person (Rs per year),Jobs and livelihoods,Rs,1,ds,secc,Estimated; rural areas only,Poverty and consumption
+mpi_h,Multidimensionally poor population (NITI MPI headcount),Jobs and livelihoods,%,-1,d,niti_mpi,"Share of people deprived in a third or more of 12 weighted indicators (health, education, living standards)",Poverty and consumption
+mpi_a,Intensity of multidimensional poverty (NITI MPI),Jobs and livelihoods,%,-1,d,niti_mpi,Average weighted share of the 12 indicators in which poor people are deprived,Poverty and consumption
+mpi,Multidimensional Poverty Index (NITI MPI score),Jobs and livelihoods,index,-1,d,niti_mpi,"Headcount x intensity, from 0 (no one poor) to 1",Poverty and consumption
 shghh,Households in women's self-help groups,Jobs and livelihoods,%,1,ds,ma,Village-reported counts,Credit and self-help groups
 shgloan,Self-help groups that have taken a bank loan,Jobs and livelihoods,%,1,ds,ma,Village-reported counts,Credit and self-help groups
 nfjobs,"Non-farm jobs per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,Population between census years is interpolated,Jobs and firms

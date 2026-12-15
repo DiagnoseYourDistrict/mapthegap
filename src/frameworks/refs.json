@@ -57,7 +57,7 @@
  },
  "mpi_2023": {
   "text": "NITI Aayog and UNDP (2023). National Multidimensional Poverty Index: A Progress Review 2023 (district estimates for 2015-16 and 2019-21).",
-  "url": "https://www.undp.org/india/national-multidimensional-poverty-index-progress-review-2023"
+  "url": "https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidimentional-Poverty-Index-2023.pdf"
  },
  "alkire_foster": {
   "text": "Alkire, S. and Foster, J. (2011). Counting and multidimensional poverty measurement. Journal of Public Economics 95(7-8): 476-487.",
@@ -118,5 +118,9 @@
  "asher_novosad": {
   "text": "Asher, S. and Novosad, P. (2020). Rural roads and local economic development. American Economic Review 110(3): 797-823.",
   "url": "https://doi.org/10.1257/aer.20180268"
+ },
+ "sdg_un": {
+  "text": "United Nations. Sustainable Development Goal 1, target 1.2: by 2030, reduce at least by half the proportion of men, women and children living in poverty in all its dimensions according to national definitions.",
+  "url": "https://sdgs.un.org/goals/goal1"
  }
 }

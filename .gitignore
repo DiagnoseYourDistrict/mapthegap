@@ -9,3 +9,4 @@ pipeline/raw/*
 !pipeline/raw/README.md
 !pipeline/raw/lgd/
 !pipeline/raw/shrug/
+!pipeline/raw/niti_mpi/

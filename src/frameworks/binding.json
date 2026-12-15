@@ -44,7 +44,8 @@
     "nfjobs",
     "cons",
     "farmw",
-    "nl_viirs"
+    "nl_viirs",
+    "mpi_h"
    ],
    "root": {
     "id": "g",

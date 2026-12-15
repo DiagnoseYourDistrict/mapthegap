@@ -19,7 +19,7 @@ Growth diagnostics (Hausmann, Rodrik and Velasco) asks which single constraint, 
 
 ### Livelihoods and growth
 
-After Hausmann, Rodrik and Velasco (2008). Outcome used for the co-movement test: Non-farm jobs per 1,000 people. Outcome indicators shown: Non-farm jobs per 1,000 people; Rural consumption per person (Rs per year); Main workers in farming (cultivators and farm labourers); Night-time light per km² (VIIRS).
+After Hausmann, Rodrik and Velasco (2008). Outcome used for the co-movement test: Non-farm jobs per 1,000 people. Outcome indicators shown: Non-farm jobs per 1,000 people; Rural consumption per person (Rs per year); Main workers in farming (cultivators and farm labourers); Night-time light per km² (VIIRS); Multidimensionally poor population (NITI MPI headcount).
 
 - **Too little private investment and non-farm work**: Is the economy creating enough non-farm jobs and income?
   - **High cost of finance**: Is it hard or costly to borrow?
@@ -98,6 +98,7 @@ After Fletcher, Pande and Troyer Moore (2019); Klasen and Pieters (2015). Outcom
 
 | SDG | Indicator | Target | Basis |
 |---|---|---|---|
+| 1 No poverty | Multidimensionally poor population (NITI MPI headcount) | 12.4 | SDG 1.2: halve the share of people poor in all dimensions; half of India's 2015-16 NITI MPI headcount (24.85%) |
 | 2 Zero hunger | Stunted children under 5 | 6 | NITI Aayog district SDG index target (upper-middle-income average) |
 | 2 Zero hunger | Underweight children under 5 | 2.6 | NITI Aayog district SDG index target (upper-middle-income average) |
 | 2 Zero hunger | Wasted children under 5 | 3 | WHO and UNICEF 2030 global nutrition target |
@@ -149,14 +150,15 @@ Targets come from NITI Aayog's district SDG index or from the national law or mi
 - WHO and UNICEF (2019). The extension of the 2025 maternal, infant and young child nutrition targets to 2030 (wasting below 3%, exclusive breastfeeding at least 70%). <https://data.unicef.org/resources/who-unicef-discussion-paper-nutrition-targets/>
 - NITI Aayog (2018). Aspirational Districts: Baseline Ranking, March 2018 (49 indicators; theme weights 30/30/20/10/10; distance to frontier). <https://niti.gov.in/sites/default/files/2018-12/AspirationalDistrictsBaselineRankingMarch2018.pdf>
 - NITI Aayog. Aspirational Districts Programme. <https://niti.gov.in/aspirational-districts-programme>
+- United Nations. Sustainable Development Goal 1, target 1.2: by 2030, reduce at least by half the proportion of men, women and children living in poverty in all its dimensions according to national definitions. <https://sdgs.un.org/goals/goal1>
 
 ## 3. Capability and multidimensional poverty (NITI Aayog MPI)
 
 Amartya Sen's capability approach judges development by what people are able to be and do: to be well nourished, educated, healthy and decently housed. The Alkire-Foster method, used by NITI Aayog for India's National Multidimensional Poverty Index, counts deprivations in these capabilities across three equally weighted dimensions.
 
-**Rule.** For each of NITI Aayog's 12 MPI indicators, the share of people deprived is estimated from the closest published district figure (the 'proxy' column). The chart width is the official NITI weight and the height is the deprivation rate, so each block's area is that indicator's weighted contribution. The weighted deprivation score is the sum of weight × rate over the indicators that have data, divided by the weight covered. Each indicator is coloured by its rank among peers: worst fifth red, next fifth amber.
+**Rule.** The first panel shows NITI Aayog's official district figures: the headcount ratio (H, the share of people deprived in a third or more of the 12 weighted indicators), the intensity (A, the average weighted share of indicators in which poor people are deprived) and the MPI (H × A), for 2019-21 and, where NITI treats the district as comparable, 2015-16. Below, for each of the 12 indicators, the share of people deprived is estimated from the closest published district figure (the 'proxy' column), to show where deprivation comes from. The chart width is the official NITI weight and the height is the deprivation rate, so each block's area is that indicator's weighted contribution. Each indicator is coloured by its rank among districts: worst fifth red, next fifth amber.
 
-**Not the MPI headcount.** This is not the MPI. The official headcount (H) and intensity (A) need household-level survey data, because a person counts as poor only when their own deprivations add up to a third or more (k = 1/3). District aggregates cannot show who is deprived in several things at once. NITI Aayog publishes official district MPI estimates for 2015-16 and 2019-21: use those for any statement about how many people are poor.
+**Not the MPI headcount.** The indicator breakdown is not the MPI. A person counts as poor only when their own deprivations add up to a third or more (k = 1/3), which needs household data; district averages cannot show who is deprived in several things at once. For how many people are poor, use the official NITI Aayog figures in the first panel.
 
 | Dimension | Indicator | NITI weight | NITI deprivation cut-off | District proxy | Fit |
 |---|---|---|---|---|---|
@@ -175,14 +177,14 @@ Amartya Sen's capability approach judges development by what people are able to 
 
 **Capabilities the MPI leaves out.** Sen stresses agency and freedom as well as material deprivation. These indicators show women's agency and safety, which the MPI does not count. Women 20-24 married before 18; Girls 15-19 already mothers or pregnant; Female work participation rate; Sex ratio at birth, last five years; Households with health insurance.
 
-Proxies come from different years (NFHS-5 2019-21, Mission Antyodaya 2020). Four of twelve indicators have no district figure, so the score covers part of the weight; the share covered is shown.
+The official figures are for districts as they were in 2017 (NFHS-5); where a 2011 district has since been split, the figure is for the part that kept most of its people. 2015-16 figures are shown only for the 575 districts NITI Aayog treats as comparable. The indicator breakdown uses proxies from different years (NFHS-5 2019-21, Mission Antyodaya 2020), and four of twelve indicators have no district figure.
 
 **Sources**
 
 - Sen, A. (1999). Development as Freedom. Oxford University Press.
 - Alkire, S. and Foster, J. (2011). Counting and multidimensional poverty measurement. Journal of Public Economics 95(7-8): 476-487. <https://doi.org/10.1016/j.jpubeco.2010.11.006>
 - NITI Aayog (2021). National Multidimensional Poverty Index: Baseline Report (12 indicators, weights, k = 1/3). <https://niti.gov.in/sites/default/files/2023-02/National_MPI_India-11242021_0.pdf>
-- NITI Aayog and UNDP (2023). National Multidimensional Poverty Index: A Progress Review 2023 (district estimates for 2015-16 and 2019-21). <https://www.undp.org/india/national-multidimensional-poverty-index-progress-review-2023>
+- NITI Aayog and UNDP (2023). National Multidimensional Poverty Index: A Progress Review 2023 (district estimates for 2015-16 and 2019-21). <https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidimentional-Poverty-Index-2023.pdf>
 
 ## 4. Panchayat Advancement Index
 

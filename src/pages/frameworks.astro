@@ -169,18 +169,57 @@ const TABS = [
   }
 
   // ---------- 3. Poverty: NITI MPI ----------
+  // India's official figures (NITI Aayog, MPI Progress Review 2023, Table 1)
+  const MPI_INDIA: Record<string, Record<string, number>> = { mpi_h: { '2016': 24.85, '2020': 14.96 }, mpi_a: { '2016': 47.14, '2020': 44.39 }, mpi: { '2016': 0.117, '2020': 0.066 } };
+  function mpiYears(i: string, p: string) { const o = (S.dd[i] || {})[p] || {}; return { a: o['2016'] as number | undefined, b: o['2020'] as number | undefined }; }
+  function medYears(i: string, ps: string[]) { const f = (y: '2016' | '2020') => median(ps.map(p => ((S.dd[i] || {})[p] || {})[y]).filter((v): v is number => v != null)); return { a: f('2016'), b: f('2020') }; }
+  function mpiOfficial(sim: string[]) {
+    const I = (i: string) => IND(i); const u = (i: string) => I(i).unit;
+    const kp = ['mpi_h', 'mpi_a', 'mpi'].map(i => {
+      const { a, b } = mpiYears(i, pid); const nat = MPI_INDIA[i]['2020'];
+      const d = a != null && b != null ? b - a : null;
+      const ch = d == null ? 'No comparable 2015-16 figure (district boundaries changed)' : `2015-16: ${fmtU(a, u(i))} → ${d <= 0 ? 'down' : 'up'} ${i === 'mpi' ? Math.abs(d).toFixed(3) : Math.abs(d).toFixed(1) + ' points'}`;
+      return `<div class="kpi ${ST_CLS[bandOf(i, pid)]}"><span>${esc(lab(i))}, 2019-21</span><b>${fmtU(b, u(i))}</b><span>India ${fmtU(nat, u(i))}. ${esc(ch)}</span>${chip(signal(i, pid))}</div>`;
+    }).join('');
+    const st = Object.keys(S.dd['mpi_h'] || {}).filter(p => p.slice(0, 2) === pid.slice(0, 2));
+    const all = Object.keys(S.dd['mpi_h'] || {});
+    const rows = [
+      { name: nameOf(pid), ...mpiYears('mpi_h', pid), me: true },
+      { name: `${stateName(pid.slice(0, 2))}: median district`, ...medYears('mpi_h', st), me: false },
+      { name: 'Similar places: median', ...medYears('mpi_h', sim), me: false },
+      { name: 'India (NITI national figure)', a: MPI_INDIA.mpi_h['2016'], b: MPI_INDIA.mpi_h['2020'], me: false },
+    ];
+    const W = 680, rh = 34, top = 26, lw = 210, H = top + rows.length * rh + 24;
+    const mx = Math.max(10, ...rows.flatMap(r => [r.a ?? 0, r.b ?? 0])) * 1.08;
+    const x = (v: number) => lw + (v / mx) * (W - lw - 50);
+    let g = `<text x="${lw}" y="14" font-size="11" fill="var(--muted)">% of people multidimensionally poor</text>`;
+    for (let t = 0; t <= mx; t += mx > 40 ? 20 : 10) g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${H - 22}" stroke="var(--line)"/><text x="${x(t)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="var(--muted)">${t}%</text>`;
+    rows.forEach((r, k) => {
+      const y = top + k * rh + rh / 2;
+      g += `<text x="${lw - 10}" y="${y + 4}" font-size="12" text-anchor="end" fill="var(--ink)" font-weight="${r.me ? 700 : 400}">${esc(r.name)}</text>`;
+      if (r.a != null && r.b != null) g += `<line x1="${x(r.a)}" x2="${x(r.b)}" y1="${y}" y2="${y}" stroke="${r.me ? 'var(--accent)' : 'var(--qn)'}" stroke-width="3" stroke-linecap="round"/>`;
+      if (r.a != null) g += `<circle cx="${x(r.a)}" cy="${y}" r="6" fill="var(--surface)" stroke="${r.me ? 'var(--accent)' : 'var(--muted)'}" stroke-width="2"><title>${esc(r.name)}, 2015-16: ${r.a.toFixed(1)}%</title></circle>`;
+      if (r.b != null) g += `<circle cx="${x(r.b)}" cy="${y}" r="7" fill="${r.me ? 'var(--accent)' : 'var(--muted)'}" stroke="var(--surface)" stroke-width="2"><title>${esc(r.name)}, 2019-21: ${r.b.toFixed(1)}%</title></circle><text x="${x(Math.max(r.b, r.a ?? 0)) + 12}" y="${y + 4}" font-size="11" fill="var(--ink)">${r.a != null ? r.a.toFixed(1) + '% → ' : ''}${r.b.toFixed(1)}%</text>`;
+    });
+    const rk = all.map(p => ((S.dd['mpi_h'][p] || {})['2020'])).filter((v): v is number => v != null).sort((p, q) => q - p);
+    const mine = mpiYears('mpi_h', pid).b!; const pos = rk.findIndex(v => v <= mine) + 1;
+    return `<div class="card"><h3>Official NITI Aayog MPI: ${esc(nameOf(pid))}</h3>
+      <p class="note">Share of people who are poor in a third or more of 12 weighted indicators of health, education and living standards. Rank ${pos} of ${rk.length} districts on the site (1 = most poor), 2019-21.</p>
+      <div class="kpis">${kp}</div>
+      <h4 style="margin:14px 0 4px;font:700 14px var(--f-display)">How fast poverty fell, 2015-16 to 2019-21</h4>
+      <svg viewBox="0 0 ${W} ${H}" style="max-width:720px;width:100%;display:block" role="img" aria-label="Headcount ratio in 2015-16 and 2019-21 for ${esc(nameOf(pid))}, its state, similar places and India">${g}</svg>
+      <div class="legend"><span><i style="background:var(--surface);border:2px solid var(--muted)"></i>2015-16</span><span><i style="background:var(--muted)"></i>2019-21</span></div>
+      <h4 style="margin:14px 0 4px;font:700 14px var(--f-display)">Among all districts, 2019-21</h4>${dotStrip('mpi_h', pid, sim)}
+      <p class="note">Source: NITI Aayog, National Multidimensional Poverty Index: A Progress Review 2023, district tables (NFHS-4 and NFHS-5). Districts as in 2017; where a 2011 district was later split, the figure is for the part that kept most of its people. Medians use the 2015-16 figures that NITI treats as comparable.</p></div>`;
+  }
+
   function mpiView(body: HTMLElement) {
     body.insertAdjacentHTML('beforeend', head({ name: MPI.name, idea: MPI.idea, rule: MPI.rule, caveat: MPI.caveat, refs: MPI.refs, extra: `<p class="note" style="margin-top:6px"><b>Not the MPI headcount.</b> ${esc(MPI.not_mpi)}</p>` }) + `<div id="mpib" style="display:flex;flex-direction:column;gap:14px"></div><div id="fw-cite"></div><div id="fw-sol"></div>`);
     const box = $('#mpib'); const csv: (string | number)[][] = [['dimension', 'indicator', 'niti_weight', 'niti_deprivation_cutoff', 'proxy', 'proxy_fit', 'deprivation_rate_pct', 'peer_band']];
     // Official NITI Aayog district MPI (headcount, intensity, MPI) when loaded into the site.
-    const off = ['mpi_h', 'mpi_a', 'mpi'].filter(has);
     let html = '';
-    if (off.length && levelOf(pid) === 'd' && avail('mpi_h', pid)) {
-      html += `<div class="card"><h3>Official NITI Aayog MPI for ${esc(nameOf(pid))}</h3><div class="kpis">${off.map(i => { const s = latest(i, pid)!; const tr = Object.entries((S.dd[i] || {})[pid] || {}).sort(); return `<div class="kpi ${ST_CLS[bandOf(i, pid)]}"><span>${esc(lab(i))}</span><b>${fmtU(s.v, IND(i).unit)}</b><span>${tr.map(([y, v]) => ylab(y, i) + ': ' + fmt(v)).join(' → ')}</span>${chip(signal(i, pid))}</div>`; }).join('')}</div><p class="note">${esc(IND('mpi_h').source)}</p></div>`;
-    } else {
-      html += `<div class="notice"><b>Official district MPI.</b> NITI Aayog's <a href="${ref('mpi_2023').url}" target="_blank" rel="noopener">2023 Progress Review</a> publishes the headcount, intensity and MPI for every district for 2015-16 and 2019-21. ${off.length ? 'This place has no official figure in the file.' : 'They are being added to the site from the official report; until then, use the indicator view below.'}</div>`;
-    }
-    if (levelOf(pid) !== 'd') { box.innerHTML = html + `<p class="empty">The MPI indicators come from NFHS, which is published for districts only. <a href="?place=${pid.slice(0, 6)}&fw=mpi">See ${esc(nameOf(pid.slice(0, 6)))} district</a>.</p>`; return; }
+    if (levelOf(pid) === 'd') html += avail('mpi_h', pid) ? mpiOfficial(peers()) : `<div class="notice"><b>Official district MPI.</b> NITI Aayog's <a href="${ref('mpi_2023').url}" target="_blank" rel="noopener">2023 Progress Review</a> has no figure that can be linked to this district.</div>`;
+    if (levelOf(pid) !== 'd') { box.innerHTML = html + `<p class="empty">NITI Aayog's official MPI and the NFHS indicators behind it are published for districts only. <a href="?place=${pid.slice(0, 6)}&fw=mpi">See ${esc(nameOf(pid.slice(0, 6)))} district</a>.</p>`; return; }
     const rows: { dim: string; name: string; weight: number; rate: number | null; band: St; it: any }[] = [];
     for (const d of MPI.dimensions) for (const it of d.inds) {
       let rate: number | null = null; let bands: St[] = [];
