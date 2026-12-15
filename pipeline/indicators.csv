@@ -1,57 +1,101 @@
-id,label,theme,unit,dir,level,source_id,note
-h73,Stunted children under 5,Health,%,-1,d,nfhs,
-h74,Wasted children under 5,Health,%,-1,d,nfhs,
-h76,Underweight children under 5,Health,%,-1,d,nfhs,
-h81,Anaemic children 6-59 months,Health,%,-1,d,nfhs,
-h84,Anaemic women 15-49,Health,%,-1,d,nfhs,
-h72,Children 6-23 months with an adequate diet,Health,%,1,d,nfhs,
-h49,Children 12-23 months fully vaccinated,Health,%,1,d,nfhs,
-h42,Institutional births,Health,%,1,d,nfhs,
-h33,Mothers with 4+ antenatal visits,Health,%,1,d,nfhs,
-h12,Households with health insurance,Health,%,1,d,nfhs,
-h16,Women 20-24 married before 18,Health,%,-1,d,nfhs,
-h18,Girls 15-19 already mothers or pregnant,Health,%,-1,d,nfhs,
-lit,Literacy rate (age 7+),Education,%,1,ds,pca,
-flit,Female literacy rate (age 7+),Education,%,1,ds,pca,
-h15,Women 15-49 with 10+ years of schooling,Education,%,1,d,nfhs,
-h1,Females 6+ who ever attended school,Education,%,1,d,nfhs,
-v_hs,Villages with a high school,Education,% of villages,1,ds,ma,
-oos,"Children not attending school, per 1,000 people",Education,"per 1,000",-1,ds,ma,Village-reported count
-wpr,Work participation rate,Jobs and livelihoods,%,1,ds,pca,Main plus marginal workers as a share of population
-fwpr,Female work participation rate,Jobs and livelihoods,%,1,ds,pca,
-farmw,Main workers in farming (cultivators and farm labourers),Jobs and livelihoods,%,-1,ds,pca,A falling share means more non-farm work
-agl,Main workers who are farm labourers,Jobs and livelihoods,%,-1,ds,pca,
-nonfarmhh,Households mainly in non-farm activity,Jobs and livelihoods,%,1,ds,ma,Rural villages only
-pov,Rural poverty rate,Jobs and livelihoods,%,-1,ds,secc,Estimated from SECC assets; rural areas only
-cons,Rural consumption per person (Rs per year),Jobs and livelihoods,Rs,1,ds,secc,Estimated; rural areas only
-nfjobs,"Non-farm jobs per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,Population between census years is interpolated
-mfgjobs,"Manufacturing jobs per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,
-mfgshare,Manufacturing share of non-farm jobs,Industry and enterprise,%,1,ds,ec,
-hired,Hired workers as share of non-farm jobs,Industry and enterprise,%,1,ds,ec,A rough sign of firms beyond self-employment
-femjobs,Women as share of non-farm workers,Industry and enterprise,%,1,ds,ec,
-firms,"Non-farm establishments per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,
-irrig,Irrigated share of net sown area,Agriculture and livestock,%,1,ds,ma,Rural villages only
-v_vet,Villages with a veterinary hospital,Agriculture and livestock,% of villages,1,ds,ma,
-v_soil,Villages with a soil testing centre,Agriculture and livestock,% of villages,1,ds,ma,
-v_road,Villages connected by an all-weather road,Infrastructure,% of villages,1,ds,ma,
-v_power,Villages with electricity for domestic use,Infrastructure,% of villages,1,ds,ma,
-v_piped,Villages fully covered by piped water,Infrastructure,% of villages,1,ds,ma,
-v_bank,Villages with a bank,Infrastructure,% of villages,1,ds,ma,
-v_bband,Villages with broadband,Infrastructure,% of villages,1,ds,ma,
-v_transport,Villages with public transport,Infrastructure,% of villages,1,ds,ma,
-kutcha,Households with kutcha walls and roof,Infrastructure,%,-1,ds,ma,
-h7,Population in households with electricity,Infrastructure,%,1,d,nfhs,
-h9,Population using improved sanitation,Infrastructure,%,1,d,nfhs,
-h10,Households using clean cooking fuel,Infrastructure,%,1,d,nfhs,
-nl_dmsp,"Night-time light per km² (DMSP, calibrated)",Growth,index,1,ds,dmsp,A proxy for economic activity; not comparable with the VIIRS series
-nl_viirs,Night-time light per km² (VIIRS),Growth,index,1,ds,viirs,A proxy for economic activity
-urban,Urban share of population,Growth,%,1,ds,pca,
-pop,Population,Population,people,0,ds,pca,
-sexr,"Sex ratio (females per 1,000 males)",Population,"per 1,000",0,ds,pca,
-csr,"Child sex ratio, age 0-6 (girls per 1,000 boys)",Population,"per 1,000",1,ds,pca,
-sc,Scheduled Castes share of population,Population,%,0,ds,pca,
-st,Scheduled Tribes share of population,Population,%,0,ds,pca,
-psch,"Primary schools per 10,000 rural people",Education,"per 10,000",1,ds,vd,Government and private; rural villages
-ssch,"Secondary schools per 10,000 rural people",Education,"per 10,000",1,ds,vd,Secondary and senior secondary; rural villages
-irr11,Irrigated share of village farmland (2011),Agriculture and livestock,%,1,ds,vd,Rural villages; compare with the 2020 figure from Mission Antyodaya
-forest,Forest share of village land,Agriculture and livestock,%,0,ds,vd,Rural villages
+id,label,theme,unit,dir,level,source_id,note,group
+h72,Children 6-23 months with an adequate diet,Nutrition,%,1,d,nfhs,,Infant feeding
+h67,Children breastfed within one hour of birth,Nutrition,%,1,d,nfhs,,Infant feeding
+h68,Children under 6 months exclusively breastfed,Nutrition,%,1,d,nfhs,,Infant feeding
+h73,Stunted children under 5,Nutrition,%,-1,d,nfhs,,Child growth
+h74,Wasted children under 5,Nutrition,%,-1,d,nfhs,,Child growth
+h76,Underweight children under 5,Nutrition,%,-1,d,nfhs,,Child growth
+h75,Severely wasted children under 5,Nutrition,%,-1,d,nfhs,,Child growth
+h77,Overweight children under 5,Nutrition,%,-1,d,nfhs,,Child growth
+h78,Women with below-normal BMI,Nutrition,%,-1,d,nfhs,,Women's nutrition
+h79,Women who are overweight or obese,Nutrition,%,-1,d,nfhs,,Women's nutrition
+h81,Anaemic children 6-59 months,Nutrition,%,-1,d,nfhs,,Anaemia
+h84,Anaemic women 15-49,Nutrition,%,-1,d,nfhs,,Anaemia
+h83,Pregnant women who are anaemic,Nutrition,%,-1,d,nfhs,,Anaemia
+h42,Institutional births,Health,%,1,d,nfhs,,Maternal and newborn care
+h33,Mothers with 4+ antenatal visits,Health,%,1,d,nfhs,,Maternal and newborn care
+h32,Mothers with an antenatal check-up in the first trimester,Health,%,1,d,nfhs,,Maternal and newborn care
+h35,Mothers who took iron folic acid for 100+ days,Health,%,1,d,nfhs,,Maternal and newborn care
+h38,Mothers with postnatal care within 2 days,Health,%,1,d,nfhs,,Maternal and newborn care
+h39,Out-of-pocket cost per delivery in a public facility,Health,Rs,-1,d,nfhs,,Maternal and newborn care
+h45,Births attended by skilled health personnel,Health,%,1,d,nfhs,,Maternal and newborn care
+h46,Births delivered by caesarean section,Health,%,0,d,nfhs,,Maternal and newborn care
+h49,Children 12-23 months fully vaccinated,Health,%,1,d,nfhs,,Child immunisation
+h58,Children 9-35 months with vitamin A in last 6 months,Health,%,1,d,nfhs,,Child immunisation
+h16,Women 20-24 married before 18,Health,%,-1,d,nfhs,,Women and family planning
+h18,Girls 15-19 already mothers or pregnant,Health,%,-1,d,nfhs,,Women and family planning
+h19,Women 15-24 using hygienic menstrual protection,Health,%,1,d,nfhs,,Women and family planning
+h21,Married women using a modern family planning method,Health,%,1,d,nfhs,,Women and family planning
+h28,Unmet need for family planning,Health,%,-1,d,nfhs,,Women and family planning
+h12,Households with health insurance,Health,%,1,d,nfhs,,Health cover
+h88,Women 15+ with high blood sugar or on medicine,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+h91,Men 15+ with high blood sugar or on medicine,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+h94,Women 15+ with high blood pressure or on medicine,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+h97,Men 15+ with high blood pressure or on medicine,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+h98,Women 30-49 ever screened for cervical cancer,Health,%,1,d,nfhs,,Lifestyle and chronic disease
+h101,Women 15+ who use tobacco,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+h102,Men 15+ who use tobacco,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+h104,Men 15+ who drink alcohol,Health,%,-1,d,nfhs,,Lifestyle and chronic disease
+lit,Literacy rate (age 7+),Education,%,1,ds,pca,,
+flit,Female literacy rate (age 7+),Education,%,1,ds,pca,,
+h15,Women 15-49 with 10+ years of schooling,Education,%,1,d,nfhs,,
+h1,Females 6+ who ever attended school,Education,%,1,d,nfhs,,
+v_hs,Villages with a high school,Education,% of villages,1,ds,ma,,
+oos,"Children not attending school, per 1,000 people",Education,"per 1,000",-1,ds,ma,Village-reported count,
+wpr,Work participation rate,Jobs and livelihoods,%,1,ds,pca,Main plus marginal workers as a share of population,
+fwpr,Female work participation rate,Jobs and livelihoods,%,1,ds,pca,,
+farmw,Main workers in farming (cultivators and farm labourers),Jobs and livelihoods,%,-1,ds,pca,A falling share means more non-farm work,
+agl,Main workers who are farm labourers,Jobs and livelihoods,%,-1,ds,pca,,
+nonfarmhh,Households mainly in non-farm activity,Jobs and livelihoods,%,1,ds,ma,Rural villages only,
+pov,Rural poverty rate,Jobs and livelihoods,%,-1,ds,secc,Estimated from SECC assets; rural areas only,
+cons,Rural consumption per person (Rs per year),Jobs and livelihoods,Rs,1,ds,secc,Estimated; rural areas only,
+nfjobs,"Non-farm jobs per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,Population between census years is interpolated,
+mfgjobs,"Manufacturing jobs per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,,
+mfgshare,Manufacturing share of non-farm jobs,Industry and enterprise,%,1,ds,ec,,
+hired,Hired workers as share of non-farm jobs,Industry and enterprise,%,1,ds,ec,A rough sign of firms beyond self-employment,
+femjobs,Women as share of non-farm workers,Industry and enterprise,%,1,ds,ec,,
+firms,"Non-farm establishments per 1,000 people",Industry and enterprise,"per 1,000",1,ds,ec,,
+irrig,Irrigated share of net sown area,Agriculture and livestock,%,1,ds,ma,Rural villages only,
+v_vet,Villages with a veterinary hospital,Agriculture and livestock,% of villages,1,ds,ma,,
+v_soil,Villages with a soil testing centre,Agriculture and livestock,% of villages,1,ds,ma,,
+v_road,Villages connected by an all-weather road,Infrastructure,% of villages,1,ds,ma,,
+v_power,Villages with electricity for domestic use,Infrastructure,% of villages,1,ds,ma,,
+v_piped,Villages fully covered by piped water,Infrastructure,% of villages,1,ds,ma,,
+v_bank,Villages with a bank,Infrastructure,% of villages,1,ds,ma,,
+v_bband,Villages with broadband,Infrastructure,% of villages,1,ds,ma,,
+v_transport,Villages with public transport,Infrastructure,% of villages,1,ds,ma,,
+kutcha,Households with kutcha walls and roof,Infrastructure,%,-1,ds,ma,,
+h7,Population in households with electricity,Infrastructure,%,1,d,nfhs,,
+h9,Population using improved sanitation,Infrastructure,%,1,d,nfhs,,
+h10,Households using clean cooking fuel,Infrastructure,%,1,d,nfhs,,
+h2,Population below age 15,Population,%,0,d,nfhs,,
+h3,Sex ratio of the total population (NFHS),Population,"per 1,000",1,d,nfhs,,
+h4,"Sex ratio at birth, last five years",Population,"per 1,000",1,d,nfhs,,
+h5,Births of children under 5 registered,Population,%,1,d,nfhs,,
+h8,Population using an improved drinking-water source,Infrastructure,%,1,d,nfhs,,
+h13,Children age 5 who attended pre-primary school,Education,%,1,d,nfhs,,
+h14,Women 15-49 who are literate,Education,%,1,d,nfhs,,
+nl_dmsp,"Night-time light per km² (DMSP, calibrated)",Growth,index,1,ds,dmsp,A proxy for economic activity; not comparable with the VIIRS series,
+nl_viirs,Night-time light per km² (VIIRS),Growth,index,1,ds,viirs,A proxy for economic activity,
+urban,Urban share of population,Growth,%,1,ds,pca,,
+pop,Population,Population,people,0,ds,pca,,
+sexr,"Sex ratio (females per 1,000 males)",Population,"per 1,000",0,ds,pca,,
+csr,"Child sex ratio, age 0-6 (girls per 1,000 boys)",Population,"per 1,000",1,ds,pca,,
+sc,Scheduled Castes share of population,Population,%,0,ds,pca,,
+st,Scheduled Tribes share of population,Population,%,0,ds,pca,,
+psch,"Primary schools per 10,000 rural people",Education,"per 10,000",1,ds,vd,Government and private; rural villages,
+ssch,"Secondary schools per 10,000 rural people",Education,"per 10,000",1,ds,vd,Secondary and senior secondary; rural villages,
+irr11,Irrigated share of village farmland (2011),Agriculture and livestock,%,1,ds,vd,Rural villages; compare with the 2020 figure from Mission Antyodaya,
+forest,Forest share of village land,Agriculture and livestock,%,0,ds,vd,Rural villages,
+pai,Panchayat Advancement Index (average GP score),Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI overall
+pai_t1,"PAI theme 1: poverty-free, better livelihoods",Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t2,PAI theme 2: healthy panchayat,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t3,PAI theme 3: child-friendly panchayat,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t4,PAI theme 4: water-sufficient panchayat,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t5,PAI theme 5: clean and green panchayat,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t6,PAI theme 6: self-sufficient infrastructure,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t7,PAI theme 7: socially just and secure,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t8,PAI theme 8: good governance,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_t9,PAI theme 9: women-friendly panchayat,Panchayats,score,1,d,pai,Average of all scored gram panchayats (0-100),PAI themes
+pai_hi,Gram panchayats scoring 75+ (Front Runner or Achiever),Panchayats,%,1,d,pai,,PAI overall
+pai_lo,Gram panchayats scoring below 60 (Aspirant or Beginner),Panchayats,%,-1,d,pai,,PAI overall

@@ -7,19 +7,19 @@ export const url = (p: string) => B + p.replace(/^\//, '');
 
 export type Ind = {
   id: string; label: string; theme: string; unit: string; dir: number; source: string; source_id: string;
-  level: 'd' | 'ds'; note: string; years: string[];
+  level: 'd' | 'ds'; note: string; years: string[]; group?: string;
 };
 export type Series = Record<string, number>;
 export type Data = Record<string, Record<string, Series>>;
 export type Meta = {
   indicators: Ind[]; states: Record<string, string>;
   districts: Record<string, { n: string; s: string; pdf?: string }>;
-  nfhs_new_districts: string[]; year_labels: Record<string, string>;
+  nfhs_new_districts: string[]; year_labels: Record<string, Record<string, string>>;
 };
 export type Source = Record<string, string>;
 export type Crosswalk = { built: string; rows: [string, string, string, string, string, number | null, string][] };
 
-export const THEMES = ['Health', 'Education', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth', 'Population'];
+export const THEMES = ['Education', 'Health', 'Nutrition', 'Panchayats', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth', 'Population'];
 export const SHORT: Record<string, string> = {
   'Jobs and livelihoods': 'Jobs', 'Industry and enterprise': 'Industry', 'Agriculture and livestock': 'Agriculture',
 };
@@ -74,7 +74,8 @@ export const unitSfx = (u: string) => (u === '%' || u === '% of villages' ? '%' 
 export const fmtU = (v: number | null | undefined, u: string) => (v == null ? '—' : fmt(v, u) + unitSfx(u));
 export const ylab = (y: string | number, id?: string) => {
   const ys = String(y);
-  return (id && /^h\d/.test(id) && S.meta.year_labels[ys]) || ys;
+  const I = id ? S.meta?.indicators.find(i => i.id === id) : null;
+  return (I && S.meta.year_labels[I.source_id]?.[ys]) || ys;
 };
 
 export function seriesOf(ind: string, pid: string): Series | null {

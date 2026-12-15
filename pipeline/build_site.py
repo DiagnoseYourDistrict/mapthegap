@@ -142,7 +142,9 @@ def dumps(obj):
 
 def build():
     sources, inds, states, districts, blocks, obs_d, obs_s, manifest = load()
-    year_labels = {r["year"]: r["label"] for r in read_csv(PIPE / "places/year_labels.csv")}
+    year_labels = {}
+    for r in read_csv(PIPE / "places/year_labels.csv"):
+        year_labels.setdefault(r["source_id"], {})[r["year"]] = r["label"]
     src_by_id = {s["source_id"]: s for s in sources}
     files = {}
 
@@ -154,7 +156,7 @@ def build():
         meta_inds.append({
             "id": i["id"], "label": i["label"], "theme": i["theme"], "unit": i["unit"], "dir": int(i["dir"]),
             "source": s["name"] + (f", via {s['via']}" if s["via"] else ""), "source_id": i["source_id"],
-            "level": i["level"], "note": i["note"], "years": years,
+            "level": i["level"], "note": i["note"], "years": years, "group": i.get("group", ""),
         })
     files["meta.json"] = {
         "indicators": meta_inds,

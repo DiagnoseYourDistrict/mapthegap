@@ -4,5 +4,7 @@ dist/
 __pycache__/
 # Large raw downloads stay out of git; small official files (such as LGD reports) are kept.
 pipeline/raw/*
+!pipeline/raw/nfhs/
+!pipeline/raw/pai/
 !pipeline/raw/README.md
 !pipeline/raw/lgd/

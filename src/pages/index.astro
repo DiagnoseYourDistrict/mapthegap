@@ -8,7 +8,7 @@ const nBlocks = (places as string[][]).filter(([id]) => id.split('-').length ===
 const nInds = meta.indicators.length;
 const years = meta.indicators.flatMap(i => i.years).map(Number);
 const span = `${Math.min(...years)}–${Math.max(...years)}`;
-const SECTORS: [string, string][] = [['Health', 'Health'], ['Education', 'Education'], ['Jobs and livelihoods', 'Jobs'], ['Industry and enterprise', 'Industry'], ['Agriculture and livestock', 'Agriculture'], ['Infrastructure', 'Infrastructure']];
+const SECTORS: [string, string][] = [['Education', 'Education'], ['Health', 'Health'], ['Nutrition', 'Nutrition'], ['Panchayats', 'Panchayats'], ['Jobs and livelihoods', 'Jobs'], ['Industry and enterprise', 'Industry'], ['Agriculture and livestock', 'Agriculture'], ['Infrastructure', 'Infrastructure']];
 ---
 <Base title="MapTheGap India" search={false}>
   <div class="intro" slot="head"><div class="wrap">
