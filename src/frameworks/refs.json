@@ -1,0 +1,122 @@
+{
+ "niti_ner": {
+  "text": "NITI Aayog and UNDP (2021). North Eastern Region District SDG Index and Dashboard 2021-22: target justification.",
+  "url": "https://sdgindiaindex.niti.gov.in/ner-assets/Files/Target_Justification_NER_SDG_Index.pdf"
+ },
+ "niti_sdg_method": {
+  "text": "NITI Aayog (2018). SDG India Index: methodology (normalisation to targets, Achiever / Front Runner / Performer / Aspirant).",
+  "url": "https://sdgindiaindex.niti.gov.in/assets/Files/SDG%20India%20Index%202018%20Methodology.docx"
+ },
+ "niti_sdg_2324": {
+  "text": "NITI Aayog (2024). SDG India Index 2023-24 (PIB release, 12 July 2024).",
+  "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2032857"
+ },
+ "who_2030": {
+  "text": "WHO and UNICEF (2019). The extension of the 2025 maternal, infant and young child nutrition targets to 2030 (wasting below 3%, exclusive breastfeeding at least 70%).",
+  "url": "https://data.unicef.org/resources/who-unicef-discussion-paper-nutrition-targets/"
+ },
+ "naaqs": {
+  "text": "Central Pollution Control Board (2009). National Ambient Air Quality Standards: PM2.5 annual mean 40 µg/m³.",
+  "url": "https://cpcb.nic.in/national-ambient-air-quality-standards/"
+ },
+ "nep2020": {
+  "text": "Ministry of Education (2020). National Education Policy 2020: universal early childhood education and 100% youth and adult literacy.",
+  "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/NEP_Final_English_0.pdf"
+ },
+ "rte": {
+  "text": "Right of Children to Free and Compulsory Education Act, 2009.",
+  "url": "https://www.education.gov.in/rte"
+ },
+ "pcma": {
+  "text": "Prohibition of Child Marriage Act, 2006; SDG target 5.3.",
+  "url": ""
+ },
+ "jjm": {
+  "text": "Jal Jeevan Mission: a functional tap connection for every rural household.",
+  "url": "https://jaljeevanmission.gov.in"
+ },
+ "pmayg": {
+  "text": "Pradhan Mantri Awas Yojana - Gramin: a pucca house for every eligible rural household.",
+  "url": "https://pmayg.nic.in"
+ },
+ "adp_base": {
+  "text": "NITI Aayog (2018). Aspirational Districts: Baseline Ranking, March 2018 (49 indicators; theme weights 30/30/20/10/10; distance to frontier).",
+  "url": "https://niti.gov.in/sites/default/files/2018-12/AspirationalDistrictsBaselineRankingMarch2018.pdf"
+ },
+ "adp": {
+  "text": "NITI Aayog. Aspirational Districts Programme.",
+  "url": "https://niti.gov.in/aspirational-districts-programme"
+ },
+ "pai_pib": {
+  "text": "Ministry of Panchayati Raj (2025). Panchayat Advancement Index baseline report 2022-23 (PIB release, 9 April 2025): 435 local indicators, 9 LSDG themes, grades A+ to D.",
+  "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2120448"
+ },
+ "mpi_base": {
+  "text": "NITI Aayog (2021). National Multidimensional Poverty Index: Baseline Report (12 indicators, weights, k = 1/3).",
+  "url": "https://niti.gov.in/sites/default/files/2023-02/National_MPI_India-11242021_0.pdf"
+ },
+ "mpi_2023": {
+  "text": "NITI Aayog and UNDP (2023). National Multidimensional Poverty Index: A Progress Review 2023 (district estimates for 2015-16 and 2019-21).",
+  "url": "https://www.undp.org/india/national-multidimensional-poverty-index-progress-review-2023"
+ },
+ "alkire_foster": {
+  "text": "Alkire, S. and Foster, J. (2011). Counting and multidimensional poverty measurement. Journal of Public Economics 95(7-8): 476-487.",
+  "url": "https://doi.org/10.1016/j.jpubeco.2010.11.006"
+ },
+ "sen1999": {
+  "text": "Sen, A. (1999). Development as Freedom. Oxford University Press.",
+  "url": ""
+ },
+ "hrv": {
+  "text": "Hausmann, R., Rodrik, D. and Velasco, A. (2005). Growth diagnostics. Growth Lab working paper; published in Serra and Stiglitz (eds, 2008), The Washington Consensus Reconsidered, Oxford University Press.",
+  "url": "https://growthlab.hks.harvard.edu/publications/growth-diagnostics"
+ },
+ "hkw": {
+  "text": "Hausmann, R., Klinger, B. and Wagner, R. (2008). Doing Growth Diagnostics in Practice: A 'Mindbook'. CID Working Paper 177, Harvard University.",
+  "url": "https://growthlab.hks.harvard.edu/publications/doing-growth-diagnostics-practice-mindbook"
+ },
+ "unicef_cf": {
+  "text": "UNICEF (2021). UNICEF Conceptual Framework on the Determinants of Maternal and Child Nutrition.",
+  "url": "https://www.unicef.org/documents/conceptual-framework-nutrition"
+ },
+ "black2013": {
+  "text": "Black, R.E. et al. (2013). Maternal and child undernutrition and overweight in low-income and middle-income countries. The Lancet 382(9890): 427-451.",
+  "url": "https://doi.org/10.1016/S0140-6736(13)60937-X"
+ },
+ "fpt_women": {
+  "text": "Fletcher, E., Pande, R. and Troyer Moore, C. (2019). Women and work in India: descriptive evidence and a review of potential policies. India Policy Forum 2018-19, NCAER.",
+  "url": ""
+ },
+ "klasen": {
+  "text": "Klasen, S. and Pieters, J. (2015). What explains the stagnation of female labor force participation in urban India? World Bank Economic Review 29(3): 449-478.",
+  "url": "https://doi.org/10.1093/wber/lhv003"
+ },
+ "dmeo": {
+  "text": "NITI Aayog DMEO. Output-Outcome Monitoring Framework for centrally sponsored schemes.",
+  "url": "https://dmeo.gov.in"
+ },
+ "kellogg": {
+  "text": "W.K. Kellogg Foundation (2004). Logic Model Development Guide.",
+  "url": ""
+ },
+ "rmncha": {
+  "text": "Ministry of Health and Family Welfare (2013). A Strategic Approach to Reproductive, Maternal, Newborn, Child and Adolescent Health (RMNCH+A): the continuum of care across life stages.",
+  "url": "https://nhm.gov.in"
+ },
+ "lewis": {
+  "text": "Lewis, W.A. (1954). Economic development with unlimited supplies of labour. The Manchester School 22(2): 139-191.",
+  "url": "https://doi.org/10.1111/j.1467-9957.1954.tb00021.x"
+ },
+ "mcmillan_rodrik": {
+  "text": "McMillan, M. and Rodrik, D. (2011). Globalization, structural change and productivity growth. NBER Working Paper 17143.",
+  "url": "https://www.nber.org/papers/w17143"
+ },
+ "hidalgo": {
+  "text": "Hidalgo, C. and Hausmann, R. (2009). The building blocks of economic complexity. PNAS 106(26): 10570-10575.",
+  "url": "https://doi.org/10.1073/pnas.0900943106"
+ },
+ "asher_novosad": {
+  "text": "Asher, S. and Novosad, P. (2020). Rural roads and local economic development. American Economic Review 110(3): 797-823.",
+  "url": "https://doi.org/10.1257/aer.20180268"
+ }
+}

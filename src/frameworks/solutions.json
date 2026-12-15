@@ -1,0 +1,1156 @@
+{
+ "strength": {
+  "strong": "Strong: randomised or well-identified studies in India find a clear effect",
+  "moderate": "Moderate: good studies find an effect, but in few places or on related outcomes",
+  "mixed": "Mixed: studies disagree, or the programme raised coverage without improving the outcome",
+  "limited": "Limited: no rigorous impact evaluation found; recommended by government guidance"
+ },
+ "csr": {
+  "i": "Schedule VII (i): hunger, poverty, malnutrition, health care, sanitation, safe drinking water",
+  "ii": "Schedule VII (ii): education, vocational skills and livelihood enhancement",
+  "iii": "Schedule VII (iii): gender equality and empowering women",
+  "iv": "Schedule VII (iv): environmental sustainability and natural resources",
+  "x": "Schedule VII (x): rural development projects"
+ },
+ "items": [
+  {
+   "id": "nut_package",
+   "title": "Deliver the proven nutrition package through anganwadis and ASHAs",
+   "sector": "Nutrition",
+   "what": "Counselling on breastfeeding and complementary feeding, growth monitoring, supplementary nutrition, iron and vitamin A, and treatment of severe acute malnutrition, at high coverage.",
+   "inds": [
+    "h73",
+    "h74",
+    "h76",
+    "h72",
+    "h67",
+    "h68",
+    "v_aw"
+   ],
+   "branches": [
+    "h_diet",
+    "h_srv",
+    "e_ready"
+   ],
+   "schemes": [
+    {
+     "name": "Mission Saksham Anganwadi and Poshan 2.0",
+     "ministry": "Ministry of Women and Child Development",
+     "url": "https://wcd.gov.in"
+    },
+    {
+     "name": "Poshan Tracker",
+     "ministry": "Ministry of Women and Child Development",
+     "url": "https://www.poshantracker.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Ten nutrition-specific interventions scaled to 90% coverage would cut stunting by about 20% and severe wasting deaths by 60% in the 34 highest-burden countries, including India. The rest of the gap needs nutrition-sensitive action (water, sanitation, women's schooling, poverty).",
+     "where": "34 countries (modelling from trials)",
+     "design": "Systematic review and modelling",
+     "cite": "Bhutta, Z.A. et al. (2013). Evidence-based interventions for improvement of maternal and child nutrition: what can be done and at what cost? The Lancet 382: 452-477.",
+     "url": "https://doi.org/10.1016/S0140-6736(13)60996-4"
+    }
+   ],
+   "strength": "strong",
+   "caution": "Effects depend on coverage and quality of counselling, not only on food distribution.",
+   "csr": [
+    "i"
+   ]
+  },
+  {
+   "id": "anaemia",
+   "title": "Iron supplementation and testing (Anaemia Mukt Bharat 6x6x6)",
+   "sector": "Nutrition",
+   "what": "Weekly iron and folic acid for adolescents and women, daily IFA in pregnancy, deworming, testing and treatment, and fortified foods.",
+   "inds": [
+    "h81",
+    "h84",
+    "h83",
+    "h35"
+   ],
+   "branches": [
+    "h_srv",
+    "h_mom"
+   ],
+   "schemes": [
+    {
+     "name": "Anaemia Mukt Bharat",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://anemiamuktbharat.info"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Intermittent (weekly) iron supplementation reduces anaemia in menstruating women and adolescent girls.",
+     "where": "Trials in several countries",
+     "design": "Cochrane systematic review",
+     "cite": "Fernández-Gaxiola, A.C. and De-Regil, L.M. (2019). Intermittent iron supplementation for reducing anaemia and its associated impairments in adolescent and adult menstruating women. Cochrane Database of Systematic Reviews.",
+     "url": "https://doi.org/10.1002/14651858.CD009218.pub3"
+    },
+    {
+     "finding": "Double-fortified salt sold through local shops had low take-up and no significant effect on anaemia overall; effects appeared only in some subgroups.",
+     "where": "Bihar",
+     "design": "Two randomised trials",
+     "cite": "Banerjee, A., Barnhardt, S. and Duflo, E. (2018). Can iron-fortified salt control anemia? Evidence from two experiments in rural Bihar. Journal of Development Economics 133: 127-146.",
+     "url": ""
+    }
+   ],
+   "strength": "moderate",
+   "caution": "Supplements work when taken; adherence and supply are the usual weak links.",
+   "csr": [
+    "i"
+   ]
+  },
+  {
+   "id": "immunisation",
+   "title": "Reliable immunisation camps, reminders and small incentives",
+   "sector": "Health",
+   "what": "Fixed, predictable immunisation days with staff present, tracking of every child (U-WIN), catch-up drives, and small non-cash incentives for completing the schedule.",
+   "inds": [
+    "h49",
+    "h58"
+   ],
+   "branches": [
+    "h_dis"
+   ],
+   "schemes": [
+    {
+     "name": "Universal Immunisation Programme and Mission Indradhanush",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://uwin.mohfw.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Reliable monthly camps raised full immunisation from 6% to 18%; adding a kilo of lentils per dose and plates for completion raised it to 39%, and lowered the cost per child immunised.",
+     "where": "Udaipur, Rajasthan",
+     "design": "Cluster-randomised trial",
+     "cite": "Banerjee, A.V., Duflo, E., Glennerster, R. and Kothari, D. (2010). Improving immunisation coverage in rural India: clustered randomised controlled evaluation of immunisation campaigns with and without incentives. BMJ 340: c2220.",
+     "url": "https://doi.org/10.1136/bmj.c2220"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "i"
+   ]
+  },
+  {
+   "id": "facility_births",
+   "title": "Cash support and free transport for facility births",
+   "sector": "Health",
+   "what": "Conditional cash for giving birth in a facility, free delivery, drugs, diagnostics and transport, with ASHA escort.",
+   "inds": [
+    "h42",
+    "h45",
+    "h39",
+    "h33"
+   ],
+   "branches": [
+    "h_srv",
+    "h_fin"
+   ],
+   "schemes": [
+    {
+     "name": "Janani Suraksha Yojana",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://nhm.gov.in"
+    },
+    {
+     "name": "Janani Shishu Suraksha Karyakram",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://nhm.gov.in"
+    },
+    {
+     "name": "PM Surakshit Matritva Abhiyan",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://pmsma.mohfw.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "JSY increased antenatal care and births in health facilities, and was associated with fewer perinatal and neonatal deaths.",
+     "where": "India, district surveys",
+     "design": "Matched and difference-in-differences analysis",
+     "cite": "Lim, S.S. et al. (2010). India's Janani Suraksha Yojana, a conditional cash transfer programme to increase births in health facilities: an impact evaluation. The Lancet 375: 2009-2023.",
+     "url": "https://doi.org/10.1016/S0140-6736(10)60547-1"
+    },
+    {
+     "finding": "JSY raised facility births substantially, but the study found no clear fall in neonatal mortality: getting women to facilities is not enough if care quality is low.",
+     "where": "India",
+     "design": "Quasi-experimental",
+     "cite": "Powell-Jackson, T., Mazumdar, S. and Mills, A. (2015). Financial incentives in health: new evidence from India's Janani Suraksha Yojana. Journal of Health Economics 43: 154-169.",
+     "url": ""
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Raises coverage reliably; the health gains depend on quality of care at the facility.",
+   "csr": [
+    "i"
+   ]
+  },
+  {
+   "id": "newborn_home",
+   "title": "Home visits for newborn care by community health workers",
+   "sector": "Health",
+   "what": "ASHAs visit mothers and newborns at home in the first weeks to support breastfeeding, warmth and hygiene, and to spot and refer sick babies.",
+   "inds": [
+    "h38",
+    "h67",
+    "h68"
+   ],
+   "branches": [
+    "h_srv",
+    "h_diet"
+   ],
+   "schemes": [
+    {
+     "name": "Home-Based Newborn Care and Home-Based Young Child care (NHM)",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://nhm.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Home-based newborn care with sepsis management cut neonatal mortality by about 62%.",
+     "where": "Gadchiroli, Maharashtra",
+     "design": "Controlled field trial",
+     "cite": "Bang, A.T. et al. (1999). Effect of home-based neonatal care and management of sepsis on neonatal mortality: field trial in rural India. The Lancet 354: 1955-1961.",
+     "url": "https://doi.org/10.1016/S0140-6736(99)03046-9"
+    },
+    {
+     "finding": "Community behaviour-change for newborn care reduced neonatal mortality by about 54%.",
+     "where": "Shivgarh, Uttar Pradesh",
+     "design": "Cluster-randomised trial",
+     "cite": "Kumar, V. et al. (2008). Effect of community-based behaviour change management on neonatal mortality in Shivgarh, Uttar Pradesh, India. The Lancet 372: 1151-1162.",
+     "url": "https://doi.org/10.1016/S0140-6736(08)61483-X"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "i"
+   ]
+  },
+  {
+   "id": "womens_groups",
+   "title": "Participatory learning with women's groups",
+   "sector": "Health",
+   "what": "Facilitated monthly women's group meetings that identify and solve maternal and newborn health problems; recommended by WHO and run through ASHAs and SHGs.",
+   "inds": [
+    "h42",
+    "h67",
+    "h38",
+    "h33"
+   ],
+   "branches": [
+    "h_srv",
+    "h_mom",
+    "w_coll"
+   ],
+   "schemes": [
+    {
+     "name": "Participatory Learning and Action with ASHAs (NHM)",
+     "ministry": "Ministry of Health and Family Welfare",
+     "url": "https://nhm.gov.in"
+    },
+    {
+     "name": "DAY-NRLM health and nutrition interventions",
+     "ministry": "Ministry of Rural Development",
+     "url": "https://aajeevika.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Women's group meetings cut neonatal mortality by 32% over three years and reduced moderate maternal depression.",
+     "where": "Jharkhand and Odisha",
+     "design": "Cluster-randomised trial",
+     "cite": "Tripathy, P. et al. (2010). Effect of a participatory intervention with women's groups on birth outcomes and maternal depression in Jharkhand and Orissa, India: a cluster-randomised controlled trial. The Lancet 375: 1182-1192.",
+     "url": "https://doi.org/10.1016/S0140-6736(09)62042-0"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "i",
+    "iii"
+   ]
+  },
+  {
+   "id": "insurance",
+   "title": "Health insurance enrolment, with attention to out-of-pocket costs",
+   "sector": "Health",
+   "what": "Enrol eligible families in PM-JAY and track out-of-pocket spending, especially on medicines and outpatient care, which insurance does not cover.",
+   "inds": [
+    "h12",
+    "h39"
+   ],
+   "branches": [
+    "h_fin"
+   ],
+   "schemes": [
+    {
+     "name": "Ayushman Bharat PM-JAY",
+     "ministry": "National Health Authority",
+     "url": "https://pmjay.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "RSBY, PM-JAY's predecessor, did not reduce households' out-of-pocket health spending.",
+     "where": "India (NSS data)",
+     "design": "Difference-in-differences",
+     "cite": "Karan, A., Yip, W. and Mahal, A. (2017). Extending health insurance to the poor in India: an impact evaluation of Rashtriya Swasthya Bima Yojana on out of pocket spending for healthcare. Social Science and Medicine 181: 83-92.",
+     "url": ""
+    },
+    {
+     "finding": "Free insurance raised use of hospital care but did not measurably improve health.",
+     "where": "Karnataka",
+     "design": "Randomised trial",
+     "cite": "Malani, A. et al. (2021). Effect of health insurance in India: a randomized controlled trial. NBER Working Paper 29576.",
+     "url": "https://www.nber.org/papers/w29576"
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Insurance protects against catastrophic hospital bills; it does not by itself improve health or cut everyday costs.",
+   "csr": [
+    "i"
+   ]
+  },
+  {
+   "id": "sanitation",
+   "title": "Toilets plus sustained behaviour change",
+   "sector": "Infrastructure",
+   "what": "Household toilets with follow-up on use, faecal sludge management and ODF Plus, rather than construction alone.",
+   "inds": [
+    "h9"
+   ],
+   "branches": [
+    "h_wash"
+   ],
+   "schemes": [
+    {
+     "name": "Swachh Bharat Mission (Grameen) Phase II",
+     "ministry": "Ministry of Jal Shakti",
+     "url": "https://swachhbharatmission.ddws.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "The Total Sanitation Campaign raised latrine coverage modestly and had no measurable effect on child diarrhoea or growth.",
+     "where": "Madhya Pradesh",
+     "design": "Cluster-randomised trial",
+     "cite": "Patil, S.R. et al. (2014). The effect of India's Total Sanitation Campaign on defecation behaviors and child health in rural Madhya Pradesh. PLoS Medicine 11(8): e1001709.",
+     "url": "https://doi.org/10.1371/journal.pmed.1001709"
+    },
+    {
+     "finding": "Latrine construction raised coverage but use stayed incomplete and there was no effect on diarrhoea or child weight.",
+     "where": "Odisha",
+     "design": "Cluster-randomised trial",
+     "cite": "Clasen, T. et al. (2014). Effectiveness of a rural sanitation programme on diarrhoea, soil-transmitted helminth infection, and child malnutrition in Odisha, India. The Lancet Global Health 2(11): e645-e653.",
+     "url": "https://doi.org/10.1016/S2214-109X(14)70307-9"
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Health gains need most of the community to use toilets; coverage alone is not enough.",
+   "csr": [
+    "i",
+    "x"
+   ]
+  },
+  {
+   "id": "water",
+   "title": "Functional household tap connections",
+   "sector": "Infrastructure",
+   "what": "Piped water to every household with village water committees managing operation, testing and maintenance.",
+   "inds": [
+    "h8",
+    "v_piped"
+   ],
+   "branches": [
+    "h_wash",
+    "w_care"
+   ],
+   "schemes": [
+    {
+     "name": "Jal Jeevan Mission",
+     "ministry": "Ministry of Jal Shakti",
+     "url": "https://jaljeevanmission.gov.in"
+    }
+   ],
+   "evidence": [],
+   "strength": "limited",
+   "caution": "No rigorous impact evaluation of JJM found. Water quality and daily supply hours matter as much as the connection.",
+   "csr": [
+    "i",
+    "x"
+   ]
+  },
+  {
+   "id": "clean_fuel",
+   "title": "LPG connections plus support for refills",
+   "sector": "Infrastructure",
+   "what": "Clean cooking connections with help to keep using them: refill subsidies, nearby distributors and smaller cylinders.",
+   "inds": [
+    "h10"
+   ],
+   "branches": [
+    "h_wash",
+    "w_care"
+   ],
+   "schemes": [
+    {
+     "name": "PM Ujjwala Yojana",
+     "ministry": "Ministry of Petroleum and Natural Gas",
+     "url": "https://pmuy.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Improved cookstoves reduced smoke exposure in the first year, but households stopped using and maintaining them, and there were no lasting health benefits.",
+     "where": "Odisha",
+     "design": "Randomised trial",
+     "cite": "Hanna, R., Duflo, E. and Greenstone, M. (2016). Up in smoke: the influence of household behavior on the long-run impact of improved cooking stoves. American Economic Journal: Economic Policy 8(1): 80-114.",
+     "url": "https://doi.org/10.1257/pol.20140008"
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Sustained use, not the connection, drives the benefit.",
+   "csr": [
+    "i",
+    "iv"
+   ]
+  },
+  {
+   "id": "tarl",
+   "title": "Teaching at the Right Level and remedial learning",
+   "sector": "Education",
+   "what": "Group children by learning level, not grade, for short daily sessions on basic reading and maths, led by teachers or volunteers.",
+   "inds": [
+    "lit",
+    "flit",
+    "h14"
+   ],
+   "branches": [
+    "e_qual",
+    "e_learn"
+   ],
+   "schemes": [
+    {
+     "name": "NIPUN Bharat (Foundational Literacy and Numeracy Mission)",
+     "ministry": "Ministry of Education",
+     "url": "https://nipunbharat.education.gov.in"
+    },
+    {
+     "name": "Samagra Shiksha",
+     "ministry": "Ministry of Education",
+     "url": "https://samagra.education.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "A remedial education programme raised test scores by 0.14 SD in year one and 0.28 SD in year two; computer-assisted maths raised maths scores by 0.47 SD.",
+     "where": "Vadodara and Mumbai",
+     "design": "Randomised trials",
+     "cite": "Banerjee, A., Cole, S., Duflo, E. and Linden, L. (2007). Remedying education: evidence from two randomized experiments in India. Quarterly Journal of Economics 122(3): 1235-1264.",
+     "url": "https://doi.org/10.1162/qjec.122.3.1235"
+    },
+    {
+     "finding": "Teaching at the Right Level, scaled through government schools and camps, produced large learning gains when time was set aside for it.",
+     "where": "Bihar, Haryana, Uttar Pradesh, Uttarakhand",
+     "design": "Series of randomised trials",
+     "cite": "Banerjee, A. et al. (2017). From proof of concept to scalable policies: challenges and solutions, with an application. Journal of Economic Perspectives 31(4): 73-102.",
+     "url": "https://doi.org/10.1257/jep.31.4.73"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "ii"
+   ]
+  },
+  {
+   "id": "edtech",
+   "title": "Personalised adaptive learning software",
+   "sector": "Education",
+   "what": "After-school or in-school software that adapts to each child's level.",
+   "inds": [
+    "lit",
+    "h15"
+   ],
+   "branches": [
+    "e_qual"
+   ],
+   "schemes": [
+    {
+     "name": "PM eVIDYA and DIKSHA",
+     "ministry": "Ministry of Education",
+     "url": "https://diksha.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Mindspark centres raised maths scores by 0.37 SD and Hindi by 0.23 SD in under five months.",
+     "where": "Delhi",
+     "design": "Randomised trial",
+     "cite": "Muralidharan, K., Singh, A. and Ganimian, A.J. (2019). Disrupting education? Experimental evidence on technology-aided instruction in India. American Economic Review 109(4): 1426-1460.",
+     "url": "https://doi.org/10.1257/aer.20171112"
+    }
+   ],
+   "strength": "moderate",
+   "caution": "Tested in after-school centres with supervision; results for unsupervised apps are weaker.",
+   "csr": [
+    "ii"
+   ]
+  },
+  {
+   "id": "girls_cycles",
+   "title": "Bicycles and transport for girls' secondary schooling",
+   "sector": "Education",
+   "what": "Give girls a bicycle or safe transport on reaching secondary school.",
+   "inds": [
+    "h15",
+    "h1",
+    "flit",
+    "ssch",
+    "v_transport"
+   ],
+   "branches": [
+    "e_reach",
+    "e_girls",
+    "w_skill"
+   ],
+   "schemes": [
+    {
+     "name": "State bicycle schemes (for example Bihar Mukhyamantri Balika Cycle Yojana)",
+     "ministry": "State governments",
+     "url": ""
+    },
+    {
+     "name": "Samagra Shiksha transport allowance",
+     "ministry": "Ministry of Education",
+     "url": "https://samagra.education.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Bihar's cycle programme raised girls' age-appropriate secondary enrolment by 32% and cut the gender gap by 40%, with larger effects for villages far from a school.",
+     "where": "Bihar",
+     "design": "Triple-difference",
+     "cite": "Muralidharan, K. and Prakash, N. (2017). Cycling to school: increasing secondary school enrollment for girls in India. American Economic Journal: Applied Economics 9(3): 321-350.",
+     "url": "https://doi.org/10.1257/app.20160004"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "ii",
+    "iii"
+   ]
+  },
+  {
+   "id": "school_meals",
+   "title": "School meals",
+   "sector": "Education",
+   "what": "Hot cooked meals in government schools, with attention to quality and regular supply.",
+   "inds": [
+    "oos",
+    "h73",
+    "h76"
+   ],
+   "branches": [
+    "e_dem",
+    "h_food"
+   ],
+   "schemes": [
+    {
+     "name": "PM POSHAN",
+     "ministry": "Ministry of Education",
+     "url": "https://pmposhan.education.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "The midday meal offset the effect of drought on children's growth.",
+     "where": "Andhra Pradesh",
+     "design": "Panel study (Young Lives)",
+     "cite": "Singh, A., Park, A. and Dercon, S. (2014). School meals as a safety net: an evaluation of the Midday Meal Scheme in India. Economic Development and Cultural Change 62(2): 275-306.",
+     "url": ""
+    },
+    {
+     "finding": "Longer exposure to school meals raised children's test scores.",
+     "where": "India (ASER data)",
+     "design": "Difference-in-differences",
+     "cite": "Chakraborty, T. and Jayaraman, R. (2019). School feeding and learning achievement: evidence from India's midday meal program. Journal of Development Economics 139: 249-265.",
+     "url": ""
+    }
+   ],
+   "strength": "moderate",
+   "csr": [
+    "i",
+    "ii"
+   ]
+  },
+  {
+   "id": "shg_credit",
+   "title": "Women's self-help groups with bank credit",
+   "sector": "Jobs and livelihoods",
+   "what": "Form and federate women's SHGs, link them to bank loans, and build livelihoods around them.",
+   "inds": [
+    "shghh",
+    "shgloan",
+    "fwpr",
+    "pov",
+    "v_bank"
+   ],
+   "branches": [
+    "g_fin_local",
+    "w_coll",
+    "h_food"
+   ],
+   "schemes": [
+    {
+     "name": "DAY-NRLM and Lakhpati Didi",
+     "ministry": "Ministry of Rural Development",
+     "url": "https://aajeevika.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Bihar's JEEViKA SHG programme cut reliance on high-cost moneylender debt and lowered interest costs.",
+     "where": "Bihar",
+     "design": "Quasi-experimental (phased roll-out)",
+     "cite": "Hoffmann, V., Rao, V., Surendra, V. and Datta, U. (2021). Relief from usury: impact of a self-help group lending program in rural India. Journal of Development Economics 148: 102567.",
+     "url": "https://documents1.worldbank.org/curated/en/619581491240135589/pdf/WPS8021.pdf"
+    },
+    {
+     "finding": "Opening microfinance branches raised business investment for some, but did not raise average consumption, health, schooling or women's empowerment within three years.",
+     "where": "Hyderabad",
+     "design": "Randomised trial",
+     "cite": "Banerjee, A., Duflo, E., Glennerster, R. and Kinnan, C. (2015). The miracle of microfinance? Evidence from a randomized evaluation. American Economic Journal: Applied Economics 7(1): 22-53.",
+     "url": "https://doi.org/10.1257/app.20130533"
+    }
+   ],
+   "strength": "moderate",
+   "caution": "Credit lowers the cost of debt; on its own it rarely lifts incomes much.",
+   "csr": [
+    "ii",
+    "iii",
+    "x"
+   ]
+  },
+  {
+   "id": "graduation",
+   "title": "Graduation programmes for the ultra-poor",
+   "sector": "Jobs and livelihoods",
+   "what": "A productive asset (often livestock), a short consumption stipend, training, savings and regular coaching for the poorest households.",
+   "inds": [
+    "pov",
+    "cons"
+   ],
+   "branches": [
+    "h_food"
+   ],
+   "schemes": [
+    {
+     "name": "DAY-NRLM ultra-poor strategies (for example Bihar's Satat Jeevikoparjan Yojana)",
+     "ministry": "Ministry of Rural Development and states",
+     "url": "https://aajeevika.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Across six countries including India, the graduation approach raised consumption, assets and food security, with effects lasting a year after support ended.",
+     "where": "Six countries including West Bengal, India",
+     "design": "Randomised trials",
+     "cite": "Banerjee, A. et al. (2015). A multifaceted program causes lasting progress for the very poor: evidence from six countries. Science 348(6236): 1260799.",
+     "url": "https://doi.org/10.1126/science.1260799"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "i",
+    "ii",
+    "x"
+   ]
+  },
+  {
+   "id": "mgnrega",
+   "title": "Make MGNREGA work on time, with women's own accounts",
+   "sector": "Jobs and livelihoods",
+   "what": "Timely work and wage payments, biometric smartcards or direct transfers, and wages paid into women's own bank accounts.",
+   "inds": [
+    "wpr",
+    "fwpr",
+    "pov",
+    "agl"
+   ],
+   "branches": [
+    "w_coll",
+    "e_dem",
+    "h_food"
+   ],
+   "schemes": [
+    {
+     "name": "Mahatma Gandhi NREGA",
+     "ministry": "Ministry of Rural Development",
+     "url": "https://nrega.nic.in"
+    },
+    {
+     "name": "PM Jan Dhan Yojana",
+     "ministry": "Department of Financial Services",
+     "url": "https://pmjdy.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Better payment systems (smartcards) raised low-income households' earnings by 13%, mostly through higher market wages and private employment.",
+     "where": "Andhra Pradesh",
+     "design": "Randomised trial at scale",
+     "cite": "Muralidharan, K., Niehaus, P. and Sukhtankar, S. (2023). General equilibrium effects of (improving) public employment programs: experimental evidence from India. Econometrica 91(4): 1261-1295.",
+     "url": "https://doi.org/10.3982/ECTA18181"
+    },
+    {
+     "finding": "Paying MGNREGA wages into women's own accounts, with training, increased women's paid work and shifted norms about women working.",
+     "where": "Madhya Pradesh",
+     "design": "Randomised trial",
+     "cite": "Field, E., Pande, R., Rigol, N., Schaner, S. and Troyer Moore, C. (2021). On her own account: how strengthening women's financial control impacts labor supply and gender norms. American Economic Review 111(7): 2342-2375.",
+     "url": "https://doi.org/10.1257/aer.20200705"
+    },
+    {
+     "finding": "The employment guarantee raised private-sector casual wages.",
+     "where": "India",
+     "design": "Difference-in-differences",
+     "cite": "Imbert, C. and Papp, J. (2015). Labor market effects of social programs: evidence from India's employment guarantee. American Economic Journal: Applied Economics 7(2): 233-263.",
+     "url": "https://doi.org/10.1257/app.20130401"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "i",
+    "iii",
+    "x"
+   ]
+  },
+  {
+   "id": "jobs_info",
+   "title": "Bring job recruitment and information to villages",
+   "sector": "Jobs and livelihoods",
+   "what": "Placement-linked training and recruiter visits that show young women and their families what jobs exist.",
+   "inds": [
+    "fwpr",
+    "femjobs",
+    "h16",
+    "h18"
+   ],
+   "branches": [
+    "w_jobs",
+    "w_fert",
+    "w_skill"
+   ],
+   "schemes": [
+    {
+     "name": "DDU-GKY",
+     "ministry": "Ministry of Rural Development",
+     "url": "https://ddugky.gov.in"
+    },
+    {
+     "name": "PM Kaushal Vikas Yojana",
+     "ministry": "Ministry of Skill Development and Entrepreneurship",
+     "url": "https://www.pmkvyofficial.org"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Recruiting services for business-process jobs in villages raised young women's employment and schooling, and delayed marriage and childbearing.",
+     "where": "Delhi region villages",
+     "design": "Randomised trial",
+     "cite": "Jensen, R. (2012). Do labor market opportunities affect young women's work and family decisions? Experimental evidence from India. Quarterly Journal of Economics 127(2): 753-792.",
+     "url": "https://doi.org/10.1093/qje/qjs002"
+    }
+   ],
+   "strength": "moderate",
+   "caution": "No rigorous impact evaluation of DDU-GKY or PMKVY placements found; the evidence is for job information, not training alone.",
+   "csr": [
+    "ii",
+    "iii"
+   ]
+  },
+  {
+   "id": "women_biz",
+   "title": "Business training and finance for women entrepreneurs",
+   "sector": "Industry and enterprise",
+   "what": "Business training, mentoring and credit for women, delivered with peers.",
+   "inds": [
+    "femown",
+    "femjobs",
+    "shgloan"
+   ],
+   "branches": [
+    "w_coll",
+    "w_gender"
+   ],
+   "schemes": [
+    {
+     "name": "Stand-Up India",
+     "ministry": "Department of Financial Services",
+     "url": "https://www.standupmitra.in"
+    },
+    {
+     "name": "PM Mudra Yojana",
+     "ministry": "Department of Financial Services",
+     "url": "https://www.mudra.org.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Business training raised borrowing and business income for women from less restrictive social groups, and had no effect for women facing stronger norms; attending with a friend helped.",
+     "where": "Ahmedabad",
+     "design": "Randomised trial",
+     "cite": "Field, E., Jayachandran, S. and Pande, R. (2010). Do traditional institutions constrain female entrepreneurship? A field experiment on business training in India. American Economic Review 100(2): 125-129.",
+     "url": "https://doi.org/10.1257/aer.100.2.125"
+    }
+   ],
+   "strength": "moderate",
+   "csr": [
+    "ii",
+    "iii"
+   ]
+  },
+  {
+   "id": "rural_banks",
+   "title": "Bank branches and correspondents in unbanked villages",
+   "sector": "Infrastructure",
+   "what": "Bank branches, banking correspondents and accounts for every household.",
+   "inds": [
+    "v_bank",
+    "v_atm"
+   ],
+   "branches": [
+    "g_fin_local"
+   ],
+   "schemes": [
+    {
+     "name": "PM Jan Dhan Yojana",
+     "ministry": "Department of Financial Services",
+     "url": "https://pmjdy.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Opening bank branches in unbanked rural areas reduced rural poverty in India between 1977 and 1990.",
+     "where": "India",
+     "design": "Policy rule discontinuity",
+     "cite": "Burgess, R. and Pande, R. (2005). Do rural banks matter? Evidence from the Indian social banking experiment. American Economic Review 95(3): 780-795.",
+     "url": "https://doi.org/10.1257/0002828054201242"
+    }
+   ],
+   "strength": "moderate",
+   "csr": [
+    "x"
+   ]
+  },
+  {
+   "id": "roads",
+   "title": "All-weather rural roads",
+   "sector": "Infrastructure",
+   "what": "Connect habitations with all-weather roads and add public transport.",
+   "inds": [
+    "v_road",
+    "v_transport"
+   ],
+   "branches": [
+    "g_inf",
+    "e_reach",
+    "w_mob"
+   ],
+   "schemes": [
+    {
+     "name": "PM Gram Sadak Yojana",
+     "ministry": "Ministry of Rural Development",
+     "url": "https://pmgsy.nic.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "New PMGSY roads moved about 10% of workers out of farming, but did not raise consumption, assets or farm output within a few years.",
+     "where": "India (11,000+ villages)",
+     "design": "Regression discontinuity",
+     "cite": "Asher, S. and Novosad, P. (2020). Rural roads and local economic development. American Economic Review 110(3): 797-823.",
+     "url": "https://doi.org/10.1257/aer.20180268"
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Roads help people reach jobs elsewhere; they do not on their own create local jobs.",
+   "csr": [
+    "x"
+   ]
+  },
+  {
+   "id": "electricity",
+   "title": "Household electricity with reliable supply",
+   "sector": "Infrastructure",
+   "what": "Connect households and improve hours and quality of supply.",
+   "inds": [
+    "h7",
+    "v_power"
+   ],
+   "branches": [
+    "g_inf"
+   ],
+   "schemes": [
+    {
+     "name": "Revamped Distribution Sector Scheme",
+     "ministry": "Ministry of Power",
+     "url": "https://powermin.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Village electrification under RGGVY had at most small effects on jobs, assets and consumption in the medium run.",
+     "where": "India",
+     "design": "Regression discontinuity",
+     "cite": "Burlig, F. and Preonas, L. (2024). Out of the darkness and into the light? Development effects of rural electrification. Journal of Political Economy.",
+     "url": "https://doi.org/10.1086/730204"
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Connection alone is not enough; reliability and complementary investment matter.",
+   "csr": [
+    "x",
+    "iv"
+   ]
+  },
+  {
+   "id": "irrigation",
+   "title": "Irrigation and groundwater access",
+   "sector": "Agriculture and livestock",
+   "what": "Expand irrigation, with water-saving drip and sprinkler systems where groundwater is falling.",
+   "inds": [
+    "irrig",
+    "irr11",
+    "drip"
+   ],
+   "branches": [
+    "g_geo"
+   ],
+   "schemes": [
+    {
+     "name": "PM Krishi Sinchayee Yojana (Per Drop More Crop)",
+     "ministry": "Ministry of Agriculture and Farmers Welfare and Ministry of Jal Shakti",
+     "url": "https://pmksy.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Losing access to groundwater raised rural poverty and conflict; access to irrigation is a strong protection against poverty.",
+     "where": "India",
+     "design": "Natural experiment (aquifer depth)",
+     "cite": "Sekhri, S. (2014). Wells, water, and welfare: the impact of access to groundwater on rural poverty and conflict. American Economic Journal: Applied Economics 6(3): 76-102.",
+     "url": "https://doi.org/10.1257/app.6.3.76"
+    }
+   ],
+   "strength": "moderate",
+   "caution": "Where aquifers are over-drawn, more pumping is not a solution.",
+   "csr": [
+    "iv",
+    "x"
+   ]
+  },
+  {
+   "id": "farm_advice",
+   "title": "Phone-based farm advice",
+   "sector": "Agriculture and livestock",
+   "what": "Timely, local advice to farmers by phone, alongside soil testing.",
+   "inds": [
+    "v_soil",
+    "irrig"
+   ],
+   "branches": [
+    "g_geo",
+    "g_mkt"
+   ],
+   "schemes": [
+    {
+     "name": "Kisan Call Centres and Soil Health Card",
+     "ministry": "Ministry of Agriculture and Farmers Welfare",
+     "url": "https://soilhealth.dac.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "A phone-based advisory service changed farmers' practices and input choices, and the advice spread to neighbours.",
+     "where": "Gujarat",
+     "design": "Randomised trial",
+     "cite": "Cole, S.A. and Fernando, A.N. (2021). 'Mobile'izing agricultural advice: technology adoption, diffusion and sustainability. Economic Journal 131(633): 192-219.",
+     "url": ""
+    }
+   ],
+   "strength": "moderate",
+   "csr": [
+    "x"
+   ]
+  },
+  {
+   "id": "markets",
+   "title": "Market access and price information for farmers",
+   "sector": "Agriculture and livestock",
+   "what": "Regulated markets, storage and online trading so farmers can sell beyond the local trader.",
+   "inds": [
+    "v_mandi",
+    "v_haat",
+    "v_store",
+    "v_milk"
+   ],
+   "branches": [
+    "g_mkt"
+   ],
+   "schemes": [
+    {
+     "name": "e-NAM",
+     "ministry": "Ministry of Agriculture and Farmers Welfare",
+     "url": "https://enam.gov.in"
+    },
+    {
+     "name": "Agriculture Infrastructure Fund",
+     "ministry": "Ministry of Agriculture and Farmers Welfare",
+     "url": "https://agriinfra.dac.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Giving potato farmers price information did not raise the prices they got from local middlemen, who kept high margins.",
+     "where": "West Bengal",
+     "design": "Randomised trial",
+     "cite": "Mitra, S., Mookherjee, D., Torero, M. and Visaria, S. (2018). Asymmetric information and middleman margins: an experiment with Indian potato farmers. Review of Economics and Statistics 100(1): 1-13.",
+     "url": ""
+    }
+   ],
+   "strength": "mixed",
+   "caution": "Information alone does not help if farmers cannot reach other buyers.",
+   "csr": [
+    "x"
+   ]
+  },
+  {
+   "id": "msme",
+   "title": "Let small firms grow",
+   "sector": "Industry and enterprise",
+   "what": "Formalise and finance small manufacturers, and remove rules that keep firms small.",
+   "inds": [
+    "nfjobs",
+    "mfgjobs",
+    "mfgshare",
+    "hired",
+    "firms"
+   ],
+   "branches": [
+    "g_mkt",
+    "w_jobs"
+   ],
+   "schemes": [
+    {
+     "name": "PMEGP",
+     "ministry": "Ministry of MSME",
+     "url": "https://www.kviconline.gov.in/pmegpeportal"
+    },
+    {
+     "name": "One District One Product",
+     "ministry": "Department for Promotion of Industry and Internal Trade",
+     "url": "https://www.investindia.gov.in/one-district-one-product"
+    },
+    {
+     "name": "PM Vishwakarma",
+     "ministry": "Ministry of MSME",
+     "url": "https://pmvishwakarma.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Ending the reservation of products for small firms raised employment, output and investment in the affected industries, mostly through larger firms growing.",
+     "where": "India",
+     "design": "Policy change across products",
+     "cite": "Martin, L.A., Nataraj, S. and Harrison, A.E. (2017). In with the big, out with the small: removing small-scale reservations in India. American Economic Review 107(2): 354-386.",
+     "url": "https://doi.org/10.1257/aer.20141335"
+    }
+   ],
+   "strength": "limited",
+   "caution": "No rigorous impact evaluation of PMEGP or ODOP found. The evidence points to letting firms grow, not to subsidising more tiny firms.",
+   "csr": [
+    "ii"
+   ]
+  },
+  {
+   "id": "women_leaders",
+   "title": "Women's leadership in panchayats",
+   "sector": "Panchayats",
+   "what": "Support elected women sarpanches and gram sabha participation by women; women-friendly panchayat planning.",
+   "inds": [
+    "pai_t9",
+    "pai_t4",
+    "pai_t8"
+   ],
+   "branches": [
+    "w_pan",
+    "g_gov",
+    "h_gov"
+   ],
+   "schemes": [
+    {
+     "name": "Rashtriya Gram Swaraj Abhiyan and Panchayat Development Plans",
+     "ministry": "Ministry of Panchayati Raj",
+     "url": "https://panchayat.gov.in"
+    }
+   ],
+   "evidence": [
+    {
+     "finding": "Panchayats reserved for women leaders invested more in drinking water and roads, the goods women had asked for.",
+     "where": "West Bengal and Rajasthan",
+     "design": "Randomised reservation",
+     "cite": "Chattopadhyay, R. and Duflo, E. (2004). Women as policy makers: evidence from a randomized policy experiment in India. Econometrica 72(5): 1409-1443.",
+     "url": "https://doi.org/10.1111/j.1468-0262.2004.00539.x"
+    },
+    {
+     "finding": "Exposure to women leaders raised parents' and girls' aspirations and closed the gender gap in girls' schooling.",
+     "where": "West Bengal",
+     "design": "Randomised reservation",
+     "cite": "Beaman, L., Duflo, E., Pande, R. and Topalova, P. (2012). Female leadership raises aspirations and educational attainment for girls: a policy experiment in India. Science 335(6068): 582-586.",
+     "url": "https://doi.org/10.1126/science.1212382"
+    }
+   ],
+   "strength": "strong",
+   "csr": [
+    "iii",
+    "x"
+   ]
+  },
+  {
+   "id": "child_marriage",
+   "title": "Keep girls in school to delay marriage",
+   "sector": "Health",
+   "what": "Enforce the Prohibition of Child Marriage Act, keep girls in secondary school, and link them to jobs.",
+   "inds": [
+    "h16",
+    "h18",
+    "csr",
+    "h4"
+   ],
+   "branches": [
+    "w_fert",
+    "e_dem",
+    "h_mom",
+    "w_gender"
+   ],
+   "schemes": [
+    {
+     "name": "Beti Bachao Beti Padhao and Mission Shakti",
+     "ministry": "Ministry of Women and Child Development",
+     "url": "https://wcd.gov.in"
+    }
+   ],
+   "evidence": [],
+   "strength": "limited",
+   "caution": "No rigorous impact evaluation of BBBP found. Programmes that keep girls in school (cycles) and show them job prospects (village recruitment) have the best Indian evidence; see those cards.",
+   "csr": [
+    "iii"
+   ]
+  }
+ ]
+}

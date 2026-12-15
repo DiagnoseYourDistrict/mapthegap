@@ -1,0 +1,18 @@
+{
+  "id": "lifecycle",
+  "name": "Life-cycle view",
+  "idea": "India's RMNCH+A strategy treats health as a continuum of care: a gap at one stage of life carries into the next (an anaemic mother, a low-weight baby, a stunted child who learns less, a young woman who marries early). This view orders indicators from pregnancy to working age so you can see where in life people here fall behind.",
+  "rule": "Each indicator is ranked among peers. A stage card takes the colour of its weakest indicator (worst fifth red, next fifth amber), and shows how many of its indicators are in the bottom two-fifths.",
+  "refs": ["rmncha", "black2013"],
+  "caveat": "Old age has no indicator yet (NSAP pension coverage is planned). Indicators come from different years.",
+  "stages": [
+    {"name": "Pregnancy and birth", "inds": ["h32", "h33", "h35", "h83", "h42", "h4"]},
+    {"name": "Infancy (0-2)", "inds": ["h67", "h68", "h72", "h49"]},
+    {"name": "Early childhood (0-5)", "inds": ["h73", "h74", "h76", "h81", "h13", "v_aw"]},
+    {"name": "School age (6-17)", "inds": ["h1", "oos", "psch", "ssch", "v_hs"]},
+    {"name": "Adolescence and youth", "inds": ["h16", "h18", "h19", "h15"]},
+    {"name": "Working age", "inds": ["wpr", "fwpr", "farmw", "nonfarmhh", "nfjobs", "pov"]},
+    {"name": "Adults and chronic disease", "inds": ["h94", "h97", "h88", "h91", "h98", "h101", "h102"]},
+    {"name": "Old age", "inds": []}
+  ]
+}

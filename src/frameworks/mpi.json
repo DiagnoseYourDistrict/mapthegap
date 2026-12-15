@@ -1,0 +1,30 @@
+{
+  "id": "mpi",
+  "name": "Capability and multidimensional poverty",
+  "idea": "Amartya Sen's capability approach judges development by what people are able to be and do: to be well nourished, educated, healthy and decently housed. The Alkire-Foster method, used by NITI Aayog for India's National Multidimensional Poverty Index, counts deprivations in these capabilities across three equally weighted dimensions.",
+  "rule": "For each of NITI Aayog's 12 MPI indicators, the share of people deprived is estimated from the closest published district figure (the 'proxy' column). The chart width is the official NITI weight and the height is the deprivation rate, so each block's area is that indicator's weighted contribution. The weighted deprivation score is the sum of weight × rate over the indicators that have data, divided by the weight covered. Each indicator is coloured by its rank among peers: worst fifth red, next fifth amber.",
+  "not_mpi": "This is not the MPI. The official headcount (H) and intensity (A) need household-level survey data, because a person counts as poor only when their own deprivations add up to a third or more (k = 1/3). District aggregates cannot show who is deprived in several things at once. NITI Aayog publishes official district MPI estimates for 2015-16 and 2019-21: use those for any statement about how many people are poor.",
+  "dimensions": [
+    {"name": "Health", "weight": 0.3333, "inds": [
+      {"name": "Nutrition", "weight": 0.1667, "official": "Any child under 5, woman 15-49 or man 15-54 in the household is undernourished", "proxy": [{"ind": "h76", "how": "value"}, {"ind": "h78", "how": "value"}], "proxy_note": "Average of underweight children under 5 and women with below-normal BMI", "fit": "fair"},
+      {"name": "Child and adolescent mortality", "weight": 0.0833, "official": "A child or adolescent under 18 died in the household in the last five years", "proxy": [], "proxy_note": "Not in the district fact sheets", "fit": "none"},
+      {"name": "Maternal health", "weight": 0.0833, "official": "A woman with a birth in the last five years had fewer than 4 antenatal visits or no skilled birth attendant", "proxy": [{"ind": "h33", "how": "100-"}, {"ind": "h45", "how": "100-"}], "combine": "max", "proxy_note": "At least the larger of: mothers without 4+ antenatal visits; births without skilled personnel", "fit": "good"}
+    ]},
+    {"name": "Education", "weight": 0.3333, "inds": [
+      {"name": "Years of schooling", "weight": 0.1667, "official": "No household member aged 10+ has completed six years of schooling", "proxy": [{"ind": "h14", "how": "100-"}], "proxy_note": "Women 15-49 who are not literate (an upper bound: other members may be schooled)", "fit": "weak"},
+      {"name": "School attendance", "weight": 0.1667, "official": "Any school-age child is not attending school up to class 8", "proxy": [], "proxy_note": "Not in the district fact sheets; UDISE+ is planned", "fit": "none"}
+    ]},
+    {"name": "Standard of living", "weight": 0.3333, "inds": [
+      {"name": "Cooking fuel", "weight": 0.0476, "official": "Cooks with dung, crop residue, shrubs, wood, charcoal or coal", "proxy": [{"ind": "h10", "how": "100-"}], "proxy_note": "Households without clean cooking fuel", "fit": "good"},
+      {"name": "Sanitation", "weight": 0.0476, "official": "Unimproved or no sanitation, or improved but shared", "proxy": [{"ind": "h9", "how": "100-"}], "proxy_note": "Population without improved sanitation", "fit": "good"},
+      {"name": "Drinking water", "weight": 0.0476, "official": "No improved drinking water, or it is 30+ minutes away (round trip)", "proxy": [{"ind": "h8", "how": "100-"}], "proxy_note": "Population without an improved water source (distance not counted)", "fit": "good"},
+      {"name": "Housing", "weight": 0.0476, "official": "Floor of natural materials, or roof or walls of rudimentary materials", "proxy": [{"ind": "kutcha", "how": "value"}], "proxy_note": "Households with kutcha walls and roof (Mission Antyodaya 2020, rural)", "fit": "fair"},
+      {"name": "Electricity", "weight": 0.0476, "official": "No electricity", "proxy": [{"ind": "h7", "how": "100-"}], "proxy_note": "Population without electricity", "fit": "good"},
+      {"name": "Assets", "weight": 0.0476, "official": "Owns at most one small asset and no car", "proxy": [], "proxy_note": "Not in the district fact sheets", "fit": "none"},
+      {"name": "Bank account", "weight": 0.0476, "official": "No household member has a bank or post office account", "proxy": [], "proxy_note": "Not in the district fact sheets", "fit": "none"}
+    ]}
+  ],
+  "beyond": {"title": "Capabilities the MPI leaves out", "note": "Sen stresses agency and freedom as well as material deprivation. These indicators show women's agency and safety, which the MPI does not count.", "inds": ["h16", "h18", "fwpr", "h4", "h12"]},
+  "refs": ["sen1999", "alkire_foster", "mpi_base", "mpi_2023"],
+  "caveat": "Proxies come from different years (NFHS-5 2019-21, Mission Antyodaya 2020). Four of twelve indicators have no district figure, so the score covers part of the weight; the share covered is shown."
+}

@@ -1,82 +1,330 @@
 ---
 import Base from '../layouts/Base.astro';
-import { FRAMEWORKS } from '../lib/frameworks';
+const TABS = [
+  ['binding', 'Binding constraints'], ['sdg', 'SDG and Aspirational'], ['mpi', 'Poverty (NITI MPI)'], ['pai', 'Panchayats (PAI)'],
+  ['toc', 'Theory of change'], ['lifecycle', 'Life cycle'], ['structural', 'Structural change'], ['peer', 'Peer gaps'],
+];
 ---
-<Base title="Frameworks" active="Frameworks" description="Read a district's data through a conceptual framework: peer gaps, the life cycle, binding constraints, SDG targets and more.">
+<Base title="Frameworks" active="Frameworks" description="Read a district's data through published frameworks: growth diagnostics, NITI Aayog's SDG India Index, Aspirational Districts and MPI, the Panchayat Advancement Index, theory of change, the life cycle and structural change.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Frameworks</h1>
-    <p>The same data, read through different frameworks. Each framework is written down as rules the site computes, so every flag can show the rule and the data behind it.</p>
+    <p>The same data read through eight published frameworks. Each one is a rule file the site computes, so every colour shows the rule, the numbers and the source behind it.</p>
   </div></div>
   <section style="margin-top:4px">
     <div class="toolbar">
       <div class="ctl search" style="min-width:260px;flex:1 1 260px;max-width:380px"><label for="fp">Place</label><input id="fp" type="search" placeholder="Search a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)"></div>
       <div class="ctl"><span class="lbl">Selected</span><b id="fplace" style="padding:7px 0"></b></div>
     </div>
+    <div class="simbar" id="sim"></div>
     <div class="ctabs" id="fwtabs" role="tablist" aria-label="Framework">
-      {FRAMEWORKS.map(f => <button role="tab" data-v={f.id} aria-selected="false">{f.short}{f.status === 'planned' ? ' ·' : ''}</button>)}
+      {TABS.map(([id, l]) => <button role="tab" data-v={id} aria-selected="false">{l}</button>)}
     </div>
     <div id="fwbody" style="display:flex;flex-direction:column;gap:14px"></div>
   </section>
 </Base>
 
 <script>
-  import { S, $, Q, setQ, loadCore, ensureFor, latest, signal, chip, band, BAND_LABEL, fmtU, ylab, esc, nameOf, parentOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, IND, SCH, levelOf } from '../lib/core';
-  import { FRAMEWORKS } from '../lib/frameworks';
+  import { S, $, Q, setQ, loadCore, ensureFor, latest, signal, chip, band, BAND_LABEL, fmtU, fmt, ylab, esc, nameOf, parentOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, IND, levelOf, css, peerMedian, stateName } from '../lib/core';
+  import { evaluateTree, matchSolutions, type Solution, type Tree, ref, has, avail, targetScore, sdgCls, sdgBand, frontierScore, similar, SIM_FEATURES, testIndicator, combine, worst, bandOf, ST_LABEL, ST_CLS, coLabel, median, indiaMedian, type St, type IndTest } from '../lib/engine';
+  import { scoreBars, radar, marimekko, dotStrip, scatterMini, bindTips } from '../lib/fwviz';
+  import { lineChart } from '../lib/charts';
   import { attachSearch } from '../lib/search';
-  import { citeBar } from '../lib/share';
+  import { citeBar, addCite } from '../lib/share';
+  import BIND from '../frameworks/binding.json';
+  import SDG from '../frameworks/sdg.json';
+  import MPI from '../frameworks/mpi.json';
+  import PAI from '../frameworks/pai.json';
+  import TOC from '../frameworks/toc.json';
+  import LIFE from '../frameworks/lifecycle.json';
+  import STRUCT from '../frameworks/structural.json';
 
-  let pid = '20-364'; let fw = 'peer';
-  const sync = () => setQ({ place: pid, fw });
+  let pid = '20-364'; let fw = 'binding'; let sub = ''; let node = '';
+  const sync = () => setQ({ place: pid, fw, v: sub || null, node: node || null });
+  const peers = () => similar(pid).map(x => x.id);
+  const lab = (id: string) => (has(id) ? IND(id).label : id);
+  const stChip = (s: St) => `<span class="chip ${ST_CLS[s]}">${ST_LABEL[s]}</span>`;
+  const val = (id: string) => { const l = avail(id, pid) ? latest(id, pid) : null; return l ? `${fmtU(l.v, IND(id).unit)} <span class="note">${ylab(l.y, id)}</span>` : '<span class="note">no data</span>'; };
 
-  function readiness(f: typeof FRAMEWORKS[number]) {
-    if (!f.needs.length) return '';
-    const have = f.needs.filter(n => n.ind && S.meta.indicators.some(i => i.id === n.ind));
-    return `<div class="card"><h3>Data it needs</h3><p class="note">${have.length} of ${f.needs.length} in the site today.</p><ul style="margin:0;padding-left:18px">${f.needs.map(n => {
-      const ok = n.ind && S.meta.indicators.some(i => i.id === n.ind);
-      return `<li>${esc(n.label)} ${ok ? `<span class="status in_site">In site</span> <span class="note">${(() => { const l = latest(n.ind!, pid); return l ? fmtU(l.v, IND(n.ind!).unit) + ' (' + ylab(l.y, n.ind) + ') ' + chip(signal(n.ind!, pid)) : 'no value for this place'; })()}</span>` : '<span class="status planned">To add</span>'}</li>`;
-    }).join('')}</ul></div>`;
+  function head(o: { name: string; idea: string; rule: string; caveat?: string; refs: string[]; extra?: string }) {
+    const refs = o.refs.map(ref);
+    return `<div class="card"><div class="fw-head"><div><h3>${esc(o.name)}</h3><p style="margin-top:6px">${esc(o.idea)}</p></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><details><summary>How it is scored</summary><p style="margin:6px 0 0">${esc(o.rule)}</p>${o.extra || ''}</details>
+      ${o.caveat ? `<details><summary>Read with care</summary><p style="margin:6px 0 0">${esc(o.caveat)}</p></details>` : ''}
+      <details><summary>Sources (${refs.length})</summary><ol class="refs">${refs.map(r => `<li>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.text)}</a>` : esc(r.text)}</li>`).join('')}</ol></details></div></div></div>`;
   }
 
-  function peer(body: HTMLElement) {
-    const { gaps, strengths, rows } = diagnose(pid);
-    body.insertAdjacentHTML('beforeend', `<div class="grid2"><div class="card"><h3>Gaps</h3>${gaps.length ? gaps.map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${BAND_LABEL[band(r.sg)]}: ${Math.round(r.sg.share * 100)}% of ${r.sg.n - 1} peers do better · ${ylab(r.l.y, r.i.id)} · ${esc(r.i.source)}</div>${SCH[r.i.id] ? `<div class="sch">${SCH[r.i.id].map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>`).join('') : '<p class="empty">No gaps.</p>'}</div>
-      <div class="card"><h3>Strengths</h3>${strengths.length ? strengths.map(r => `<div class="gap" style="border-left-color:var(--good)"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">Best fifth: ${Math.round(r.sg.share * 100)}% of peers do better · ${ylab(r.l.y, r.i.id)}</div></div>`).join('') : '<p class="empty">None in the top fifth.</p>'}</div></div><div id="fw-cite"></div>`);
-    citeBar($('#fw-cite'), { title: `Peer gaps for ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `mapthegap_${pid}_peer_gaps`,
-      rows: () => [['indicator', 'theme', 'unit', 'year', 'value', 'share_of_peers_doing_better', 'rank', 'of', 'band', 'rule', 'source'],
-        ...rows.map(r => [r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.share.toFixed(3), r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], 'worst fifth >= 0.8; below most >= 0.6; best fifth <= 0.2', r.i.source])] });
+  // ---------- solutions matched to flagged indicators and branches ----------
+  type Sol = Solution;
+  function solCards(list: Sol[], title = 'What could work for these flags') {
+    if (!list.length) return '';
+    return `<div class="card"><h3>${esc(title)}</h3><p class="note">Evidence from elsewhere: a programme that worked in one place may not work here. Each card links to the government scheme and the published study.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px">${list.map(s => `<div class="solcard" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px"><div class="meta"><span class="strength ${s.strength}">${s.strength}</span></div>
+        <b>${esc(s.title)}</b><div class="schemes">${s.schemes.map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)).join('')}</div>
+        ${s.evidence[0] ? `<span class="why">${esc(s.evidence[0].finding)} <i>(${esc(s.evidence[0].where)})</i></span>` : `<span class="why">${esc(s.caution || '')}</span>`}</div>`).join('')}</div>
+      <a class="btn" style="align-self:flex-start" href="${url('solutions/')}?place=${pid}">All solutions for ${esc(nameOf(pid))} →</a></div>`;
   }
 
-  function lifecycle(body: HTMLElement, f: typeof FRAMEWORKS[number]) {
+  // ---------- similar places ----------
+  function simBar() {
+    const sim = similar(pid);
+    $('#sim').innerHTML = sim.length ? `<span class="lbl" style="margin-right:4px">Compared with 10 similar ${levelOf(pid) === 'd' ? 'districts' : 'blocks in ' + esc(stateName(pid))}</span>`
+      + sim.map(x => `<a href="?place=${x.id}&fw=${fw}" data-p="${x.id}" title="${esc(parentOf(x.id))}">${esc(nameOf(x.id))}</a>`).join('')
+      + `<details style="flex-basis:100%"><summary class="note" style="cursor:pointer">How similar places are chosen</summary><p class="note" style="margin:4px 0">Nearest ${levelOf(pid) === 'd' ? 'districts in India' : 'blocks in the same state'} by standardised distance on: ${SIM_FEATURES.map(f => esc(f.label)).join('; ')}. These are things a programme cannot change quickly, so the comparison asks how places that start alike are doing. The binding-constraints tests and the Compare page use these peers.</p></details>`
+      : '<span class="note">Not enough data to find similar places.</span>';
+    $('#sim').querySelectorAll<HTMLAnchorElement>('a[data-p]').forEach(a => a.onclick = async e => { e.preventDefault(); await pick(a.dataset.p!); });
+  }
+
+  // ---------- 1. binding constraints ----------
+  type Node = { id: string; label: string; q: string; inds?: string[]; gap?: string; children?: Node[] };
+  function bindingView(body: HTMLElement) {
+    const trees = BIND.trees; const T = trees.find(t => t.id === sub) || trees[0]; sub = T.id;
+    const E = evaluateTree(T as Tree, pid); const P = E.peers; const tests = E.tests; const test = E.test; const stOf = E.st; const leaves = E.leaves as Node[];
+    if (!leaves.some(l => l.id === node)) node = (leaves.find(l => stOf.get(l.id) === 'r') || leaves.find(l => stOf.get(l.id) === 'a') || leaves[0]).id;
+    const reds = leaves.filter(l => stOf.get(l.id) === 'r'), ambers = leaves.filter(l => stOf.get(l.id) === 'a');
+    const root = T.root as Node;
+    const blockNote = levelOf(pid) === 's' && !avail(T.outcome, pid) ? `<div class="notice">Most indicators in this tree come from NFHS, which is published for districts only, so many branches are grey for a block. <a href="?place=${pid.slice(0, 6)}&fw=binding&v=${T.id}">See the same tree for ${esc(nameOf(pid.slice(0, 6)))} district</a>.</div>` : '';
+    const sentence = reds.length ? `For ${esc(nameOf(pid))}, the signals point first to <b>${reds.map(l => esc(l.label.toLowerCase())).join('</b>, <b>')}</b>${ambers.length ? `, then ${ambers.map(l => esc(l.label.toLowerCase())).join(', ')}` : ''}. Start local inquiry there.`
+      : ambers.length ? `No branch is clearly binding for ${esc(nameOf(pid))}; the ones to watch are ${ambers.map(l => '<b>' + esc(l.label.toLowerCase()) + '</b>').join(', ')}.` : `No branch stands out for ${esc(nameOf(pid))} against similar places.`;
+    body.insertAdjacentHTML('beforeend', head({ name: `${BIND.name}: ${T.name}`, idea: BIND.idea, rule: BIND.status_rule, caveat: BIND.caveat, refs: BIND.refs,
+      extra: `<ul class="refs" style="color:var(--ink)">${BIND.tests.map(t => `<li><b>${esc(t.name)}.</b> ${esc(t.rule)} <span class="note">${esc(t.after)}</span></li>`).join('')}</ul>` })
+      + `<div class="subtabs" role="tablist" aria-label="Sector">${trees.map(t => `<button data-sub="${t.id}" aria-selected="${t.id === T.id}">${esc(t.name)}</button>`).join('')}</div>
+      <div class="notice"><b>${esc(BIND.label)}.</b> ${sentence} <span class="note">Tree after ${esc(T.after)}.</span></div>${blockNote}
+      <div class="bgrid">
+        <div class="tree" id="tree"><div class="troot ${stOf.get(root.id)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font:700 16px var(--f-display)">${esc(root.label)}</b><span class="note">${esc(root.q)}</span></div>
+          <div class="kpis">${T.outcome_inds.map(i => { const b = bandOf(i, pid); return `<div class="kpi ${ST_CLS[b]}"><span>${esc(lab(i))}</span><b>${avail(i, pid) ? fmtU(latest(i, pid)!.v, IND(i).unit) : '—'}</b>${avail(i, pid) ? chip(signal(i, pid)) : ''}</div>`; }).join('')}</div></div>
+          <div class="tcols">${root.children!.map(c => `<div class="tcol"><div class="th ${stOf.get(c.id)}"><b>${esc(c.label)}</b><span>${esc(c.q)}</span></div>
+            ${(c.children || [c]).map(l => `<button class="tnode" data-node="${l.id}" aria-pressed="${l.id === node}"><i class="dot ${stOf.get(l.id)}"></i><span>${esc(l.label)}</span><span class="chip ${ST_CLS[stOf.get(l.id)!]}">${ST_LABEL[stOf.get(l.id)!]}</span></button>`).join('')}</div>`).join('')}</div>
+        </div>
+        <div class="card ev" id="evidence"></div>
+      </div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    const showNode = () => {
+      const n = leaves.find(l => l.id === node)!; const s = stOf.get(n.id)!;
+      document.querySelectorAll<HTMLButtonElement>('.tnode').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.node === node)));
+      const rows = (n.inds || []).map(test);
+      $('#evidence').innerHTML = `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>${esc(n.label)}</h3>${stChip(s)}</div><p class="note">${esc(n.q)}</p>
+        ${n.gap ? `<div class="notice">${esc(n.gap)}</div>` : ''}
+        ${rows.map(t => `<div class="evrow"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:14px">${esc(lab(t.ind))}</b>${stChip(t.st)}</div>
+          ${t.v != null ? `<div><span class="num" style="font:600 16px var(--f-data)">${fmtU(t.v, IND(t.ind).unit)}</span> <span class="note">${ylab(t.y!, t.ind)} · ${esc(IND(t.ind).source)}</span></div>
+          <div class="tests"><span class="${t.ps && t.ps.share >= 0.7 ? 'f' : t.ps && t.ps.share <= 0.4 ? 'ok' : ''}">Gap: ${t.ps ? `${t.ps.better}/${t.ps.n} similar do better` : 'n/a'}</span>
+            <span class="${t.tr?.behind ? 'f' : t.tr ? 'ok' : ''}">Trend: ${t.tr ? `${t.tr.behind ? 'falling behind' : 'keeping pace'} (${ylab(t.tr.y0, t.ind)} → ${ylab(t.tr.y1, t.ind)})` : 'one round only'}</span>
+            <span class="${t.rho != null && t.rho >= 0.4 ? 'f' : ''}">Moves with outcome: ${coLabel(t.rho)}${t.rho != null ? ` (ρ ${t.rho.toFixed(2)})` : ''}</span></div>
+          ${dotStrip(t.ind, pid, P, { w: 460 })}` : `<p class="note">${esc(t.why)}</p>`}</div>`).join('')}
+        ${rows.find(t => t.rho != null && t.v != null) ? (() => { const t = rows.filter(t => t.rho != null && t.v != null).sort((a, b) => b.rho! - a.rho!)[0]; return `<div><b style="font-size:13px">${esc(lab(t.ind))} and ${esc(lab(T.outcome))} across districts</b>${scatterMini(t.ind, T.outcome, pid, 420, 220)}</div>`; })() : ''}
+        ${solCards(matchSolutions(n.inds || [], [n.id], 3), 'Evidence-backed options for this branch')}`;
+    };
+    showNode();
+    body.querySelectorAll<HTMLButtonElement>('.tnode').forEach(b => b.onclick = () => { node = b.dataset.node!; sync(); showNode(); track('fw_node', { node }); });
+    body.querySelectorAll<HTMLButtonElement>('.subtabs button').forEach(b => b.onclick = () => { sub = b.dataset.sub!; node = ''; sync(); render(); });
+    const flagged = leaves.filter(l => ['r', 'a'].includes(stOf.get(l.id)!));
+    $('#fw-sol').innerHTML = solCards(matchSolutions(flagged.flatMap(l => (l.inds || []).filter(i => ['r', 'a'].includes(test(i).st))), flagged.map(l => l.id)), `What could work for the red and amber branches`);
+    citeBar($('#fw-cite'), { title: `Binding constraints (${T.name}) for ${nameOf(pid)}`, sources: [...tests.values()].filter(t => t.v != null).map(t => IND(t.ind).source), file: `mapthegap_${pid}_binding_${T.id}`,
+      rows: () => [['tree', 'branch', 'branch_status', 'indicator', 'value', 'year', 'status', 'similar_doing_better', 'similar_n', 'share_all_peers_better', 'trend_from', 'trend_to', 'falling_behind', 'spearman_with_outcome', 'similar_places'],
+        ...leaves.flatMap(l => (l.inds || []).map(i => { const t = test(i); return [T.name, l.label, ST_LABEL[stOf.get(l.id)!], lab(i), t.v ?? '', t.y ?? '', ST_LABEL[t.st], t.ps?.better ?? '', t.ps?.n ?? '', t.nat ? t.nat.share.toFixed(3) : '', t.tr?.y0 ?? '', t.tr?.y1 ?? '', t.tr ? (t.tr.behind ? 'yes' : 'no') : '', t.rho != null ? t.rho.toFixed(3) : '', P.map(nameOf).join('; ')]; }))] });
+  }
+
+  // ---------- 2. SDG and Aspirational ----------
+  function sdgView(body: HTMLElement) {
+    if (sub !== 'adp') sub = 'targets';
+    body.insertAdjacentHTML('beforeend', head({ name: SDG.name, idea: 'NITI Aayog measures progress with the SDG India Index (distance to a 2030 target) and ranks the Aspirational Districts by distance to the best district (the frontier). Both are applied here to the official indicators the site holds.', rule: sub === 'adp' ? SDG.rule_adp : SDG.rule_targets, caveat: SDG.caveat, refs: SDG.refs })
+      + `<div class="subtabs" role="tablist"><button data-sub="targets" aria-selected="${sub === 'targets'}">Distance to SDG target</button><button data-sub="adp" aria-selected="${sub === 'adp'}">Aspirational Districts themes</button></div><div id="sdgb" style="display:flex;flex-direction:column;gap:14px"></div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    body.querySelectorAll<HTMLButtonElement>('.subtabs button').forEach(b => b.onclick = () => { sub = b.dataset.sub!; sync(); render(); });
+    const box = $('#sdgb'); const csv: (string | number)[][] = [];
+    if (sub === 'targets') {
+      csv.push(['sdg', 'indicator', 'value', 'year', 'target', 'basis', 'peer_min', 'peer_max', 'score_0_100', 'category', 'source']);
+      const goals = SDG.goals.map(g => {
+        const rows = g.inds.filter(x => has(x.ind)).map(x => ({ x, t: avail(x.ind, pid) ? targetScore(x.ind, pid, x.target) : null }));
+        rows.forEach(r => r.t && csv.push([g.goal, lab(r.x.ind), r.t.v, r.t.y, r.x.target, r.x.basis, r.t.min, r.t.max, r.t.score.toFixed(1), r.t.band, ref(r.x.ref).text]));
+        const sc = rows.filter(r => r.t).map(r => r.t!.score);
+        return { g, rows, score: sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null };
+      }).filter(g => g.rows.some(r => r.t));
+      const all = goals.flatMap(g => g.rows.filter(r => r.t).map(r => r.t!));
+      const cnt = (b: string) => all.filter(t => t.band === b).length;
+      const comp = goals.filter(g => g.score != null); const cs = comp.reduce((a, g) => a + g.score!, 0) / (comp.length || 1);
+      box.innerHTML = `<div class="kpis"><div class="kpi ${sdgCls(cs)}"><span>Composite (average of goals)</span><b>${Math.round(cs)}</b><span>${sdgBand(cs)}</span></div>
+        ${['Achiever', 'Front Runner', 'Performer', 'Aspirant'].map(b => `<div class="kpi ${sdgCls(b === 'Achiever' ? 100 : b === 'Front Runner' ? 70 : b === 'Performer' ? 55 : 0)}"><span>Indicators: ${b}</span><b>${cnt(b)}</b><span>of ${all.length}</span></div>`).join('')}</div>
+        <div class="card"><h3>Goal scores</h3><p class="note">0 = the worst ${levelOf(pid) === 'd' ? 'district in India' : 'block in the state'}; 100 = target met. Dashed lines mark NITI Aayog's bands: Performer from 50, Front Runner from 65, Achiever at 100.</p>
+        ${scoreBars(goals.map(g => ({ label: `SDG ${g.g.goal}: ${g.g.name}`, sub: `${g.rows.filter(r => r.t).length} indicators`, score: g.score, cls: g.score == null ? 'n' : sdgCls(g.score), right: g.score == null ? '' : `<b>${Math.round(g.score)}</b> ${sdgBand(g.score)}` })), [{ at: 50, label: '50' }, { at: 65, label: '65' }, { at: 100, label: '100' }])}</div>
+        <div class="card"><h3>Every indicator against its target</h3><p class="note">Hover a bar for the target's basis and the range among peers.</p>
+        ${goals.map(g => `<h4 style="margin:8px 0 2px;font:700 14px var(--f-display)">SDG ${g.g.goal}: ${esc(g.g.name)}</h4>` + scoreBars(g.rows.map(r => ({ label: lab(r.x.ind), sub: `Target ${fmtU(r.x.target, IND(r.x.ind).unit)}: ${r.x.basis}`, score: r.t ? r.t.score : null, cls: r.t ? sdgCls(r.t.score) : 'n',
+          right: r.t ? `${fmtU(r.t.v, IND(r.x.ind).unit)} <span class="chip ${sdgCls(r.t.score) === 'g2' ? 'g' : sdgCls(r.t.score)}">${r.t.band}</span>` : 'no data',
+          tipHtml: r.t ? `<b>${esc(lab(r.x.ind))}</b><br>${fmtU(r.t.v, IND(r.x.ind).unit)} (${ylab(r.t.y, r.x.ind)}); target ${fmtU(r.x.target, IND(r.x.ind).unit)}<br>Peer range ${fmt(r.t.min)}–${fmt(r.t.max)}; score ${Math.round(r.t.score)}<br><i>${esc(ref(r.x.ref).text)}</i>` : '' })), [{ at: 50, label: '' }, { at: 65, label: '' }])).join('')}</div>`;
+      const weak = goals.flatMap(g => g.rows.filter(r => r.t && r.t.score < 50).map(r => r.x.ind));
+      $('#fw-sol').innerHTML = solCards(matchSolutions(weak, []), 'What could work for the Aspirant indicators');
+    } else {
+      csv.push(['theme', 'weight', 'indicator', 'value', 'year', 'frontier_value', 'score_0_100', 'source']);
+      const th = SDG.adp_themes.map(t => {
+        const rows = t.inds.filter(has).map(i => ({ i, f: avail(i, pid) ? frontierScore(i, pid, (SDG.adp_caps as Record<string, number>)[i]) : null }));
+        rows.forEach(r => r.f && csv.push([t.name, t.weight, lab(r.i), r.f.v, r.f.y, r.f.best, r.f.score.toFixed(1), IND(r.i).source]));
+        const s = rows.filter(r => r.f).map(r => r.f!.score); return { t, rows, score: s.length ? s.reduce((a, b) => a + b, 0) / s.length : null };
+      });
+      const w = th.filter(x => x.score != null); const tw = w.reduce((a, x) => a + x.t.weight, 0);
+      const comp = tw ? w.reduce((a, x) => a + x.score! * x.t.weight, 0) / tw : null;
+      const cls = (s: number | null) => (s == null ? 'n' : s >= 66 ? 'g' : s >= 50 ? 'n' : s >= 33 ? 'w' : 'b');
+      box.innerHTML = `<div class="kpis"><div class="kpi ${cls(comp)}"><span>Weighted composite (0 = worst district, 100 = frontier)</span><b>${comp == null ? '—' : Math.round(comp)}</b><span>Themes with data: ${w.length} of 5 (weight ${tw})</span></div></div>
+        <div class="card"><h3>Theme scores, with NITI Aayog's weights</h3>${scoreBars(th.map(x => ({ label: `${x.t.name} (${x.t.weight}%)`, sub: x.t.note, score: x.score, cls: cls(x.score), right: x.score == null ? 'no data' : `<b>${Math.round(x.score)}</b> of 100` })))}</div>
+        <div class="grid2">${th.map(x => `<div class="card"><h3 style="font-size:15px">${esc(x.t.name)}</h3>${scoreBars(x.rows.map(r => ({ label: lab(r.i), score: r.f ? r.f.score : null, cls: cls(r.f ? r.f.score : null), right: r.f ? `${fmtU(r.f.v, IND(r.i).unit)} <span class="note">best ${fmtU(r.f.best, IND(r.i).unit)}</span>` : 'no data' })))}</div>`).join('')}</div>`;
+      $('#fw-sol').innerHTML = solCards(matchSolutions(th.flatMap(x => x.rows.filter(r => r.f && r.f.score < 33).map(r => r.i)), []), 'What could work for the weakest indicators');
+    }
+    citeBar($('#fw-cite'), { title: `${sub === 'adp' ? 'Aspirational Districts themes' : 'Distance to SDG targets'} for ${nameOf(pid)}`, sources: ['NITI Aayog SDG India Index method', 'NFHS-5', 'Mission Antyodaya 2020', 'Census 2011'], file: `mapthegap_${pid}_${sub}`, rows: () => csv });
+  }
+
+  // ---------- 3. Poverty: NITI MPI ----------
+  function mpiView(body: HTMLElement) {
+    body.insertAdjacentHTML('beforeend', head({ name: MPI.name, idea: MPI.idea, rule: MPI.rule, caveat: MPI.caveat, refs: MPI.refs, extra: `<p class="note" style="margin-top:6px"><b>Not the MPI headcount.</b> ${esc(MPI.not_mpi)}</p>` }) + `<div id="mpib" style="display:flex;flex-direction:column;gap:14px"></div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    const box = $('#mpib'); const csv: (string | number)[][] = [['dimension', 'indicator', 'niti_weight', 'niti_deprivation_cutoff', 'proxy', 'proxy_fit', 'deprivation_rate_pct', 'peer_band']];
+    // Official NITI Aayog district MPI (headcount, intensity, MPI) when loaded into the site.
+    const off = ['mpi_h', 'mpi_a', 'mpi'].filter(has);
+    let html = '';
+    if (off.length && levelOf(pid) === 'd' && avail('mpi_h', pid)) {
+      html += `<div class="card"><h3>Official NITI Aayog MPI for ${esc(nameOf(pid))}</h3><div class="kpis">${off.map(i => { const s = latest(i, pid)!; const tr = Object.entries((S.dd[i] || {})[pid] || {}).sort(); return `<div class="kpi ${ST_CLS[bandOf(i, pid)]}"><span>${esc(lab(i))}</span><b>${fmtU(s.v, IND(i).unit)}</b><span>${tr.map(([y, v]) => ylab(y, i) + ': ' + fmt(v)).join(' → ')}</span>${chip(signal(i, pid))}</div>`; }).join('')}</div><p class="note">${esc(IND('mpi_h').source)}</p></div>`;
+    } else {
+      html += `<div class="notice"><b>Official district MPI.</b> NITI Aayog's <a href="${ref('mpi_2023').url}" target="_blank" rel="noopener">2023 Progress Review</a> publishes the headcount, intensity and MPI for every district for 2015-16 and 2019-21. ${off.length ? 'This place has no official figure in the file.' : 'They are being added to the site from the official report; until then, use the indicator view below.'}</div>`;
+    }
+    if (levelOf(pid) !== 'd') { box.innerHTML = html + `<p class="empty">The MPI indicators come from NFHS, which is published for districts only. <a href="?place=${pid.slice(0, 6)}&fw=mpi">See ${esc(nameOf(pid.slice(0, 6)))} district</a>.</p>`; return; }
+    const rows: { dim: string; name: string; weight: number; rate: number | null; band: St; it: any }[] = [];
+    for (const d of MPI.dimensions) for (const it of d.inds) {
+      let rate: number | null = null; let bands: St[] = [];
+      const parts = (it.proxy as { ind: string; how: string }[]).filter(p => avail(p.ind, pid)).map(p => { const v = latest(p.ind, pid)!.v; bands.push(bandOf(p.ind, pid)); return p.how === '100-' ? 100 - v : v; });
+      if (parts.length) rate = (it as any).combine === 'max' ? Math.max(...parts) : parts.reduce((a, b) => a + b, 0) / parts.length;
+      rows.push({ dim: d.name, name: it.name, weight: it.weight, rate, band: worst(bands), it });
+      csv.push([d.name, it.name, it.weight.toFixed(4), it.official, it.proxy_note, it.fit, rate == null ? '' : rate.toFixed(1), ST_LABEL[worst(bands)]]);
+    }
+    const covered = rows.filter(r => r.rate != null); const cw = covered.reduce((a, r) => a + r.weight, 0);
+    const score = cw ? covered.reduce((a, r) => a + r.weight * r.rate!, 0) / cw : null;
+    // the same score for the median district, for context
+    html += `<div class="kpis"><div class="kpi ${score != null && score > 30 ? 'b' : score != null && score > 20 ? 'w' : 'g'}"><span>Weighted deprivation score (proxies)</span><b>${score == null ? '—' : score.toFixed(1) + '%'}</b><span>covers ${Math.round(cw * 100)}% of the MPI weight</span></div>
+      ${MPI.dimensions.map(d => { const r = rows.filter(x => x.dim === d.name && x.rate != null); const w = r.reduce((a, x) => a + x.weight, 0); const s = w ? r.reduce((a, x) => a + x.weight * x.rate!, 0) / w : null; return `<div class="kpi n"><span>${esc(d.name)} (weight 1/3)</span><b>${s == null ? '—' : s.toFixed(1) + '%'}</b><span>${r.length} of ${d.inds.length} indicators</span></div>`; }).join('')}</div>
+      <div class="card"><h3>Where deprivation comes from</h3><p class="note">Each block's width is NITI Aayog's weight for that indicator and its height is the share of people deprived, so the largest areas contribute most. Colour shows the rank among districts (red: worst fifth, amber: next fifth). Hatched: no district figure.</p>
+      ${marimekko(rows.map(r => ({ label: r.name, weight: r.weight, rate: r.rate, cls: r.rate == null ? 'x' : ST_CLS[r.band] === 'x' ? 'n' : ST_CLS[r.band], dim: r.dim, tipHtml: `<b>${esc(r.name)}</b> (weight ${(r.weight * 100).toFixed(1)}%)<br>${r.rate == null ? 'No district figure' : r.rate.toFixed(1) + '% deprived'}<br><i>Proxy: ${esc(r.it.proxy_note)}</i>` })))}
+      <div class="legend"><span><i style="background:var(--bad)"></i>Worst fifth</span><span><i style="background:var(--warn)"></i>Next fifth</span><span><i style="background:var(--q3)"></i>Middle</span><span><i style="background:var(--good)"></i>Best two-fifths</span></div></div>
+      <div class="card"><h3>Indicator by indicator</h3><div style="overflow-x:auto"><table class="mtbl"><thead><tr><th align="left">Indicator</th><th align="left">NITI deprivation cut-off</th><th align="left">District proxy</th><th align="right">Deprived</th><th align="right">Weight</th></tr></thead><tbody>
+      ${rows.map(r => `<tr style="border-top:1px solid var(--line)"><td><b>${esc(r.name)}</b><br><span class="note">${esc(r.dim)}</span></td><td class="note">${esc(r.it.official)}</td><td>${esc(r.it.proxy_note)} <span class="status ${r.it.fit === 'good' ? 'in_site' : 'planned'}">fit: ${r.it.fit}</span></td><td align="right">${r.rate == null ? '—' : r.rate.toFixed(1) + '%'}</td><td align="right">${(r.weight * 100).toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><h3>${esc(MPI.beyond.title)}</h3><p class="note">${esc(MPI.beyond.note)}</p><div class="kpis">${MPI.beyond.inds.filter(has).map(i => `<div class="kpi ${ST_CLS[bandOf(i, pid)]}"><span>${esc(lab(i))}</span><b>${avail(i, pid) ? fmtU(latest(i, pid)!.v, IND(i).unit) : '—'}</b>${avail(i, pid) ? chip(signal(i, pid)) : ''}</div>`).join('')}</div></div>`;
+    box.innerHTML = html;
+    $('#fw-sol').innerHTML = solCards(matchSolutions(MPI.dimensions.flatMap(d => d.inds.flatMap(it => (it.proxy as { ind: string }[]).map(p => p.ind))).filter(i => ['r', 'a'].includes(bandOf(i, pid))), []), 'What could work for the worst deprivations');
+    citeBar($('#fw-cite'), { title: `Multidimensional deprivation (NITI MPI indicators) for ${nameOf(pid)}`, sources: ['NITI Aayog National MPI (indicators and weights)', 'NFHS-5', 'Mission Antyodaya 2020'], file: `mapthegap_${pid}_mpi`, rows: () => csv });
+  }
+
+  // ---------- 4. Panchayat Advancement Index ----------
+  function paiView(body: HTMLElement) {
+    body.insertAdjacentHTML('beforeend', head({ name: PAI.name, idea: PAI.idea, rule: PAI.rule, caveat: PAI.caveat, refs: PAI.refs }) + `<div id="paib" style="display:flex;flex-direction:column;gap:14px"></div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    const box = $('#paib');
+    if (levelOf(pid) !== 'd') { box.innerHTML = `<p class="empty">PAI is summed to districts here. <a href="?place=${pid.slice(0, 6)}&fw=pai">See ${esc(nameOf(pid.slice(0, 6)))} district</a>, or open the <a href="${url('panchayats/')}">Panchayats page</a> for every gram panchayat in the block.</p>`; return; }
+    if (!avail('pai', pid)) { box.innerHTML = `<p class="empty">No PAI scores for this district.</p>`; return; }
+    const grade = (v: number) => PAI.grades.find(g => v >= g.min)!;
+    const yr = latest('pai', pid)!.y; const st = pid.slice(0, 2);
+    const stMed = (i: string) => { const a: number[] = []; for (const p in S.dd[i] || {}) if (p.startsWith(st + '-') && S.dd[i][p][yr] != null) a.push(S.dd[i][p][yr]); return a.length ? median(a) : null; };
+    const inMed = (i: string) => { const a: number[] = []; for (const p in S.dd[i] || {}) if (S.dd[i][p][yr] != null) a.push(S.dd[i][p][yr]); return a.length ? median(a) : null; };
+    const rows = PAI.themes.map(t => { const s = (S.dd[t.ind] || {})[pid] || {}; const ys = Object.keys(s).sort(); return { t, v: s[yr] ?? null, prev: ys.length > 1 ? s[ys[ys.length - 2]] : null, st: stMed(t.ind), in: inMed(t.ind) }; });
+    const pv = latest('pai', pid)!.v; const g = grade(pv);
+    const weakest = [...rows].filter(r => r.v != null).sort((a, b) => a.v! - b.v!).slice(0, 3);
+    box.innerHTML = `<div class="kpis"><div class="kpi ${g.cls}"><span>Average GP score (${ylab(yr, 'pai')})</span><b>${fmt(pv)}</b><span>${g.label}</span></div>
+      ${['pai_hi', 'pai_lo'].filter(i => avail(i, pid)).map(i => `<div class="kpi ${ST_CLS[bandOf(i, pid)]}"><span>${esc(lab(i))}</span><b>${fmtU(latest(i, pid)!.v, IND(i).unit)}</b>${chip(signal(i, pid))}</div>`).join('')}</div>
+      <div class="notice">The weakest themes for ${esc(nameOf(pid))} are <b>${weakest.map(r => esc(r.t.name.toLowerCase())).join('</b>, <b>')}</b>. These are where a Gram Panchayat Development Plan could focus first.</div>
+      <div class="grid2" style="align-items:start"><div class="card"><h3>Nine themes against the state and India</h3>${radar(rows.map(r => r.t.name.replace(' panchayat', '').replace('Poverty-free and enhanced livelihoods', 'Livelihoods').replace('Self-sufficient infrastructure', 'Infrastructure').replace('Socially just and secure', 'Socially just').replace('Water-sufficient', 'Water').replace('Clean and green', 'Clean, green').replace('Child-friendly', 'Child-friendly')),
+        [{ name: nameOf(pid), color: css('--accent'), vals: rows.map(r => r.v) }, { name: 'Median district, ' + stateName(pid), color: css('--c1'), vals: rows.map(r => r.st), dashed: true }, { name: 'Median district, India', color: css('--muted'), vals: rows.map(r => r.in), dashed: true }], 400, 30)}
+        <p class="note">Rings at 40, 60, 75 and 90 are the ministry's grade boundaries. The centre is 30, not 0, so differences are visible.</p></div>
+      <div class="card"><h3>Grade and change by theme</h3>${scoreBars(rows.map(r => ({ label: r.t.name, score: r.v, cls: r.v == null ? 'n' : grade(r.v).cls, right: r.v == null ? 'no data' : `<b>${fmt(r.v)}</b> ${r.prev != null ? `<span class="${r.v - r.prev >= 0 ? '' : ''}">${r.v - r.prev >= 0 ? '▲' : '▼'} ${fmt(Math.abs(r.v - r.prev))}</span>` : ''}`, sub: r.v == null ? '' : grade(r.v).label + (r.st != null ? ` · state median ${fmt(r.st)}` : '') })), [{ at: 40, label: '40' }, { at: 60, label: '60' }, { at: 75, label: '75' }, { at: 90, label: '90' }])}
+        <a class="btn" href="${url('panchayats/')}" style="align-self:flex-start">See every gram panchayat →</a></div></div>`;
+    $('#fw-sol').innerHTML = solCards(matchSolutions(weakest.map(r => r.t.ind), ['w_pan', 'g_gov', 'h_gov']), 'What could work for the weakest themes');
+    citeBar($('#fw-cite'), { title: `Panchayat Advancement Index themes for ${nameOf(pid)}`, sources: ['Panchayat Advancement Index, Ministry of Panchayati Raj'], file: `mapthegap_${pid}_pai`,
+      rows: () => [['theme', 'year', 'district_avg_gp_score', 'grade', 'previous_round', 'state_median_district', 'india_median_district'], ...rows.map(r => [r.t.name, yr, r.v ?? '', r.v == null ? '' : grade(r.v).label, r.prev ?? '', r.st ?? '', r.in ?? ''])] });
+  }
+
+  // ---------- 5. Theory of change ----------
+  const CHAIN_LABEL: Record<St, string> = { r: 'Worst fifth', a: 'Next fifth', n: 'Middle fifth', g: 'Best two-fifths', x: 'No data' };
+  function tocView(body: HTMLElement) {
+    const C = TOC.chains.find(c => c.id === sub) || TOC.chains[0]; sub = C.id;
+    const stages = C.stages.map(s => { const items = s.items.map(it => ({ ...it, b: bandOf(it.ind, pid) })); return { ...s, items, st: combine(items.map(i => (i.b === 'r' ? 'r' : i.b === 'a' ? 'a' : i.b))) }; });
+    const weak = (s: typeof stages[number]) => s.st === 'r' || s.st === 'a';
+    const [inp, out, oc, imp] = stages;
+    const reading = inp && weak(inp) ? `<b>Inputs are weak.</b> Facilities are scarcer here than in most peers, so supply comes first: build or staff the facilities in the first column.`
+      : out && weak(out) ? `<b>Inputs are in place but services are not reaching people.</b> Look at staffing, outreach, demand and last-mile delivery for the outputs in the second column.`
+      : (oc && weak(oc)) || (imp && weak(imp)) ? `<b>Services reach people but results lag.</b> Coverage is not turning into outcomes: look at quality and intensity of services, and at the other causes in the binding-constraints tree.`
+      : `<b>The chain holds.</b> No stage is in the bottom two-fifths of peers; keep watching the impact column.`;
+    body.insertAdjacentHTML('beforeend', head({ name: TOC.name, idea: TOC.idea, rule: TOC.rule, caveat: TOC.caveat, refs: TOC.refs })
+      + `<div class="subtabs">${TOC.chains.map(c => `<button data-sub="${c.id}" aria-selected="${c.id === C.id}">${esc(c.name)}</button>`).join('')}</div>
+      <div class="card"><h3>${esc(C.name)} <span class="note" style="font-weight:400">· ${esc(C.schemes)}</span></h3>
+      <div class="chain">${stages.map(s => `<div class="cstage"><h4>${esc(s.stage)} <span class="chip ${ST_CLS[s.st]}">${ST_LABEL[s.st] === 'Likely binding' ? 'Weak' : ST_LABEL[s.st] === 'Watch' ? 'Lagging' : ST_LABEL[s.st] === 'Not binding here' ? 'Strong' : ST_LABEL[s.st] === 'No clear signal' ? 'Middle' : 'No data'}</span></h4>
+        ${s.items.map(it => `<div class="citem ${it.b}"><b>${esc(it.label)}</b><span class="num">${avail(it.ind, pid) ? fmtU(latest(it.ind, pid)!.v, IND(it.ind).unit) : '—'}</span><span class="note">${avail(it.ind, pid) ? CHAIN_LABEL[it.b] + ' · ' + ylab(latest(it.ind, pid)!.y, it.ind) : 'no data for this place'}</span></div>`).join('')}</div>`).join('')}</div>
+      <div class="reading">${reading}</div>
+      <div class="legend"><span><i style="background:var(--bad)"></i>Worst fifth of peers</span><span><i style="background:var(--warn)"></i>Next fifth</span><span><i style="background:var(--q3)"></i>Middle fifth</span><span><i style="background:var(--good)"></i>Best two-fifths</span></div></div>
+      <div id="fw-cite"></div><div id="fw-sol"></div>`);
+    body.querySelectorAll<HTMLButtonElement>('.subtabs button').forEach(b => b.onclick = () => { sub = b.dataset.sub!; sync(); render(); });
+    $('#fw-sol').innerHTML = solCards(matchSolutions(stages.flatMap(s => s.items.filter(i => i.b === 'r' || i.b === 'a').map(i => i.ind)), []));
+    citeBar($('#fw-cite'), { title: `Theory of change (${C.name}) for ${nameOf(pid)}`, sources: stages.flatMap(s => s.items.filter(i => avail(i.ind, pid)).map(i => IND(i.ind).source)), file: `mapthegap_${pid}_toc_${C.id}`,
+      rows: () => [['stage', 'item', 'indicator', 'value', 'year', 'peer_band'], ...stages.flatMap(s => s.items.map(i => [s.stage, i.label, lab(i.ind), avail(i.ind, pid) ? latest(i.ind, pid)!.v : '', avail(i.ind, pid) ? latest(i.ind, pid)!.y : '', ST_LABEL[i.b]]))] });
+  }
+
+  // ---------- 6. Life cycle ----------
+  function lifeView(body: HTMLElement) {
     const out: (string | number)[][] = [['stage', 'indicator', 'unit', 'year', 'value', 'rank', 'of', 'band', 'source']];
-    const cards = f.stages!.map(s => {
-      const items = s.inds.filter(id => S.meta.indicators.some(i => i.id === id) && (levelOf(pid) === 'd' || IND(id).level === 'ds'))
-        .map(id => ({ I: IND(id), l: latest(id, pid), sg: signal(id, pid) })).filter(x => x.l);
-      const worst = items.reduce((m, x) => Math.max(m, x.sg?.share ?? -1), -1);
-      const b = worst < 0 ? '' : band({ share: worst, rank: 0, n: 0 });
-      items.forEach(x => out.push([s.name, x.I.label, x.I.unit, x.l!.y, x.l!.v, x.sg?.rank ?? '', x.sg?.n ?? '', BAND_LABEL[band(x.sg)], x.I.source]));
-      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l!.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : `<p class="note">${s.inds.length ? 'No data for this place.' : 'No indicator yet.'}</p>`}</div>`;
+    const cards = LIFE.stages.map(s => {
+      const items = s.inds.filter(id => avail(id, pid)).map(id => ({ I: IND(id), l: latest(id, pid)!, sg: signal(id, pid) }));
+      const wst = items.reduce((m, x) => Math.max(m, x.sg?.share ?? -1), -1); const b = wst < 0 ? '' : band({ share: wst, rank: 0, n: 0 });
+      const low = items.filter(x => (x.sg?.share ?? 0) >= 0.6).length;
+      items.forEach(x => out.push([s.name, x.I.label, x.I.unit, x.l.y, x.l.v, x.sg?.rank ?? '', x.sg?.n ?? '', BAND_LABEL[band(x.sg)], x.I.source]));
+      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? `<span class="note">${low} of ${items.length} in the bottom two-fifths</span>` + items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : `<p class="note">${s.inds.length ? 'No data for this place.' : 'No indicator yet (NSAP pension coverage is planned).'}</p>`}</div>`;
     });
-    body.insertAdjacentHTML('beforeend', `<div class="life">${cards.join('')}</div><p class="note">Each card takes the colour of its weakest indicator against ${peerLabel(pid)}.</p><div id="fw-cite"></div>`);
+    body.insertAdjacentHTML('beforeend', head({ name: LIFE.name, idea: LIFE.idea, rule: LIFE.rule, caveat: LIFE.caveat, refs: LIFE.refs }) + `<div class="life">${cards.join('')}</div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    $('#fw-sol').innerHTML = solCards(matchSolutions(LIFE.stages.flatMap(s => s.inds).filter(i => ['r'].includes(bandOf(i, pid))), []));
     citeBar($('#fw-cite'), { title: `Life-cycle view of ${nameOf(pid)}`, sources: out.slice(1).map(r => String(r[8])), file: `mapthegap_${pid}_lifecycle`, rows: () => out });
   }
 
+  // ---------- 7. Structural change ----------
+  function structView(body: HTMLElement) {
+    const rows: (string | number)[][] = [['indicator', 'place', 'year', 'value', 'peer_median']];
+    const mult = STRUCT.series.filter(s => avail(s.ind, pid)).map(s => {
+      const me = Object.fromEntries(Object.entries((levelOf(pid) === 'd' ? S.dd[s.ind] : S.sub[pid.slice(0, 2)][s.ind] || {})?.[pid] || {}));
+      const md = peerMedian(s.ind, pid);
+      Object.entries(me).forEach(([y, v]) => rows.push([lab(s.ind), nameOf(pid), y, v, md[y] ?? '']));
+      const ys = Object.keys(me).sort(); const ch = ys.length > 1 ? me[ys[ys.length - 1]] - me[ys[0]] : null; const chm = ys.length > 1 && md[ys[0]] != null && md[ys[ys.length - 1]] != null ? md[ys[ys.length - 1]] - md[ys[0]] : null;
+      const pace = ch != null && chm != null ? ((ch - chm) * IND(s.ind).dir >= 0 ? 'faster than the median place' : 'slower than the median place') : '';
+      return `<div class="card mult"><h3 style="font-size:15px">${esc(s.label)} ${chip(signal(s.ind, pid))}</h3><p class="note">${esc(s.why)}${pace ? ` Since ${ylab(ys[0], s.ind)}: changing ${pace}.` : ''}</p>${lineChart(s.ind, [{ key: pid, name: nameOf(pid), color: css('--accent'), s: me }, { key: 'm', name: 'Median ' + (levelOf(pid) === 'd' ? 'district' : 'block in state'), color: css('--muted'), s: md, dashed: true }], { w: 420, h: 180 })}</div>`;
+    });
+    const spec = STRUCT.spec.filter(s => avail(s.ind, pid)).map(s => { const l = latest(s.ind, pid)!; const m = indiaMedian(s.ind, pid); return { s, v: l.v, m, r: m ? l.v / m : null }; });
+    const mx = Math.max(2, ...spec.map(x => x.r || 0));
+    body.insertAdjacentHTML('beforeend', head({ name: STRUCT.name, idea: STRUCT.idea, rule: STRUCT.rule, caveat: STRUCT.caveat, refs: STRUCT.refs })
+      + `<div class="card"><h3>Relative specialisation</h3><p class="note">Value divided by the median ${levelOf(pid) === 'd' ? 'district' : 'block in the state'}. The dashed line at 1 means 'as usual'.</p>
+        ${scoreBars(spec.map(x => ({ label: x.s.label, score: x.r == null ? null : (x.r / mx) * 100, cls: x.r == null ? 'n' : x.r >= 1.2 ? 'g' : x.r >= 0.8 ? 'n' : 'w', right: x.r == null ? '' : `<b>${x.r.toFixed(2)}×</b> <span class="note">${fmt(x.v)} vs ${fmt(x.m)}</span>` })), [{ at: 100 / mx, label: '1× median' }])}
+        <div class="notice">${esc(STRUCT.gap)}</div></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>${esc(nameOf(pid))}</span><span><i style="background:var(--muted)"></i>Median ${levelOf(pid) === 'd' ? 'district in India' : 'block in the state'} (dashed)</span></div>
+      <div class="grid2">${mult.join('')}</div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    $('#fw-sol').innerHTML = solCards(matchSolutions(STRUCT.series.concat(STRUCT.spec as any).map((s: any) => s.ind).filter((i: string) => ['r', 'a'].includes(bandOf(i, pid))), ['g_mkt', 'w_jobs']));
+    citeBar($('#fw-cite'), { title: `Structural change in ${nameOf(pid)}`, sources: ['Population Census', 'Economic Census via SHRUG', 'VIIRS night lights'], file: `mapthegap_${pid}_structural`, rows: () => rows });
+  }
+
+  // ---------- 8. Peer gaps ----------
+  function peerView(body: HTMLElement) {
+    const { gaps, strengths, rows } = diagnose(pid);
+    body.insertAdjacentHTML('beforeend', head({ name: 'Peer gaps', idea: 'Ranks the place against all its peers (districts in India, or blocks in the same state) on every indicator, in the same year.', rule: 'Worst fifth when at least 80% of peers do better; below most at 60%; best fifth at 20% or less.', caveat: 'A rank is not a diagnosis. Small differences between places can be survey noise.', refs: [] })
+      + `<div class="grid2"><div class="card"><h3>Gaps</h3>${gaps.length ? gaps.map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${BAND_LABEL[band(r.sg)]}: ${Math.round(r.sg.share * 100)}% of ${r.sg.n - 1} peers do better · ${ylab(r.l.y, r.i.id)} · ${esc(r.i.source)}</div></div>`).join('') : '<p class="empty">No gaps.</p>'}</div>
+      <div class="card"><h3>Strengths</h3>${strengths.length ? strengths.map(r => `<div class="gap" style="border-left-color:var(--good)"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">Best fifth: ${Math.round(r.sg.share * 100)}% of peers do better · ${ylab(r.l.y, r.i.id)}</div></div>`).join('') : '<p class="empty">None in the top fifth.</p>'}</div></div><div id="fw-cite"></div><div id="fw-sol"></div>`);
+    $('#fw-sol').innerHTML = solCards(matchSolutions(gaps.filter(r => r.sg.share >= 0.8).map(r => r.i.id), []));
+    citeBar($('#fw-cite'), { title: `Peer gaps for ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `mapthegap_${pid}_peer_gaps`,
+      rows: () => [['indicator', 'theme', 'unit', 'year', 'value', 'share_of_peers_doing_better', 'rank', 'of', 'band', 'source'], ...rows.map(r => [r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.share.toFixed(3), r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], r.i.source])] });
+  }
+
+  const VIEWS: Record<string, (b: HTMLElement) => void> = { binding: bindingView, sdg: sdgView, mpi: mpiView, pai: paiView, toc: tocView, lifecycle: lifeView, structural: structView, peer: peerView };
   function render() {
     document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === fw)));
     $('#fplace').innerHTML = `<a href="${placeUrl(pid)}">${esc(nameOf(pid))}</a> <span class="note">${kindOf(pid)} · ${esc(parentOf(pid))}</span>`;
-    const f = FRAMEWORKS.find(x => x.id === fw)!; const body = $('#fwbody');
-    body.innerHTML = `<div class="card"><h3>${esc(f.name)} <span class="status ${f.status === 'live' ? 'in_site' : 'planned'}">${f.status === 'live' ? 'Working' : 'Planned · ' + esc(f.phase || '')}</span></h3><p>${esc(f.what)}</p><p class="note"><b>Charts:</b> ${esc(f.charts)}</p>${f.caveat ? `<p class="note"><b>Read with care:</b> ${esc(f.caveat)}</p>` : ''}</div>`;
-    if (f.id === 'peer') peer(body);
-    else if (f.id === 'lifecycle') lifecycle(body, f);
-    body.insertAdjacentHTML('beforeend', readiness(f));
+    simBar();
+    const body = $('#fwbody'); body.innerHTML = '';
+    try { VIEWS[fw](body); } catch (e) { console.error(e); body.insertAdjacentHTML('beforeend', '<p class="empty">This view could not be drawn for this place.</p>'); }
+    sync();
   }
+  async function pick(id: string) { await ensureFor(id); pid = id; node = ''; render(); }
 
   (async () => {
     await loadCore(); const q = Q();
     if (isPlace(q.get('place'))) pid = q.get('place')!;
-    if (FRAMEWORKS.some(f => f.id === q.get('fw'))) fw = q.get('fw')!;
+    if (VIEWS[q.get('fw') || '']) fw = q.get('fw')!;
+    sub = q.get('v') || ''; node = q.get('node') || '';
     await ensureFor(pid);
-    document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.onclick = () => { fw = b.dataset.v!; track('choose_framework', { fw }); sync(); render(); });
-    attachSearch($<HTMLInputElement>('#fp'), async id => { await ensureFor(id); pid = id; sync(); render(); });
-    sync(); render();
+    bindTips($('#fwbody'));
+    document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.onclick = () => { fw = b.dataset.v!; sub = ''; node = ''; track('choose_framework', { fw }); render(); });
+    attachSearch($<HTMLInputElement>('#fp'), pick);
+    render();
   })();
 </script>
