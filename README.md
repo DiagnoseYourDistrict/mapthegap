@@ -16,6 +16,7 @@ Every view has its own link, so any chart can be shared.
 | Trends | `/trends/?places=20-364&ind=flit,nfjobs` | Up to four indicators over 30 years |
 | Frameworks | `/frameworks/?place=20-364&fw=lifecycle` | Peer gaps and life-cycle view; more frameworks planned |
 | Solutions | `/solutions/?place=20-364` | Central programmes linked to each gap |
+| Report | `/report/?place=22-409&sectors=Education,Health` | District Diagnostic Report: pick a district, block or gram panchayat, sectors and indicators, then download a PDF (asks for sign-up once) |
 | Data and methods | `/data/` | Every source, year, level and licence; CSV downloads |
 
 Every chart and table has a "cite this" line, a CSV download and a copy-link button. Downloading, copying a link or citation, or using the site for 5 minutes asks the visitor to sign up once (stored in the browser; submissions go to the project's Google Form).

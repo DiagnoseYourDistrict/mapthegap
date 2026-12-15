@@ -1,0 +1,376 @@
+// District Diagnostic Report: builds a printable, multi-page report for one place from the
+// indicators and sectors a visitor picks. Everything here is plain HTML and inline SVG so the
+// browser's "Save as PDF" reproduces it exactly. Figures come only from the site's data files;
+// every section ends with the sources it used.
+import * as d3 from 'd3';
+import {
+  S, IND, THEMES, levelOf, nameOf, parentOf, stateName, getJSON, latest, signal, band, BAND_LABEL,
+  pool, peerMedian, fmt, fmtU, ylab, esc, url, placeUrl, SCH, type Ind, type Signal, type Band, type Series,
+} from './core';
+import { FRAMEWORKS } from './frameworks';
+
+// Order of sectors in the report: human development first, then panchayats, then the economy.
+export const REPORT_SECTORS = ['Education', 'Health', 'Nutrition', 'Panchayats', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth'];
+/** Indicators left out unless the reader adds them: sources that are not government publications. */
+export const OFF_BY_DEFAULT = new Set(['pm25']);
+
+export type ReportOpts = {
+  pid: string;              // district (SS-DDD) or block (SS-DDD-BBBBB), Census 2011 ids
+  sectors: string[];        // in REPORT_SECTORS order
+  inds: Set<string>;        // indicators to include
+  gp?: string;              // optional gram panchayat LGD code (PAI)
+  gpName?: string;          // its name, for the cover
+  parts: { trends: boolean; frameworks: boolean; solutions: boolean };
+};
+
+// Fixed light palette so the PDF looks the same whatever the screen theme.
+const C = {
+  ink: '#132231', muted: '#5b6876', line: '#dbe2e8', soft: '#eef2f5', accent: '#16708f', gold: '#e3a72f', navy: '#0e2a3f',
+  bad: '#b8382f', badSoft: '#fbe9e7', warn: '#9a6200', warnSoft: '#fbf0dc', good: '#2f7d4f', goodSoft: '#e5f3ea', mid: '#8a97a3',
+  state: '#6a4fa3', india: '#5b6876',
+};
+const BAND_COL: Record<Band, string> = { b: C.bad, w: '#d98a2b', n: C.mid, g: C.good, x: '#b9c3cc' };
+
+// ---------- statistics ----------
+type Row = {
+  i: Ind; pid: string; viaDistrict: boolean; v: number; y: string; first: { y: string; v: number } | null;
+  sg: Signal | null; b: Band; stMed: number | null; inMed: number | null; lo: number; hi: number;
+};
+const median = (a: number[]) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const k = s.length; return k % 2 ? s[(k - 1) / 2] : (s[k / 2 - 1] + s[k / 2]) / 2; };
+const quant = (a: number[], p: number) => { const s = [...a].sort((x, y) => x - y); return d3.quantileSorted(s, p) ?? s[0]; };
+
+/** State peers for the latest year of a place: districts of the state, or blocks of the state. */
+function statePool(ind: string, pid: string, yr: string) {
+  if (levelOf(pid) === 's') return pool(ind, 's', yr, pid.slice(0, 2));
+  const m = S.dd[ind] || {}; const out: number[] = []; const st = pid.slice(0, 2);
+  for (const p in m) if (p.startsWith(st + '-') && m[p][yr] != null) out.push(m[p][yr]);
+  return out;
+}
+/** Which unit carries the value: blocks fall back to their district for district-only indicators. */
+const unitFor = (i: Ind, pid: string) => (levelOf(pid) === 's' && i.level === 'd' ? pid.split('-').slice(0, 2).join('-') : pid);
+
+function rowFor(i: Ind, pid: string): Row | null {
+  const u = unitFor(i, pid); const l = latest(i.id, u); if (!l || l.v == null) return null;
+  const sg = i.dir ? signal(i.id, u) : null;
+  const P = pool(i.id, 'd', l.y, ''); const SP = statePool(i.id, u, l.y);
+  const peers = levelOf(u) === 'd' ? P : SP;
+  const lo = peers.length ? quant(peers, 0.05) : l.v; const hi = peers.length ? quant(peers, 0.95) : l.v;
+  return { i, pid: u, viaDistrict: u !== pid, v: l.v, y: l.y, first: l.first, sg, b: i.dir ? band(sg) : 'x', stMed: median(SP), inMed: median(P), lo, hi };
+}
+
+export function buildRows(o: ReportOpts) {
+  const by = new Map<string, Row[]>();
+  for (const t of o.sectors) {
+    const rows: Row[] = [];
+    for (const i of S.meta.indicators) if (i.theme === t && o.inds.has(i.id)) { const r = rowFor(i, o.pid); if (r) rows.push(r); }
+    by.set(t, rows);
+  }
+  return by;
+}
+
+// ---------- small charts (inline SVG) ----------
+/** Position strip: middle 90% of peers, with state median, India median and this place. */
+function strip(r: Row, w = 150) {
+  const h = 26, pad = 6;
+  const vals = [r.lo, r.hi, r.v, r.stMed ?? r.v, r.inMed ?? r.v];
+  let a = Math.min(...vals), b = Math.max(...vals); if (a === b) { a -= 1; b += 1; }
+  const x = d3.scaleLinear().domain([a, b]).range([pad, w - pad]);
+  const flip = r.i.dir < 0; // draw "worse" on the left for every indicator
+  const X = (v: number) => (flip ? w - x(v) : x(v));
+  const x0 = Math.min(X(r.lo), X(r.hi)), x1 = Math.max(X(r.lo), X(r.hi));
+  const g = r.i.dir ? `<defs><linearGradient id="g${r.i.id}"><stop offset="0" stop-color="${C.badSoft}"/><stop offset=".5" stop-color="${C.soft}"/><stop offset="1" stop-color="${C.goodSoft}"/></linearGradient></defs>` : '';
+  return `<svg class="strip" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${g}
+    <rect x="${x0}" y="9" width="${Math.max(2, x1 - x0)}" height="8" rx="4" fill="${r.i.dir ? `url(#g${r.i.id})` : C.soft}" stroke="${C.line}"/>
+    ${r.inMed != null ? `<line x1="${X(r.inMed)}" x2="${X(r.inMed)}" y1="5" y2="21" stroke="${C.india}" stroke-width="1.5"/>` : ''}
+    ${r.stMed != null ? `<path d="M${X(r.stMed) - 4} 3 h8 l-4 5z" fill="${C.state}"/>` : ''}
+    <circle cx="${X(r.v)}" cy="13" r="5.5" fill="${BAND_COL[r.b]}" stroke="#fff" stroke-width="1.5"/></svg>`;
+}
+
+function trendChart(ind: string, pid: string, w = 330, h = 170) {
+  const I = IND(ind); const u = unitFor(I, pid);
+  const s = S.dd[ind] && levelOf(u) === 'd' ? S.dd[ind][u] : (S.sub[u.slice(0, 2)]?.[ind] || {})[u];
+  if (!s || Object.keys(s).length < 2) return '';
+  const st: Series = {}; const yrs = Object.keys(s);
+  for (const y of yrs) { const m = median(statePool(ind, u, y)); if (m != null) st[y] = m; }
+  const ind_ = levelOf(u) === 'd' ? peerMedian(ind, u) : {} as Series; const inM: Series = {};
+  for (const y of yrs) if (ind_[y] != null) inM[y] = ind_[y];
+  const lines = [{ n: nameOf(u), c: C.accent, s, d: false }, { n: stateName(u) + ' median', c: C.state, s: st, d: true }, { n: 'India median', c: C.india, s: inM, d: true }];
+  const m = { l: 40, r: 10, t: 12, b: 24 };
+  const pts = lines.flatMap(l => Object.entries(l.s).map(([y, v]) => [+y, v] as [number, number]));
+  const xs = [...new Set(pts.map(p => p[0]))].sort((a, b) => a - b);
+  const x = d3.scalePoint<number>().domain(xs).range([m.l + 14, w - m.r - 14]);
+  const ext = d3.extent(pts, p => p[1]) as [number, number]; const pad = (ext[1] - ext[0]) * 0.15 || 1;
+  const y = d3.scaleLinear().domain([Math.max(0, ext[0] - pad), ext[1] + pad]).nice(4).range([h - m.b, m.t]);
+  let g = y.ticks(4).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${C.line}"/><text x="${m.l - 5}" y="${y(t) + 3.5}" text-anchor="end">${fmt(t, I.unit)}</text>`).join('');
+  g += xs.map(t => `<text x="${x(t)}" y="${h - 7}" text-anchor="middle">${ylab(t, ind)}</text>`).join('');
+  for (const l of [...lines].reverse()) {
+    const d = Object.entries(l.s).map(([yy, v]) => [+yy, v] as [number, number]).sort((a, b) => a[0] - b[0]); if (!d.length) continue;
+    g += `<path d="${d3.line().x(q => x(q[0])!).y(q => y(q[1]))(d)}" fill="none" stroke="${l.c}" stroke-width="${l.d ? 1.4 : 2.4}" ${l.d ? 'stroke-dasharray="4 3"' : ''}/>`;
+    g += d.map(q => `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${l.d ? 2 : 3.5}" fill="${l.c}"/>`).join('');
+    if (!l.d) { const q = d[d.length - 1]; g += `<text x="${x(q[0])}" y="${y(q[1]) - 7}" text-anchor="middle" class="lab">${fmtU(q[1], I.unit)}</text>`; }
+  }
+  return `<figure class="tchart"><figcaption><b>${esc(I.label)}</b><span>${esc(I.unit)}${u !== pid ? ' · district figure' : ''}</span></figcaption>
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(I.label)} over time">${g}</svg>
+    <div class="key"><span><i style="background:${C.accent}"></i>${esc(nameOf(u))}</span><span><i class="d" style="border-color:${C.state}"></i>${esc(stateName(u))} median</span>${Object.keys(inM).length ? `<span><i class="d" style="border-color:${C.india}"></i>India median</span>` : ''}</div></figure>`;
+}
+
+async function locator(pid: string) {
+  try {
+    const gd = await getJSON('geo_districts.json'); const st = pid.slice(0, 2); const did = pid.split('-').slice(0, 2).join('-');
+    const fs = gd.features.filter((f: any) => f.properties.pc11_state_id === st); if (!fs.length) return '';
+    const W = 260, H = 260; const proj = d3.geoMercator().fitExtent([[6, 6], [W - 6, H - 6]], { type: 'FeatureCollection', features: fs } as any); const path = d3.geoPath(proj);
+    return `<svg class="loc" viewBox="0 0 ${W} ${H}" role="img" aria-label="Location of ${esc(nameOf(did))} in ${esc(stateName(pid))}">${fs.map((f: any) =>
+      `<path d="${path(f)}" fill="${f.properties.id === did ? C.gold : 'rgba(255,255,255,.14)'}" stroke="${f.properties.id === did ? '#fff' : 'rgba(255,255,255,.35)'}" stroke-width="${f.properties.id === did ? 1.4 : .6}"/>`).join('')}</svg>`;
+  } catch { return ''; }
+}
+
+// ---------- text helpers ----------
+const pct = (s: Signal | null) => (s ? Math.round(s.share * 100) : null);
+const peerTxt = (r: Row) => (levelOf(r.pid) === 'd' ? 'districts in India' : 'blocks in ' + stateName(r.pid));
+function posTxt(r: Row) {
+  if (!r.sg) return r.i.dir ? 'Too few peers to rank' : 'Context indicator (no better or worse direction)';
+  const p = pct(r.sg)!; return p >= 50 ? `${p}% of ${peerTxt(r)} do better` : `Better than ${100 - p}% of ${peerTxt(r)}`;
+}
+function change(r: Row) {
+  if (!r.first || r.first.y === r.y) return '<span class="ch na">—</span>';
+  const d = r.v - r.first.v; const good = r.i.dir === 0 ? null : (d > 0) === (r.i.dir > 0);
+  const u = r.i.unit === '%' || r.i.unit === '% of villages' ? ' pts' : '';
+  const cls = Math.abs(d) < 1e-9 || good == null ? 'flat' : good ? 'up' : 'down';
+  return `<span class="ch ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '■'} ${d > 0 ? '+' : ''}${fmt(d, r.i.unit === 'Rs' ? 'Rs' : '')}${u}<small>since ${esc(ylab(r.first.y, r.i.id))}</small></span>`;
+}
+const chipB = (b: Band) => `<span class="rchip ${b}">${b === 'x' ? 'Context' : BAND_LABEL[b]}</span>`;
+const srcIds = (rows: Row[]) => [...new Set(rows.map(r => r.i.source_id))];
+
+// ---------- sections ----------
+function sectorSummary(rows: Row[]) {
+  const ranked = rows.filter(r => r.sg);
+  const n = { b: 0, w: 0, n: 0, g: 0 } as Record<string, number>; for (const r of ranked) n[r.b]++;
+  return { ranked, n };
+}
+function stackBar(n: Record<string, number>, total: number, w = 110) {
+  if (!total) return '<span class="muted">No ranked indicators</span>';
+  let x = 0; const parts = (['b', 'w', 'n', 'g'] as Band[]).map(b => { const ww = (n[b] / total) * w; const s = ww ? `<rect x="${x}" y="0" width="${ww}" height="12" fill="${BAND_COL[b]}"/>` : ''; x += ww; return s; }).join('');
+  return `<svg viewBox="0 0 ${w} 12" width="${w}" height="12" class="stack" aria-hidden="true">${parts}</svg>`;
+}
+
+function headline(t: string, rows: Row[], place: string) {
+  const { ranked, n } = sectorSummary(rows);
+  if (!ranked.length) return `${place} has ${rows.length} context indicator${rows.length === 1 ? '' : 's'} in ${t.toLowerCase()} but none that can be ranked against peers.`;
+  const worst = ranked.filter(r => r.b === 'b').sort((a, b) => b.sg!.share - a.sg!.share);
+  const best = ranked.filter(r => r.b === 'g').sort((a, b) => a.sg!.share - b.sg!.share);
+  let s = `${n.b} of ${ranked.length} ranked indicators are in the worst fifth of peers and ${n.g} in the best fifth.`;
+  if (worst.length) s += ` The largest gap${worst.length > 1 ? 's are' : ' is'} ${worst.slice(0, 2).map(r => r.i.label.toLowerCase() + ' (' + fmtU(r.v, r.i.unit) + ')').join(' and ')}.`;
+  else if (n.w) s += ` No indicator is in the worst fifth, but ${n.w} sit below most peers.`;
+  if (best.length) s += ` A strength to build on: ${best[0].i.label.toLowerCase()} (${fmtU(best[0].v, best[0].i.unit)}).`;
+  return s;
+}
+
+function indicatorTable(rows: Row[], blockMode: boolean) {
+  const groups = new Map<string, Row[]>();
+  for (const r of rows) { const g = r.i.group || 'Other'; (groups.get(g) || groups.set(g, []).get(g)!).push(r); }
+  let h = `<table class="itab"><thead><tr><th>Indicator</th><th class="num">Value</th><th class="num">Change</th><th class="num">State median</th><th class="num">India median</th><th>Position among peers <small>(worse ← → better)</small></th><th>Rank</th></tr></thead><tbody>`;
+  for (const [g, rs] of groups) {
+    h += `<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`;
+    for (const r of rs) {
+      h += `<tr><td><b>${esc(r.i.label)}</b><small>${esc(ylab(r.y, r.i.id))} · ${esc(r.i.unit)}${blockMode && r.viaDistrict ? ' · district figure' : ''}</small></td>
+        <td class="num v">${fmtU(r.v, r.i.unit)}</td><td class="num">${change(r)}</td>
+        <td class="num">${fmtU(r.stMed, r.i.unit)}</td><td class="num">${fmtU(r.inMed, r.i.unit)}</td>
+        <td>${strip(r)}<small class="pos">${esc(posTxt(r))}</small></td><td>${chipB(r.b)}</td></tr>`;
+    }
+  }
+  return h + '</tbody></table>';
+}
+
+function sourcesLine(ids: string[]) {
+  const names = ids.map(id => S.sources.find(s => s.source_id === id && s.status === 'in_site') || S.sources.find(s => s.source_id === id)).filter(Boolean)
+    .map(s => `${s!.name} (${s!.publisher}, ${s!.years})`);
+  return names.length ? `<p class="src"><b>Sources:</b> ${names.map(esc).join('; ')}. Full references in the Data sources section.</p>` : '';
+}
+
+const PAI_THEMES = ['Poverty-free and better livelihoods', 'Healthy', 'Child-friendly', 'Water-sufficient', 'Clean and green', 'Self-sufficient infrastructure', 'Socially just and secure', 'Good governance', 'Women-friendly'];
+const PAI_GRADES: [number, string, string][] = [[90, 'Achiever', '#1f6f8b'], [75, 'Front Runner', '#7fb7c7'], [60, 'Performer', '#d8cfb8'], [40, 'Aspirant', '#e39a6a'], [0, 'Beginner', '#b8452f']];
+const pgrade = (v: number) => PAI_GRADES.find(g => v >= g[0])!;
+
+/** Panchayat section: PAI theme bars against state and India, grade mix, best and weakest GPs, and the chosen GP. */
+async function paiSection(pid: string, gp?: string) {
+  let ix: any; try { ix = await getJSON('pai/index.json'); } catch { return ''; }
+  const did = pid.split('-').slice(0, 2).join('-');
+  const ds = ix.districts.filter((d: any) => d.pc11 === did); if (!ds.length) return '';
+  const ys = Object.keys(ix.years).sort(); const yr = ys[ys.length - 1]; const yi = ys.indexOf(yr);
+  let out = '';
+  for (const d of ds) {
+    const a = d.avg?.[yr]; if (!a) continue;
+    const sa = ix.states[d.s]?.avg?.[yr]; const ia = ix.india?.[yr];
+    let file: any = null; try { file = await getJSON(`pai/d_${d.lgd}.json`); } catch { /* ignore */ }
+    const W = 520, rowH = 22, m = { l: 190, r: 40 }, H = rowH * 9 + 22;
+    const x = d3.scaleLinear().domain([0, 100]).range([m.l, W - m.r]);
+    let bars = [0, 25, 50, 75, 100].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H - 18}" stroke="${C.line}"/><text x="${x(t)}" y="${H - 5}" text-anchor="middle">${t}</text>`).join('');
+    PAI_THEMES.forEach((t, k) => {
+      const yy = k * rowH + 4; const v = a[k + 1];
+      bars += `<text x="${m.l - 8}" y="${yy + 12}" text-anchor="end" class="lab2">${esc(t)}</text><rect x="${x(0)}" y="${yy + 2}" width="${x(v) - x(0)}" height="13" rx="2" fill="${pgrade(v)[2]}"/>`
+        + `<text x="${x(v) + 4}" y="${yy + 12.5}" class="lab">${fmt(v)}</text>`
+        + (sa ? `<path d="M${x(sa[k + 1]) - 4} ${yy} h8 l-4 5z" fill="${C.state}"/>` : '')
+        + (ia ? `<line x1="${x(ia[k + 1])}" x2="${x(ia[k + 1])}" y1="${yy}" y2="${yy + 17}" stroke="${C.ink}" stroke-width="1.5"/>` : '');
+    });
+    // grade mix and GP lists
+    let gradeHtml = '', gpHtml = '', gpCard = '';
+    if (file) {
+      const gps = (file.gps as any[]).map(g => ({ code: g[0], n: g[1], b: file.blocks[g[2]] || '', s: g[3 + yi] as number[] | null })).filter(g => g.s && g.s[0] != null);
+      const cnt = PAI_GRADES.map(gr => gps.filter(g => pgrade(g.s![0])[1] === gr[1]).length); const tot = gps.length;
+      let xx = 0; const gw = 520;
+      gradeHtml = `<svg viewBox="0 0 ${gw} 18" class="gmix" aria-hidden="true">${[...PAI_GRADES].reverse().map((gr, k) => { const c = cnt[PAI_GRADES.length - 1 - k]; const ww = tot ? (c / tot) * gw : 0; const s = ww ? `<rect x="${xx}" y="0" width="${ww}" height="18" fill="${gr[2]}"/>` : ''; xx += ww; return s; }).join('')}</svg>
+        <div class="key">${[...PAI_GRADES].reverse().map((gr, k) => `<span><i style="background:${gr[2]}"></i>${gr[1]}: ${cnt[PAI_GRADES.length - 1 - k]}</span>`).join('')}</div>`;
+      const sorted = [...gps].sort((p, q) => q.s![0] - p.s![0]);
+      const li = (g: any) => `<li><b>${esc(g.n)}</b> <span class="muted">${esc(g.b)}</span><span class="num">${fmt(g.s[0])}</span></li>`;
+      gpHtml = `<div class="two"><div><h4>Highest-scoring gram panchayats</h4><ol class="gpl">${sorted.slice(0, 5).map(li).join('')}</ol></div><div><h4>Lowest-scoring gram panchayats</h4><ol class="gpl">${sorted.slice(-5).reverse().map(li).join('')}</ol></div></div>`;
+      const sel = gp ? gps.find(g => g.code === gp) : null;
+      if (sel) {
+        gpCard = `<div class="gpcard"><h4>Focus: ${esc(sel.n)} gram panchayat <span class="muted">(${esc(sel.b)} block, LGD ${esc(sel.code)})</span></h4>
+          <p>Score <b>${fmt(sel.s![0])}</b>, grade <b>${pgrade(sel.s![0])[1]}</b>, rank ${sorted.indexOf(sel) + 1} of ${sorted.length} in ${esc(d.n)}. District average ${fmt(a[0])}.</p>
+          <table class="itab small"><thead><tr><th>Theme</th><th class="num">GP</th><th class="num">District average</th><th class="num">Gap</th></tr></thead><tbody>${PAI_THEMES.map((t, k) => {
+            const gv = sel.s![k + 1]; const dv = a[k + 1]; const df = gv - dv;
+            return `<tr><td>${esc(t)}</td><td class="num v">${fmt(gv)}</td><td class="num">${fmt(dv)}</td><td class="num"><span class="ch ${df >= 0 ? 'up' : 'down'}">${df >= 0 ? '+' : ''}${fmt(df)}</span></td></tr>`;
+          }).join('')}</tbody></table></div>`;
+      }
+    }
+    out += `<div class="paiblock"><h3>${esc(d.n)} (today's district) · ${esc(ix.years[yr])}</h3>
+      <div class="tiles4"><div><b>${a[12].toLocaleString('en-IN')}</b><span>gram panchayats scored</span></div><div><b>${fmt(a[0])}</b><span>average PAI score (0-100)${sa ? `; ${esc(ix.states[d.s].n)} ${fmt(sa[0])}` : ''}</span></div>
+      <div><b>${fmt(a[10])}%</b><span>score 75+ (Front Runner or Achiever)</span></div><div><b>${fmt(a[11])}%</b><span>score below 60 (Aspirant or Beginner)</span></div></div>
+      <figure class="paibars"><figcaption><b>Average score on the nine themes</b><span>Bar: this district · <i class="tri" style="color:${C.state}">▼</i> state average · <i class="tick"></i> India average</span></figcaption><svg viewBox="0 0 ${W} ${H}">${bars}</svg></figure>
+      ${gradeHtml ? `<h4>Gram panchayats by grade</h4>${gradeHtml}` : ''}${gpHtml}${gpCard}</div>`;
+  }
+  return out;
+}
+
+function lifeCycle(pid: string, inds: Set<string>) {
+  const fw = FRAMEWORKS.find(f => f.id === 'lifecycle'); if (!fw?.stages) return '';
+  return `<div class="life">${fw.stages.map(st => {
+    const rs = st.inds.filter(i => S.meta.indicators.some(x => x.id === i)).map(i => rowFor(IND(i), pid)).filter((r): r is Row => !!r && !!r.sg);
+    const worst = rs.sort((a, b) => b.sg!.share - a.sg!.share)[0];
+    const b: Band = worst ? worst.b : 'x';
+    return `<div class="stage ${b}"><span class="sn">${esc(st.name)}</span>${worst ? `<b>${chipB(b)}</b><span>Weakest: ${esc(worst.i.label)} (${fmtU(worst.v, worst.i.unit)}, ${esc(ylab(worst.y, worst.i.id))})</span>` : '<span class="muted">No indicator yet</span>'}</div>`;
+  }).join('')}</div>`;
+}
+
+function solutions(gaps: Row[]) {
+  const withProg = gaps.filter(r => SCH[r.i.id]?.length);
+  if (!withProg.length) return '<p>No gap in the selected indicators is linked to a central programme yet.</p>';
+  const byProg = new Map<string, Row[]>();
+  for (const r of withProg) for (const p of SCH[r.i.id]) (byProg.get(p) || byProg.set(p, []).get(p)!).push(r);
+  const progs = [...byProg].sort((a, b) => b[1].length - a[1].length || Math.max(...b[1].map(r => r.sg!.share)) - Math.max(...a[1].map(r => r.sg!.share)));
+  return `<table class="itab sol"><thead><tr><th>Priority gap</th><th class="num">Value</th><th>Rank</th><th>Central programmes to review</th></tr></thead><tbody>${withProg.slice(0, 14).map(r =>
+    `<tr><td><b>${esc(r.i.label)}</b><small>${esc(r.i.theme)} · ${esc(ylab(r.y, r.i.id))}</small></td><td class="num v">${fmtU(r.v, r.i.unit)}</td><td>${chipB(r.b)}</td><td>${SCH[r.i.id].map(p => `<span class="prog">${esc(p)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>
+    <h4>Programmes that address more than one gap</h4>
+    <div class="progs">${progs.filter(p => p[1].length > 1).slice(0, 8).map(([p, rs]) => `<div><b>${esc(p)}</b><span>${rs.map(r => esc(r.i.label)).join(' · ')}</span></div>`).join('') || '<p class="muted">Each programme here addresses a single gap.</p>'}</div>`;
+}
+
+function sourcesSection(ids: string[], pid: string) {
+  const did = pid.split('-').slice(0, 2).join('-'); const pdf = S.meta.districts[did]?.pdf;
+  const rows = ids.map(id => S.sources.find(s => s.source_id === id && s.status === 'in_site') || S.sources.find(s => s.source_id === id)).filter(Boolean);
+  const geo = ['boundaries', 'lgd'].map(id => S.sources.find(s => s.source_id === id)).filter(Boolean);
+  const all = [...rows, ...geo];
+  return `<ol class="refs">${all.map(s => `<li><b>${esc(s!.name)}</b>. ${esc(s!.publisher)}. ${esc(s!.years)}. <a href="${esc(s!.original_url)}">${esc(s!.original_url)}</a>${s!.via ? ` (accessed via ${esc(s!.via)}${s!.via_url ? `, <a href="${esc(s!.via_url)}">${esc(s!.via_url)}</a>` : ''})` : ''}. Licence: ${esc(s!.licence || 'see source')}.${s!.download_date ? ` Downloaded ${esc(s!.download_date)}.` : ''}</li>`).join('')}
+    ${pdf && ids.includes('nfhs') ? `<li><b>NFHS-5 district fact sheet for ${esc(nameOf(did))}</b> (the original document behind every NFHS figure in this report): <a href="${esc(pdf)}">${esc(pdf)}</a>.</li>` : ''}
+    <li><b>Harmonised boundaries and long-run series</b>: SHRUG 2.2, Development Data Lab, used to map Census and Economic Census figures to 2011 units. <a href="https://www.devdatalab.org/shrug_download/">https://www.devdatalab.org/shrug_download/</a>.</li></ol>`;
+}
+
+// ---------- the report ----------
+export async function buildReport(o: ReportOpts) {
+  const pid = o.pid; const isBlock = levelOf(pid) === 's'; const did = pid.split('-').slice(0, 2).join('-');
+  const place = nameOf(pid); const state = stateName(pid);
+  const by = buildRows(o);
+  const all = [...by.values()].flat();
+  const gaps = all.filter(r => r.sg && r.sg.share >= 0.6).sort((a, b) => b.sg!.share - a.sg!.share);
+  const strengths = all.filter(r => r.sg && r.sg.share <= 0.2).sort((a, b) => a.sg!.share - b.sg!.share);
+  const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const ctx = (id: string) => { const I = S.meta.indicators.find(i => i.id === id); if (!I) return null; const r = rowFor(I, pid); return r; };
+  const popR = ctx('pop'), urbR = ctx('urban'), scR = ctx('sc'), stR = ctx('st'), sexR = ctx('sexr');
+  const map = await locator(pid);
+  const srcUsed = [...new Set([...srcIds(all), 'pca'])];
+  const reportUrl = location.origin + url('report/') + location.search;
+  let n = 0; const sec = (t: string) => `<span class="secno">${String(++n).padStart(2, '0')}</span>${esc(t)}`;
+
+  // Cover
+  let h = `<section class="rpage cover">
+    <div class="cv-top"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#16708f"/><path d="M8.5 30V10l7.5 9.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 30V10L24 19.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="27.5" r="3.4" fill="#e3a72f"/></svg><span><span>MapThe<em>Gap</em></span><small>Decisions with data</small></span></div><span class="cv-date">${esc(today)}</span></div>
+    <div class="cv-main"><div><p class="eyebrow">${isBlock ? 'Block' : 'District'} Diagnostic Report</p><h1>${esc(place)}</h1>
+      <p class="cv-sub">${isBlock ? esc(nameOf(did)) + ' district, ' : ''}${esc(state)}</p>
+      <p class="cv-scope">Sectors: ${o.sectors.map(esc).join(' · ')}</p>
+      ${o.gp ? `<p class="cv-scope">Gram panchayat focus: ${o.gpName ? esc(o.gpName) + ', ' : ''}LGD ${esc(o.gp)}</p>` : ''}</div>${map}</div>
+    <div class="cv-facts">
+      ${popR ? `<div><b>${fmt(popR.v, 'people')}</b><span>people (Census ${esc(popR.y)})</span></div>` : ''}
+      ${urbR ? `<div><b>${fmtU(urbR.v, '%')}</b><span>live in towns (${esc(urbR.y)})</span></div>` : ''}
+      ${scR ? `<div><b>${fmtU(scR.v, '%')}</b><span>Scheduled Castes</span></div>` : ''}
+      ${stR ? `<div><b>${fmtU(stR.v, '%')}</b><span>Scheduled Tribes</span></div>` : ''}
+      ${sexR ? `<div><b>${fmt(sexR.v)}</b><span>women per 1,000 men</span></div>` : ''}
+    </div>
+    <div class="cv-foot"><p><b>${all.length}</b> indicators · <b>${gaps.length}</b> gaps flagged · <b>${strengths.length}</b> strengths · <b>${srcUsed.length}</b> official sources</p>
+      <p class="fine">Built from published government data. Every figure is cited in the Data sources section. Figures use Census 2011 boundaries. Live version: ${esc(location.origin + url('report/') + '?place=' + pid)}</p></div>
+  </section>`;
+
+  // Summary
+  const scoreRows = o.sectors.map(t => { const rs = by.get(t) || []; const { ranked, n: c } = sectorSummary(rs); return { t, rs, ranked, c }; });
+  h += `<section class="rpage"><h2>${sec('Summary')}</h2>
+    <p class="lead">${esc(place)} is compared with all ${isBlock ? 'blocks in ' + esc(state) : 'districts in India'} on each indicator, using the latest year available. An indicator is a <b>gap</b> when at least 60% of peers do better, and in the <b>worst fifth</b> when 80% do. A <b>strength</b> is in the best fifth.</p>
+    <h3>Sector scorecard</h3>
+    <table class="itab score"><thead><tr><th>Sector</th><th class="num">Indicators</th><th class="num">Worst fifth</th><th class="num">Below most</th><th class="num">Middle</th><th class="num">Best fifth</th><th>Mix</th></tr></thead><tbody>
+    ${scoreRows.map(s => `<tr><td><b>${esc(s.t)}</b></td><td class="num">${s.rs.length}</td><td class="num bad">${s.c.b}</td><td class="num warn">${s.c.w}</td><td class="num">${s.c.n}</td><td class="num good">${s.c.g}</td><td>${stackBar(s.c, s.ranked.length)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="two"><div class="flags bad"><h3>Top priority flags</h3>${gaps.slice(0, 6).map(r => `<div class="flag"><span class="dot" style="background:${BAND_COL[r.b]}"></span><div><b>${esc(r.i.label)}</b><span>${fmtU(r.v, r.i.unit)} (${esc(ylab(r.y, r.i.id))}) · ${esc(r.i.theme)} · ${esc(posTxt(r))}</span></div></div>`).join('') || '<p class="muted">No indicator is in the bottom two-fifths of peers.</p>'}</div>
+    <div class="flags good"><h3>Strengths to build on</h3>${strengths.slice(0, 6).map(r => `<div class="flag"><span class="dot" style="background:${C.good}"></span><div><b>${esc(r.i.label)}</b><span>${fmtU(r.v, r.i.unit)} (${esc(ylab(r.y, r.i.id))}) · ${esc(r.i.theme)} · ${esc(posTxt(r))}</span></div></div>`).join('') || '<p class="muted">No indicator is in the best fifth of peers.</p>'}</div></div>
+    <div class="howto"><h4>How to read the charts</h4><p>${strip({ i: { id: 'demo', dir: 1 } as Ind, v: 62, lo: 30, hi: 90, stMed: 55, inMed: 58, b: 'w' } as Row, 150)} The bar spans the middle 90% of peers, from worse (left) to better (right) for every indicator. <b style="color:${C.state}">▼</b> state median, <b>|</b> India median, ● this place, coloured by its rank. Change compares the latest round with the earliest one shown; green is an improvement.</p></div>
+  </section>`;
+
+  // Sector sections
+  for (const t of o.sectors) {
+    const rs = by.get(t) || [];
+    if (t === 'Panchayats') {
+      const p = await paiSection(pid, o.gp);
+      h += `<section class="rpage"><h2>${sec('Panchayats')}</h2><p class="lead">${esc(headline(t, rs, place))} Scores come from the Panchayat Advancement Index of the Ministry of Panchayati Raj, the only source used at gram panchayat level.</p>
+        ${rs.length ? indicatorTable(rs, isBlock) : ''}${p || '<p class="muted">No Panchayat Advancement Index scores are matched to this place.</p>'}${sourcesLine(['pai'])}</section>`;
+      continue;
+    }
+    if (!rs.length) { h += `<section class="rpage"><h2>${sec(t)}</h2><p class="muted">No selected indicator has data for this place.</p></section>`; continue; }
+    let trends = '';
+    if (o.parts.trends) {
+      const cand = rs.filter(r => r.first).sort((a, b) => (b.sg?.share ?? -1) - (a.sg?.share ?? -1));
+      const pick = [...cand.filter(r => Object.keys(seriesLen(r)).length >= 3), ...cand].filter((r, k, a) => a.findIndex(z => z.i.id === r.i.id) === k).slice(0, 4);
+      const charts = pick.map(r => trendChart(r.i.id, pid)).filter(Boolean);
+      if (charts.length) trends = `<h3>Trends</h3><div class="trends">${charts.join('')}</div>`;
+    }
+    h += `<section class="rpage"><h2>${sec(t)}</h2><p class="lead">${esc(headline(t, rs, place))}</p>${indicatorTable(rs, isBlock)}${trends}${sourcesLine(srcIds(rs))}</section>`;
+  }
+
+  // Frameworks
+  if (o.parts.frameworks) {
+    const planned = FRAMEWORKS.filter(f => f.status === 'planned');
+    h += `<section class="rpage"><h2>${sec('Framework findings')}</h2>
+      <h3>Life-cycle view</h3><p class="lead">Indicators ordered from before birth to working age. Each stage takes the colour of its weakest indicator, showing where in life people here start to fall behind their peers.</p>${lifeCycle(pid, o.inds)}
+      <h3>Peer gaps by sector</h3><div class="pg">${o.sectors.map(t => { const g = (by.get(t) || []).filter(r => r.sg && r.sg.share >= 0.6); return `<div><b>${esc(t)}</b><span>${g.length ? g.slice(0, 4).map(r => esc(r.i.label)).join(' · ') : 'No gap'}</span></div>`; }).join('')}</div>
+      ${planned.length ? `<div class="howto"><h4>More frameworks</h4><p>${planned.map(f => esc(f.name)).join('; ')}. These are being added to the Frameworks page and will appear in this section once released, each with its rule and the data behind every flag.</p></div>` : ''}
+      <p class="src">A flag is a signal for local inquiry, not a verdict on causes. Small differences between places can be survey noise.</p></section>`;
+  }
+
+  // Solutions
+  if (o.parts.solutions) {
+    h += `<section class="rpage"><h2>${sec('Recommended solutions')}</h2><p class="lead">Central government programmes linked to each gap, worst first. Use them as a starting list for discussion with the district administration: check state schemes, the District Plan and current coverage before committing resources.</p>${solutions(gaps)}
+      <p class="src">Programme links: MapTheGap mapping of indicators to central schemes. Evidence on what works for each programme will be added to the Solutions library.</p></section>`;
+  }
+
+  // Sources and method
+  h += `<section class="rpage"><h2>${sec('Data sources and method')}</h2>
+    <h3>Sources</h3>${sourcesSection(srcUsed, pid)}
+    <h3>Method</h3><ul class="meth"><li>${isBlock ? 'Blocks are ranked against the other blocks of their state. Indicators published only for districts show the district figure, marked "district figure".' : 'Districts are ranked against all districts in India.'} Each indicator uses the latest year available for this place, and peers are compared on that same year.</li>
+      <li>Worst fifth: 80% or more of peers do better. Below most: 60% to 80%. Best fifth: 20% or fewer do better. State and India medians are the middle values across districts${isBlock ? ' (state median: across blocks)' : ''} for that year.</li>
+      <li>Census, Economic Census and village data are mapped to Census 2011 boundaries with SHRUG 2.2. NFHS figures come from the district fact sheets and are matched to 2011 districts; newer districts may share a figure with their parent.</li>
+      <li>NFHS figures are survey estimates with sampling error, which is larger for small districts. Treat small differences with care.</li></ul>
+    <h3>How to cite this report</h3><p class="cite">MapTheGap (${new Date().getFullYear()}). ${isBlock ? 'Block' : 'District'} Diagnostic Report: ${esc(place)}, ${esc(state)}. ${esc(reportUrl)} (generated ${esc(today)}).</p>
+    <p class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. MapTheGap and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use. Data licence: CC BY-NC-SA 4.0.</p>
+    <p class="fine">Online profile: ${esc(location.origin + placeUrl(pid))}</p></section>`;
+  return h;
+}
+function seriesLen(r: Row) {
+  const u = r.pid; return (levelOf(u) === 'd' ? S.dd[r.i.id]?.[u] : S.sub[u.slice(0, 2)]?.[r.i.id]?.[u]) || {};
+}
+
+export { THEMES, parentOf };

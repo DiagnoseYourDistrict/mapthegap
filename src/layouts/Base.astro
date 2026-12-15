@@ -4,7 +4,7 @@ interface Props { title: string; description?: string; active?: string; search?:
 const { title, description = 'MapTheGap: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p: string) => base + p;
-const NAV: [string, string][] = [['', 'Home'], ['explore/', 'Explore'], ['panchayats/', 'Panchayats'], ['compare/', 'Compare'], ['trends/', 'Trends'], ['frameworks/', 'Frameworks'], ['solutions/', 'Solutions'], ['data/', 'Data']];
+const NAV: [string, string][] = [['', 'Home'], ['explore/', 'Explore'], ['panchayats/', 'Panchayats'], ['compare/', 'Compare'], ['trends/', 'Trends'], ['frameworks/', 'Frameworks'], ['solutions/', 'Solutions'], ['report/', 'Report'], ['data/', 'Data']];
 const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
 ---
 <!doctype html>
