@@ -11,36 +11,47 @@ const span = `${Math.min(...years)}–${Math.max(...years)}`;
 const SECTORS: [string, string][] = [['Education', 'Education'], ['Health', 'Health'], ['Nutrition', 'Nutrition'], ['Panchayats', 'Panchayats'], ['Jobs and livelihoods', 'Jobs'], ['Industry and enterprise', 'Industry'], ['Agriculture and livestock', 'Agriculture'], ['Infrastructure', 'Infrastructure']];
 ---
 <Base title="MapTheGap India" search={false}>
-  <div class="intro" slot="head"><div class="wrap">
-    <div>
-      <h1>Where is your district falling behind?</h1>
-      <div class="search big" style="max-width:560px;margin:0 0 14px"><label for="q" class="sr">Type a district or block</label><input id="q" type="search" placeholder="Type a district or block, e.g. Ranchi" autocomplete="off"></div>
-      <div class="pills" role="group" aria-label="Compare by sector">{SECTORS.map(([v, l]) => <a href={`${base}compare/?sector=${encodeURIComponent(v)}`}>{l}</a>)}</div>
-      <p class="lede">Official data · 30 years · Free</p>
+  <section class="hero" slot="head" aria-labelledby="hero-h">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Official data · 30 years · Free</p>
+        <h1 id="hero-h">Where is your district falling behind?</h1>
+        <div class="search hero-search"><label for="q" class="sr">Search your district or block</label><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search your district or block" autocomplete="off"></div>
+        <p class="hero-hint">Try <a href={`${base}district/20-364/`}>Ranchi</a>, <a href={`${base}district/10-230/`}>Patna</a> or <a href={`${base}district/22-410/`}>Raipur</a> · Looking for a gram panchayat? <a href={`${base}panchayats/`}>Open Panchayats</a></p>
+        <a class="hero-cta" href={`${base}compare/`}>Compare places side by side <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="hero-map">
+        <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map of India by district, shaded by female literacy. Click a district to open its profile."></svg>
+        <figcaption class="hero-key">
+          <span><b>Female literacy by district</b> · Census 2011 · click a district to open its profile</span>
+          <div class="legend" id="legend"></div>
+        </figcaption>
+      </figure>
     </div>
-    <div class="figs" aria-label="Coverage">
-      <div class="fig"><b>{nDistricts}</b><span>districts</span></div>
-      <div class="fig"><b>{nBlocks.toLocaleString('en-IN')}</b><span>blocks</span></div>
-      <div class="fig"><b>{nInds}</b><span>indicators</span></div>
-      <div class="fig"><b>{span}</b><span>years</span></div>
-    </div>
-  </div></div>
+  </section>
+
+  <section class="coverage">
+    <dl class="hero-figs" aria-label="Coverage">
+      <div><dt>districts</dt><dd>{nDistricts}</dd></div>
+      <div><dt>blocks</dt><dd>{nBlocks.toLocaleString('en-IN')}</dd></div>
+      <div><dt>indicators</dt><dd>{nInds}</dd></div>
+      <div><dt>years</dt><dd>{span}</dd></div>
+    </dl>
+    <div id="cite-map"></div>
+  </section>
 
   <section>
-    <div class="sechead"><h2>India at a glance</h2><p>Female literacy by district (Census 2011). Click a district to open its profile.</p></div>
-    <div class="top">
-      <div class="mapbox">
-        <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map of India by district"></svg>
-        <div class="legend" id="legend"></div>
-        <div id="cite-map"></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="lbl">Featured stories</div>
-        <a class="card story" href={`${base}district/20-364/`}><span class="k">Place profile</span><h3>Ranchi, Jharkhand</h3><p class="note">Who lives there, what changed since 1991, and where it trails other districts.</p></a>
-        <a class="card story" href={`${base}explore/?view=scatter&x=flit&y=h73`}><span class="k">Explore</span><h3>Do districts where more women read have fewer stunted children?</h3><p class="note">Female literacy (Census 2011) against child stunting (NFHS), for every district with both.</p></a>
-        <a class="card story" href={`${base}trends/?places=10-230,20-364,21-386,22-410&ind=farmw,nfjobs,flit,nl_dmsp`}><span class="k">Trends</span><h3>Four eastern capitals leave the farm</h3><p class="note">Patna, Ranchi, Khordha and Raipur: farm work, non-farm jobs, female literacy and night lights since 1991.</p></a>
-      </div>
+    <div class="sechead"><h2>Featured stories</h2></div>
+    <div class="grid3">
+      <a class="card story" href={`${base}district/20-364/`}><span class="k">Place profile</span><h3>Ranchi, Jharkhand</h3><p class="note">Who lives there, what changed since 1991, and where it trails other districts.</p></a>
+      <a class="card story" href={`${base}explore/?view=scatter&x=flit&y=h73`}><span class="k">Explore</span><h3>Do districts where more women read have fewer stunted children?</h3><p class="note">Female literacy (Census 2011) against child stunting (NFHS), for every district with both.</p></a>
+      <a class="card story" href={`${base}trends/?places=10-230,20-364,21-386,22-410&ind=farmw,nfjobs,flit,nl_dmsp`}><span class="k">Trends</span><h3>Four eastern capitals leave the farm</h3><p class="note">Patna, Ranchi, Khordha and Raipur: farm work, non-farm jobs, female literacy and night lights since 1991.</p></a>
     </div>
+  </section>
+
+  <section>
+    <div class="sechead"><h2>Compare by sector</h2></div>
+    <div class="pills" role="group" aria-label="Compare by sector">{SECTORS.map(([v, l]) => <a href={`${base}compare/?sector=${encodeURIComponent(v)}`}>{l}</a>)}</div>
   </section>
 
   <section>

@@ -1,33 +1,54 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Compare places" active="Compare" description="Compare up to six districts, blocks or gram panchayats side by side on official indicators.">
+<Base title="Compare places" active="Compare" description="Compare up to six districts, blocks or gram panchayats on education, health, nutrition, livelihoods and women and girls: on a map, side by side, or over time.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Compare</h1>
-    <p>Up to six districts, blocks or gram panchayats side by side. The profile shows where each place stands among its peers on every indicator; the cards show how each one moved over time, or where it sits among all its peers when there is only one year.</p>
+    <p>Pick a sector, choose how to see it, then add up to six districts, blocks or gram panchayats.</p>
   </div></div>
-  <div class="toolbar cmp-level">
-    <span class="lbl" id="lvl-l">Compare</span>
-    <div class="seg" id="lvl" role="group" aria-labelledby="lvl-l">
-      <button type="button" data-l="d" aria-pressed="true">Districts</button><button type="button" data-l="s" aria-pressed="false">Blocks</button><button type="button" data-l="gp" aria-pressed="false">Panchayats</button>
+  <div class="cmp-steps">
+    <div class="cstep">
+      <span class="sn" aria-hidden="true">1</span><span class="lbl" id="sec-l">Sector</span>
+      <div class="ctabs" id="ctabs" role="tablist" aria-labelledby="sec-l"></div>
+      <label class="sr" for="more">More sectors</label><select id="more" class="cmp-in more-sel"></select>
     </div>
-    <span class="note" id="lvl-note"></span>
+    <div class="cstep">
+      <span class="sn" aria-hidden="true">2</span><span class="lbl" id="view-l">View</span>
+      <div class="seg vseg" id="view" role="group" aria-labelledby="view-l">
+        <button type="button" data-v="map" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20"/></svg>Map</button><button type="button" data-v="data" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Data</button><button type="button" data-v="trends" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</button>
+      </div>
+      <span class="note" id="view-note"></span>
+    </div>
+    <div class="cstep">
+      <span class="sn" aria-hidden="true">3</span><span class="lbl" id="lvl-l">Places</span>
+      <div class="seg" id="lvl" role="group" aria-labelledby="lvl-l">
+        <button type="button" data-l="d" aria-pressed="true">Districts</button><button type="button" data-l="s" aria-pressed="false">Blocks</button><button type="button" data-l="gp" aria-pressed="false">Panchayats</button>
+      </div>
+      <span class="note" id="lvl-note"></span>
+    </div>
   </div>
   <section id="compare" style="margin-top:4px">
     <div class="tray"><div id="tray" class="tray"></div>
       <div class="search" style="min-width:260px"><label for="addp" class="sr" id="addp-l">Add a district</label><input id="addp" type="search" placeholder="+ Add a district" autocomplete="off" class="cmp-in"></div>
     </div>
     <div id="peers" class="tray"></div>
-    <div class="ctabs" id="ctabs" role="tablist" aria-label="Sector"></div>
-    <article class="card ladder-card" id="ladder-card">
-      <h3>Profile at a glance</h3>
-      <p class="note" id="ladder-lead"></p>
-      <div class="ladder-wrap" id="ladder"></div>
-      <div id="cite-ladder"></div>
-    </article>
-    <div class="ccards" id="ccards"></div>
-    <div id="cite-cards"></div>
-    <details class="full" id="full"><summary>All indicators</summary><div class="tablewrap"><table id="ctable"></table></div><div id="cite-table"></div></details>
+    <div class="cview" id="v-data">
+      <article class="card ladder-card" id="ladder-card">
+        <h3>Profile at a glance</h3>
+        <p class="note" id="ladder-lead"></p>
+        <div class="ladder-wrap" id="ladder"></div>
+        <div id="cite-ladder"></div>
+      </article>
+      <div class="ccards" id="ccards"></div>
+      <div id="cite-cards"></div>
+      <details class="full" id="full"><summary>All indicators</summary><div class="tablewrap"><table id="ctable"></table></div><div id="cite-table"></div></details>
+    </div>
+    <div class="cview" id="v-trends" hidden>
+      <p class="note" id="tr-lead"></p>
+      <div class="trgrid" id="trgrid"></div>
+      <p class="note" id="tr-one"></p>
+      <div id="cite-trends"></div>
+    </div>
   </section>
 
   <section id="gpcmp" hidden style="margin-top:4px">
@@ -39,14 +60,73 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="tray"><div id="gp-tray" class="tray"></div></div>
     <div id="gp-peers" class="tray"></div>
-    <div class="ccards" id="gp-cards"></div>
-    <div id="cite-gpcards"></div>
-    <div class="card"><h3>Progress between the two rounds</h3><p class="note">PAI score in 2022-23 and 2023-24, with the change. Each panchayat is shown against its block, district and state averages.</p><div class="tablewrap"><table id="gp-prog"></table></div><div id="cite-gpprog"></div></div>
+    <div class="cview" id="gv-data">
+      <div class="card"><h3 id="gp-score-h">Scores side by side</h3><p class="note" id="gp-score-lead"></p><div class="tablewrap"><table id="gp-score"></table></div><div id="cite-gpscore"></div></div>
+      <div class="card"><h3>Progress between the two rounds</h3><p class="note">PAI score in 2022-23 and 2023-24, with the change. Each panchayat is shown against its block, district and state averages.</p><div class="tablewrap"><table id="gp-prog"></table></div><div id="cite-gpprog"></div></div>
+    </div>
+    <div class="cview" id="gv-trends" hidden>
+      <div class="ccards" id="gp-cards"></div>
+      <div id="cite-gpcards"></div>
+    </div>
     <p class="note">Gram panchayat scores come from the Panchayat Advancement Index (Ministry of Panchayati Raj, <a href="https://pai.gov.in" target="_blank" rel="noopener">pai.gov.in</a>), the only source used at this level. A dash means the panchayat was not scored or not validated that year. <a id="gp-more" href="">See every panchayat in this district</a>.</p>
+  </section>
+
+  <section class="cview" id="v-map" hidden>
+    <article class="card mapcard">
+      <div class="mapctl">
+        <div class="ctl"><label for="map-ind">Indicator</label><select id="map-ind" class="cmp-in"></select></div>
+        <p class="note" id="map-lead"></p>
+      </div>
+      <div class="mapgrid">
+        <svg id="cmap" class="cmap" viewBox="0 0 600 600" role="img" aria-label="Map of the selected indicator"></svg>
+        <aside class="mapside">
+          <div class="lbl">Your places</div>
+          <ol class="mlist" id="mlist"></ol>
+          <div class="legend" id="cmap-legend"></div>
+        </aside>
+      </div>
+      <div id="cite-map"></div>
+    </article>
   </section>
 </Base>
 
 <style is:global>
+  .cmp-steps{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;margin:0 0 14px}
+  .cstep{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+  .cstep+.cstep{border-top:1px solid var(--line);padding-top:12px}
+  .cstep .sn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 12px/1 var(--f-body);flex:none}
+  .cstep>.lbl{min-width:58px}
+  .cstep .ctabs{flex:0 1 auto;min-width:0;flex-wrap:wrap;overflow:visible}
+  .cmp-steps{margin-bottom:-24px!important}
+  .ctabs button[disabled]{opacity:.45;cursor:not-allowed}
+  .more-sel{width:auto!important;border-radius:999px!important;padding:7px 12px!important;font-weight:600!important}
+  .more-sel.on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+  .vseg button{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-weight:600}
+  .vseg svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .cview{display:flex;flex-direction:column;gap:14px} .cview[hidden]{display:none}
+  .trgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media (max-width:860px){.trgrid{grid-template-columns:1fr}}
+  .tcard{gap:8px} .tcard h3{margin:0}
+  .tcard .kchart svg{width:100%;height:auto;display:block;font:11px var(--f-body);fill:var(--muted)}
+  .trrows .kb{grid-template-columns:minmax(0,1fr) auto minmax(0,1.3fr)}
+  .trrows .kd{font-size:12.5px;text-align:right}
+  .mapcard{display:flex;flex-direction:column;gap:12px}
+  .mapctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end}
+  .mapctl .ctl{display:flex;flex-direction:column;gap:4px} .mapctl select{max-width:min(460px,100%)!important}
+  .mapctl p{margin:0;flex:1 1 320px}
+  .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+  @media (max-width:860px){.mapgrid{grid-template-columns:1fr}}
+  .cmap{width:100%;height:auto;aspect-ratio:1/1;max-height:72vh;display:block}
+  .cmap path{stroke:var(--surface);stroke-width:.5;cursor:pointer;vector-effect:non-scaling-stroke}
+  .cmap path.unit:hover{stroke:var(--ink);stroke-width:1.5}
+  .cmap path.unit.hl{stroke-width:2.6}
+  .cmap path.sborder{fill:none;stroke:var(--ink);stroke-width:.7;opacity:.5;pointer-events:none}
+  .mapside{display:flex;flex-direction:column;gap:10px}
+  .mapside .legend{flex-direction:column;align-items:flex-start}
+  .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .mlist li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:14px}
+  .mlist li i{width:12px;height:12px;border-radius:50%}
+  .mlist li .note{grid-column:2/4;font-size:12px}
   .cmp-level{border:0;padding:0;margin:0 0 10px}
   .cmp-in{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;width:100%;background:var(--surface);color:var(--ink)}
   select.cmp-in{width:auto;max-width:240px}
@@ -56,11 +136,12 @@ import Base from '../layouts/Base.astro';
 </style>
 
 <script>
-  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, fmt, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace, getJSON, url, css } from '../lib/core';
+  import * as d3 from 'd3';
+  import { S, THEMES, IND, $, Q, setQ, loadCore, loadGeo, ensureFor, ensureSub, ensureSubGeo, latest, fmtU, fmt, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace, getJSON, url, css, seriesOf, peerMedian, signal, type Ind } from '../lib/core';
   import { attachSearch } from '../lib/search';
   import { similar } from '../lib/engine';
   import { citeBar } from '../lib/share';
-  import { profileLadder, compareSmall, type Place } from '../lib/charts';
+  import { profileLadder, compareSmall, lineChart, lineRows, drawChoropleth, legendHTML, type Place, type Line } from '../lib/charts';
   import { bindTips } from '../lib/fwviz';
 
   const MAX = 6;
@@ -70,14 +151,83 @@ import Base from '../layouts/Base.astro';
     'Agriculture and livestock': ['irrig', 'v_soil'], 'Infrastructure': ['v_piped', 'kutcha'], 'Growth': ['nl_viirs', 'urban'], 'Population': ['pop', 'st'],
   };
   type Level = 'd' | 's' | 'gp';
+  type View = 'map' | 'data' | 'trends';
   const LV: Record<Level, { one: string; many: string; note: string }> = {
-    d: { one: 'district', many: 'districts', note: 'All indicators. Districts are ranked across India.' },
-    s: { one: 'block', many: 'blocks', note: 'Block-level indicators from the Census, Economic Census, SECC and Mission Antyodaya. Blocks are Census 2011 sub-districts.' },
+    d: { one: 'district', many: 'districts', note: 'Districts are ranked across India.' },
+    s: { one: 'block', many: 'blocks', note: 'Blocks are Census 2011 sub-districts, ranked within their state. Block indicators come from the Census, Economic Census, SECC and Mission Antyodaya.' },
     gp: { one: 'gram panchayat', many: 'gram panchayats', note: 'Panchayat Advancement Index score and its nine themes, 2022-23 and 2023-24.' },
   };
-  let level: Level = 'd';
-  let cmp: string[] = []; let ctheme = 'all';
-  const sync = () => setQ({ level: level === 'd' ? '' : level, places: level === 'gp' ? '' : cmp.join(','), sector: level === 'gp' || ctheme === 'all' ? '' : ctheme, gps: level === 'gp' ? gps.map(g => g.d + ':' + g.c).join(',') : '', year: level === 'gp' ? gyear : '' });
+  const VNOTE: Record<View, string> = {
+    map: 'Where each place sits on the map. Click an area to add it.',
+    data: 'Rank the places side by side on every indicator.',
+    trends: 'Is each place improving, or falling behind its peers?',
+  };
+  // Sectors. The first five are the main tabs; the rest sit under "More sectors".
+  // pai lists the Panchayat Advancement Index themes (1-9) that speak to the sector (0 is the overall score).
+  type Sec = { k: string; label: string; theme?: string; ids?: string[]; pai: number[] };
+  const SECS: Sec[] = [
+    { k: 'Education', label: 'Education', theme: 'Education', pai: [3] },
+    { k: 'Health', label: 'Health', theme: 'Health', pai: [2] },
+    { k: 'Nutrition', label: 'Nutrition', theme: 'Nutrition', pai: [2, 3] },
+    { k: 'Livelihoods', label: 'Livelihoods', theme: 'Jobs and livelihoods', pai: [1] },
+    { k: 'Women', label: 'Women & girls', pai: [9],
+      ids: ['flit', 'h1', 'h14', 'h15', 'h16', 'h18', 'h19', 'h33', 'h42', 'h98', 'h78', 'h84', 'h83', 'fwpr', 'shghh', 'femjobs', 'femown', 'csr', 'h4'] },
+  ];
+  const MORE: Sec[] = [
+    { k: 'all', label: 'Overview of all sectors', pai: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+    { k: 'Panchayats', label: 'Panchayats', theme: 'Panchayats', pai: [1, 2, 3, 4, 5, 6, 7, 8, 9] },
+    { k: 'Industry and enterprise', label: 'Industry', theme: 'Industry and enterprise', pai: [1] },
+    { k: 'Agriculture and livestock', label: 'Agriculture', theme: 'Agriculture and livestock', pai: [1, 5] },
+    { k: 'Infrastructure', label: 'Infrastructure', theme: 'Infrastructure', pai: [6, 4] },
+    { k: 'Growth', label: 'Growth', theme: 'Growth', pai: [] },
+    { k: 'Population', label: 'Population', theme: 'Population', pai: [7] },
+  ];
+  const ALLSEC = [...SECS, ...MORE];
+  const OLD: Record<string, string> = { 'Jobs and livelihoods': 'Livelihoods', 'Women and girls': 'Women' };
+  let level: Level = 'd'; let view: View = 'data';
+  let cmp: string[] = []; let ctheme = 'Education'; let mapInd = '';
+  const sec = () => ALLSEC.find(x => x.k === ctheme) || SECS[0];
+  const lvlOk = (i: Ind) => level === 'd' || i.level === 'ds';
+  /** Indicators of a sector at the current level (district PAI themes are added where they fit). */
+  function secInds(x: Sec): Ind[] {
+    if (x.k === 'all') return [];
+    const base = x.ids ? x.ids.map(IND).filter(Boolean) : S.meta.indicators.filter(i => i.theme === x.theme);
+    const extra = x.theme === 'Panchayats' ? [] : x.pai.map(j => IND('pai_t' + j)).filter(i => i && !base.includes(i));
+    return [...base, ...extra].filter(lvlOk);
+  }
+  const themeInds = (t: string) => S.meta.indicators.filter(i => i.theme === t && lvlOk(i));
+  const availThemes = () => THEMES.filter(t => themeInds(t).length);
+  const sync = () => setQ({ level: level === 'd' ? '' : level, view: view === 'data' ? '' : view, places: level === 'gp' ? '' : cmp.join(','), sector: ctheme, ind: view === 'map' ? mapInd : '', gps: level === 'gp' ? gps.map(g => g.d + ':' + g.c).join(',') : '', year: level === 'gp' ? gyear : '' });
+
+  // ---------------- sector and view controls ----------------
+  function renderSectors() {
+    const ok = (x: Sec) => x.k === 'all' || level === 'gp' || secInds(x).length > 0;
+    if (!ok(sec())) ctheme = 'Education';
+    $('#ctabs').innerHTML = SECS.map(x => `<button role="tab" data-v="${x.k}" aria-selected="${x.k === ctheme}"${ok(x) ? '' : ' disabled'}>${esc(x.label)}</button>`).join('');
+    $('#ctabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => chooseSector(b.dataset.v!));
+    const inMore = MORE.some(x => x.k === ctheme);
+    const more = $<HTMLSelectElement>('#more');
+    more.innerHTML = `<option value="">More sectors…</option>` + MORE.filter(ok).map(x => `<option value="${x.k}" ${x.k === ctheme ? 'selected' : ''}>${esc(x.label)}</option>`).join('');
+    more.classList.toggle('on', inMore);
+    more.onchange = () => { if (more.value) chooseSector(more.value); };
+  }
+  function chooseSector(k: string) { ctheme = k; mapInd = ''; track('choose_sector', { sector: k }); sync(); renderAll(); }
+  function setView(v: View, from = 'click') {
+    view = v;
+    $('#view').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    $('#view-note').textContent = VNOTE[v];
+    if (from === 'click') { track('compare_view', { view: v }); sync(); }
+    renderAll();
+  }
+  /** Show the panels for the current level and view, then draw them. */
+  function renderAll() {
+    renderSectors();
+    $('#v-map').hidden = view !== 'map';
+    $('#v-data').hidden = view !== 'data'; $('#v-trends').hidden = view !== 'trends';
+    $('#gv-data').hidden = view !== 'data'; $('#gv-trends').hidden = view !== 'trends';
+    if (level === 'gp') { if (PX) gpRender(); } else render();
+    if (view === 'map') renderMap();
+  }
 
   // ---------------- level switch ----------------
   function setLevel(l: Level, from = 'click') {
@@ -86,11 +236,11 @@ import Base from '../layouts/Base.astro';
     $('#lvl-note').textContent = LV[l].note;
     $('#compare').hidden = l === 'gp'; $('#gpcmp').hidden = l !== 'gp';
     if (from === 'click') track('compare_level', { level: l });
-    if (l === 'gp') { gpStart(); return; }
+    if (l === 'gp') { renderSectors(); gpStart(); return; }
     $('#addp-l').textContent = `Add a ${LV[l].one}`; $<HTMLInputElement>('#addp').placeholder = `+ Add a ${LV[l].one}`;
     cmp = cmp.filter(p => levelOf(p) === l);
     if (!cmp.length) cmp = l === 'd' ? ['10-230', '20-364', '27-521', '32-595'] : [...S.places.keys()].filter(id => id.startsWith('20-364-')).slice(0, 4);
-    Promise.all(cmp.map(ensureFor)).then(() => { sync(); render(); });
+    Promise.all(cmp.map(ensureFor)).then(() => { sync(); renderAll(); });
   }
 
   // ---------------- districts and blocks ----------------
@@ -104,21 +254,19 @@ import Base from '../layouts/Base.astro';
   }
   async function add(id: string, from: string) {
     if (cmp.includes(id) || levelOf(id) !== level) return; await ensureFor(id);
-    if (cmp.length >= MAX) cmp.shift(); cmp.push(id); track('add_compare', { place: id, from }); sync(); render();
+    if (cmp.length >= MAX) cmp.shift(); cmp.push(id); track('add_compare', { place: id, from }); sync(); renderAll();
   }
 
   function render() {
     $('#tray').innerHTML = cmp.map((p, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i><a href="${placeUrl(p)}" style="color:inherit;text-decoration:none">${esc(nameOf(p))}</a> <span class="note">${levelOf(p) === 'd' ? esc(S.meta.states[p.slice(0, 2)]) : esc(parentOf(p).split(',')[0])}</span><button aria-label="Remove ${esc(nameOf(p))}" data-p="${p}">×</button></span>`).join('') || `<span class="note">No ${LV[level].many} yet. Add one with the search box.</span>`;
-    $('#tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { cmp = cmp.filter(x => x !== b.dataset.p); sync(); render(); });
+    $('#tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { cmp = cmp.filter(x => x !== b.dataset.p); sync(); renderAll(); });
     suggest();
-    // blocks only have block-level indicators, so skip sectors with none
-    const avail = THEMES.filter(t => level === 'd' || S.meta.indicators.some(i => i.theme === t && i.level === 'ds'));
-    if (!avail.includes(ctheme)) ctheme = 'all';
-    const tabs: [string, string][] = [['all', 'Highlights'], ...avail.map(t => [t, shortTheme(t)] as [string, string])];
-    $('#ctabs').innerHTML = tabs.map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === ctheme}">${l}</button>`).join('');
-    $('#ctabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { ctheme = b.dataset.v!; track('choose_sector', { sector: ctheme }); sync(); render(); });
-    const themes = ctheme === 'all' ? avail : [ctheme];
-    const indsOf = (t: string) => S.meta.indicators.filter(i => i.theme === t && (level === 'd' || i.level === 'ds'));
+    if (view === 'trends') { renderTrends(); return; }
+    if (view !== 'data') return;
+    // Overview: one group per sector. A sector: one group with its own indicators.
+    const avail = availThemes(); const X = sec();
+    const themes = ctheme === 'all' ? avail : [X.label];
+    const indsOf = (t: string) => ctheme === 'all' ? themeInds(t) : secInds(X);
     // table
     let h = `<thead><tr><th>Indicator</th>${cmp.map((p, k) => `<th><span style="color:var(${CC[k]})">●</span> ${esc(nameOf(p))}</th>`).join('')}</tr></thead><tbody>`;
     for (const t of themes) {
@@ -133,7 +281,7 @@ import Base from '../layouts/Base.astro';
     const allInds = themes.flatMap(indsOf);
     const rows = () => [['indicator_id', 'indicator', 'theme', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])],
       ...allInds.map(i => [i.id, i.label, i.theme, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])];
-    const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + ctheme + ')'}`;
+    const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + X.label + ')'}`;
     citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'mapthegap_compare', rows });
     // profile ladder
     const P: Place[] = cmp.map((p, k) => ({ pid: p, name: nameOf(p), color: css(CC[k]) }));
@@ -167,6 +315,93 @@ import Base from '../layouts/Base.astro';
     citeBar($('#cite-cards'), { title, sources: cardInds.map(i => i.source), file: 'mapthegap_compare_highlights',
       rows: () => [['indicator_id', 'indicator', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])], ...cardInds.map(i => [i.id, i.label, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])] });
     if (ctheme !== 'all') ($('#full') as HTMLDetailsElement).open = false;
+  }
+
+  // ---------------- trends: each indicator over time ----------------
+  function renderTrends() {
+    const X = sec();
+    const inds = ctheme === 'all' ? availThemes().flatMap(t => (KEY[t] || []).map(IND).filter(i => i && lvlOk(i))) : secInds(X);
+    const nYears = (id: string) => Math.max(0, ...cmp.map(p => Object.keys(seriesOf(id, p) || {}).length));
+    const multi = inds.filter(i => nYears(i.id) > 1), one = inds.filter(i => nYears(i.id) === 1);
+    const P: Place[] = cmp.map((p, k) => ({ pid: p, name: nameOf(p), color: css(CC[k]) }));
+    const peerName = !cmp.length ? '' : levelOf(cmp[0]) === 'd' ? 'Median district in India' : `Median block in ${S.meta.states[cmp[0].slice(0, 2)]}`;
+    $('#tr-lead').textContent = cmp.length ? `Each line is a place; the dashed line is the ${peerName.toLowerCase()}. Under each chart: the change between the first and latest round, and whether the place moved faster or slower than that median.` : '';
+    const all: Line[][] = [];
+    $('#trgrid').innerHTML = !cmp.length ? `<p class="note">Add a ${LV[level].one} to see its trends.</p>` : multi.length ? multi.map(i => {
+      const lines: Line[] = P.map(pl => ({ key: pl.pid, name: pl.name, color: pl.color, s: seriesOf(i.id, pl.pid) || {} })).filter(l => Object.keys(l.s).length);
+      const med = peerMedian(i.id, cmp[0]);
+      lines.push({ key: 'peer', name: peerName, color: css('--muted'), s: med, dashed: true }); all.push(lines);
+      const rows = P.map((pl, k) => {
+        const sr = seriesOf(i.id, pl.pid) || {}; const ys = Object.keys(sr).sort();
+        if (ys.length < 2) return `<div class="kb"><span class="kn"><i style="background:var(${CC[k]})"></i>${esc(pl.name)}</span><span class="note">one round only</span><span></span></div>`;
+        const y0 = ys[0], y1 = ys[ys.length - 1]; const d = sr[y1] - sr[y0];
+        const md = med[y0] != null && med[y1] != null ? med[y1] - med[y0] : null;
+        let tag = '', cls = '';
+        if (i.dir) {
+          const better = d * i.dir > 0, gain = md != null ? (d - md) * i.dir > 0 : null;
+          tag = (Math.abs(d) < 1e-9 ? 'No change' : better ? 'Improving' : 'Getting worse') + (gain == null ? '' : gain ? ', gaining on the median' : ', falling behind the median');
+          cls = gain == null ? (better ? 'up' : 'down') : gain ? 'up' : 'down';
+        } else tag = 'Context indicator';
+        return `<div class="kb"><span class="kn"><i style="background:var(${CC[k]})"></i>${esc(pl.name)}</span><span class="num">${d > 0 ? '+' : ''}${fmt(d, i.unit)}</span><span class="kd ${cls}">${tag}</span></div>`;
+      }).join('');
+      const yrs = [...new Set(lines.flatMap(l => Object.keys(l.s)))].sort();
+      return `<article class="ccard tcard"><h3>${esc(i.label)}</h3><div class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yrs[0], i.id)} to ${ylab(yrs[yrs.length - 1], i.id)}${i.dir < 0 ? ' · lower is better' : ''}</div><div class="kchart">${lineChart(i.id, lines, { w: 460, h: 200 })}</div><div class="trrows">${rows}</div></article>`;
+    }).join('') : `<p class="note">None of the ${esc(X.label.toLowerCase())} indicators for these ${LV[level].many} have more than one round yet.</p>`;
+    $('#tr-one').textContent = one.length && cmp.length ? `Only one round so far, so not shown here (see Data): ${one.map(i => i.label).join('; ')}.` : '';
+    citeBar($('#cite-trends'), { title: `Trends for ${cmp.map(nameOf).join(', ')} (${X.label})`, sources: multi.map(i => i.source), file: 'mapthegap_compare_trends',
+      rows: () => { const out = lineRows(multi[0]?.id || 'flit', []).slice(0, 1); multi.forEach((i, k) => out.push(...lineRows(i.id, all[k] || []).slice(1))); return out; } });
+  }
+
+  // ---------------- map: one indicator, every unit, the compared places outlined ----------------
+  async function renderMap() {
+    const X = sec(); const svg = $<SVGSVGElement>('#cmap');
+    let opts: [string, string][]; let hl: { id: string; name: string; k: number }[] = [];
+    if (level === 'gp') {
+      const js = ctheme === 'all' || X.k === 'Panchayats' ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : X.pai;
+      opts = [['pai', 'PAI score: district average'], ...js.map(j => ['pai_t' + j, `PAI theme ${j}: ${PTH[j].toLowerCase()} (district average)`] as [string, string])];
+      // one row per district, naming the compared panchayats in it
+      if (PX) gps.forEach((g, k) => { const dd = PX!.districts.find(d => d.lgd === g.d); if (!dd || !isPlace(dd.pc11)) return;
+        const h = hl.find(x => x.id === dd.pc11); if (h) h.name += ', ' + gname(g); else hl.push({ id: dd.pc11, name: `${dd.n} district: ${gname(g)}`, k }); });
+    } else {
+      const inds = ctheme === 'all' ? availThemes().flatMap(t => (KEY[t] || []).map(IND).filter(i => i && lvlOk(i))) : secInds(X);
+      opts = inds.map(i => [i.id, i.label]);
+      hl = cmp.map((p, k) => ({ id: p, name: nameOf(p), k }));
+    }
+    if (!opts.length) { $('#map-lead').textContent = 'No indicators for this sector at this level.'; svg.innerHTML = ''; return; }
+    if (!opts.some(o => o[0] === mapInd)) { mapInd = opts[0][0]; sync(); }
+    const sel = $<HTMLSelectElement>('#map-ind');
+    sel.innerHTML = opts.map(([v, l]) => `<option value="${v}" ${v === mapInd ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    sel.onchange = () => { mapInd = sel.value; track('compare_map_ind', { ind: mapInd }); sync(); renderMap(); };
+    const I = IND(mapInd);
+    await loadGeo();
+    let feats: any[], fitTo: any, borders: any[];
+    const blocks = level === 's' && I.level === 'ds' && cmp.length > 0;
+    if (blocks) {
+      const sts = [...new Set(cmp.map(p => p.slice(0, 2)))];
+      await Promise.all(sts.flatMap(st => [ensureSubGeo(st), ensureSub(st)]));
+      feats = sts.flatMap(st => S.subGeo[st].features);
+      borders = S.geoD.features.filter((f: any) => sts.includes(f.properties.pc11_state_id));
+      fitTo = { type: 'FeatureCollection', features: borders };
+    } else {
+      feats = S.geoD.features; borders = S.geoS.features; fitTo = { type: 'FeatureCollection', features: S.geoS.features };
+      if (level === 's') hl = [...new Map(cmp.map((p, k) => [p.split('-').slice(0, 2).join('-'), { id: p.split('-').slice(0, 2).join('-'), name: `${nameOf(p)} (district)`, k }])).values()];
+    }
+    feats = feats.filter((f: any) => isPlace(f.properties.id));
+    const { vals } = drawChoropleth({ svg, features: feats, fitTo, borders, ind: mapInd, value: id => latest(mapInd, id), name: f => nameOf(f.properties.id),
+      onClick: id => { if (level !== 'gp' && levelOf(id) === level) add(id, 'map'); } });
+    // outline the compared places in their colours
+    const ids = new Map(hl.map(h => [h.id, h.k]));
+    d3.select(svg).selectAll<SVGPathElement, any>('path.unit').filter(d => ids.has(d.properties.id))
+      .classed('hl', true).style('stroke', d => css(CC[ids.get(d.properties.id)!])).raise();
+    $('#cmap-legend').innerHTML = legendHTML(mapInd, vals);
+    const where = blocks ? `blocks in ${[...new Set(cmp.map(p => S.meta.states[p.slice(0, 2)]))].join(' and ')}` : 'districts in India';
+    $('#map-lead').textContent = `${I.label} for all ${where}, latest year. Your places are outlined.${level === 's' && !blocks ? ' This indicator is only published for districts, so blocks are shown by their district.' : ''}${level === 'gp' ? ' Panchayat boundaries are not published, so the map shows the average of each district\'s panchayats.' : ''}${level !== 'gp' ? ' Click an area to add it.' : ''}`;
+    $('#mlist').innerHTML = hl.length ? hl.map(h => {
+      const l = latest(mapInd, h.id); const sg = signal(mapInd, h.id);
+      return `<li><i style="background:var(${CC[h.k]})"></i><span class="mn">${esc(h.name)}</span><b class="num">${l ? fmtU(l.v, I.unit) : '—'}</b>${sg ? `<span class="note">rank ${sg.rank} of ${sg.n}</span>` : ''}</li>`;
+    }).join('') : '<li class="note">No places yet.</li>';
+    citeBar($('#cite-map'), { title: `${I.label}, ${where}`, sources: [I.source], file: 'mapthegap_compare_map',
+      rows: () => [['id', 'name', 'year', 'value'], ...feats.map((f: any) => { const l = latest(mapInd, f.properties.id); return [f.properties.id, nameOf(f.properties.id), l?.y ?? '', l?.v ?? '']; })] });
   }
 
   // ---------------- gram panchayats (Panchayat Advancement Index) ----------------
@@ -210,7 +445,7 @@ import Base from '../layouts/Base.astro';
       gdl = gps[0]?.d || ''; gst = PX.districts.find(d => d.lgd === gdl)?.s || '';
       wireGp();
     }
-    gpControls(); sync(); gpRender();
+    gpControls(); sync(); renderAll();
   }
 
   function gpControls() {
@@ -218,7 +453,7 @@ import Base from '../layouts/Base.astro';
     $('#gp-state').innerHTML = Object.entries(X.states).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([k, v]) => `<option value="${k}" ${k === gst ? 'selected' : ''}>${esc(v.n)}</option>`).join('');
     $('#gp-dist').innerHTML = X.districts.filter(d => d.s === gst).sort((a, b) => a.n.localeCompare(b.n)).map(d => `<option value="${d.lgd}" ${d.lgd === gdl ? 'selected' : ''}>${esc(d.n)}</option>`).join('');
     $('#gp-year').innerHTML = pyears().map(y => `<button type="button" aria-pressed="${y === gyear}" data-y="${y}">${pyl(y)}</button>`).join('');
-    $('#gp-year').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gyear = b.dataset.y!; gpControls(); sync(); gpRender(); });
+    $('#gp-year').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gyear = b.dataset.y!; gpControls(); sync(); renderAll(); });
     $<HTMLAnchorElement>('#gp-more').href = url(`panchayats/?d=${gdl}`);
   }
 
@@ -242,7 +477,7 @@ import Base from '../layouts/Base.astro';
 
   async function gpAdd(g: GP, from: string) {
     if (gps.some(x => x.d === g.d && x.c === g.c)) return; await dfile(g.d);
-    if (gps.length >= MAX) gps.shift(); gps.push(g); track('add_compare', { place: 'gp:' + g.c, from }); sync(); gpRender();
+    if (gps.length >= MAX) gps.shift(); gps.push(g); track('add_compare', { place: 'gp:' + g.c, from }); sync(); renderAll();
   }
 
   /** Panchayats in the same block with the closest PAI score in the chosen year. */
@@ -260,12 +495,24 @@ import Base from '../layouts/Base.astro';
   function gpRender() {
     const X = PX!;
     $('#gp-tray').innerHTML = gps.map((g, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i>${esc(gname(g))} <span class="note">${esc(gwhere(g))}</span><button aria-label="Remove ${esc(gname(g))}" data-k="${k}">×</button></span>`).join('') || '<span class="note">No gram panchayats yet. Choose a state and district, then add one with the search box.</span>';
-    $('#gp-tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gps.splice(+b.dataset.k!, 1); sync(); gpRender(); });
+    $('#gp-tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gps.splice(+b.dataset.k!, 1); sync(); renderAll(); });
     gpSuggest();
     const title = `Gram panchayats compared: ${gps.map(gname).join(', ')}, ${pyl(gyear)}`;
     // one card per measure: a slope chart from the first to the latest round, India average dashed
     const ys0 = pyears(); const yA = ys0[0], yB = ys0[ys0.length - 1];
-    $('#gp-cards').innerHTML = PTH.map((t, j) => {
+    const SX = sec(); const gjs = ctheme === 'all' || SX.k === 'Panchayats' ? PTH.map((_, j) => j) : [0, ...SX.pai.filter(j => j > 0)];
+    // scores side by side for the chosen year: the sector's themes first
+    const order = [...gjs, ...PTH.map((_, j) => j).filter(j => !gjs.includes(j))];
+    $('#gp-score-lead').textContent = `Scores out of 100, ${pyl(gyear)}. The best score in each row is marked.${gjs.length < PTH.length ? ` Themes for ${SX.label.toLowerCase()} come first.` : ''}`;
+    $('#gp-score').innerHTML = gps.length ? `<thead><tr><th>Measure</th>${gps.map((g, k) => `<th><span style="color:var(${CC[k]})">●</span> ${esc(gname(g))}</th>`).join('')}</tr></thead><tbody>` + order.map((j, n) => {
+      const vs = gps.map(g => scores(g, gyear)?.[j] ?? null); const ok = vs.filter((v): v is number => v != null);
+      const best = ok.length > 1 ? Math.max(...ok) : null, worst = ok.length > 1 ? Math.min(...ok) : null;
+      return (n === gjs.length && gjs.length < PTH.length ? `<tr class="theme"><td colspan="${gps.length + 1}">Other themes</td></tr>` : '')
+        + `<tr><td>${n < gjs.length ? '<b>' + esc(PTH[j]) + '</b>' : esc(PTH[j])}</td>${vs.map(v => `<td class="num ${v != null && v === best ? 'best' : ''} ${v != null && v === worst ? 'worst' : ''}">${v != null ? fmt(v) : '<span class="note">—</span>'}</td>`).join('')}</tr>`;
+    }).join('') + '</tbody>' : '';
+    citeBar($('#cite-gpscore'), { title, sources: [PSRC], file: 'mapthegap_compare_panchayats_scores',
+      rows: () => [['measure', ...gps.map(g => `${gname(g)} (${g.c})`)], ...order.map(j => [PTH[j], ...gps.map(g => scores(g, gyear)?.[j] ?? '')])] });
+    $('#gp-cards').innerHTML = gjs.map(j => [PTH[j], j] as [string, number]).map(([t, j]) => {
       const vs = gps.map(g => scores(g, gyear)?.[j] ?? null); const ok = vs.filter((v): v is number => v != null);
       const best = ok.length > 1 ? Math.max(...ok) : null;
       if (!ok.length) return `<article class="ccard"><h3>${esc(t)}</h3><p class="note">Not scored in this year</p></article>`;
@@ -323,10 +570,14 @@ import Base from '../layouts/Base.astro';
     gyear = q.get('year') || '';
     cmp = (q.get('places') || '').split(',').filter(isPlace).slice(0, MAX);
     if (!q.get('level') && cmp.length && levelOf(cmp[0]) === 's') level = 's'; // old links with blocks
-    const sec = q.get('sector'); if (sec && THEMES.includes(sec)) ctheme = sec;
+    const sq = q.get('sector'); const sk = sq ? OLD[sq] || sq : ''; if (ALLSEC.some(x => x.k === sk)) ctheme = sk;
+    const vq = q.get('view'); if (vq === 'map' || vq === 'trends') view = vq;
+    mapInd = q.get('ind') || '';
+    $('#view').querySelectorAll<HTMLButtonElement>('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.v === view)); b.onclick = () => { if (b.dataset.v !== view) setView(b.dataset.v as View); }; });
+    $('#view-note').textContent = VNOTE[view];
     attachSearch($<HTMLInputElement>('#addp'), id => add(id, 'search'), id => levelOf(id) === level);
     $('#lvl').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { if (b.dataset.l !== level) setLevel(b.dataset.l as Level); });
-    bindTips($('#compare'));
+    bindTips($('#compare')); bindTips($('#v-map'));
     setLevel(level, 'load');
   })();
 </script>
