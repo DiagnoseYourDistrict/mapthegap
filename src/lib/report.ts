@@ -251,7 +251,7 @@ function lifeCycle(pid: string, inds: Set<string>) {
     const rs = st.inds.filter(i => S.meta.indicators.some(x => x.id === i)).map(i => rowFor(IND(i), pid)).filter((r): r is Row => !!r && !!r.sg);
     const worst = rs.sort((a, b) => b.sg!.share - a.sg!.share)[0];
     const b: Band = worst ? worst.b : 'x';
-    return `<div class="stage ${b}"><span class="sn">${esc(st.name)}</span>${worst ? `<b>${chipB(b)}</b><span>Weakest: ${esc(worst.i.label)} (${fmtU(worst.v, worst.i.unit)}, ${esc(ylab(worst.y, worst.i.id))})</span>` : '<span class="muted">No indicator yet</span>'}</div>`;
+    return `<div class="stage ${b}"><span class="sn">${esc(st.name)}</span>${worst ? `<b>${chipB(b)}</b><span>Weakest: ${esc(worst.i.label)} (${fmtU(worst.v, worst.i.unit)}, ${esc(ylab(worst.y, worst.i.id))})</span>` : '<span class="muted">No data for this place</span>'}</div>`;
   }).join('')}</div>`;
 }
 
@@ -296,7 +296,7 @@ function evidenceSolutions(gaps: Row[], pid: string) {
 
 function solutions(gaps: Row[]) {
   const withProg = gaps.filter(r => SCH[r.i.id]?.length);
-  if (!withProg.length) return '<p>No gap in the selected indicators is linked to a central programme yet.</p>';
+  if (!withProg.length) return '<p>No gap in the selected indicators is linked to a central programme.</p>';
   const byProg = new Map<string, Row[]>();
   for (const r of withProg) for (const p of SCH[r.i.id]) (byProg.get(p) || byProg.set(p, []).get(p)!).push(r);
   const progs = [...byProg].sort((a, b) => b[1].length - a[1].length || Math.max(...b[1].map(r => r.sg!.share)) - Math.max(...a[1].map(r => r.sg!.share)));
@@ -385,13 +385,12 @@ export async function buildReport(o: ReportOpts) {
 
   // Frameworks
   if (o.parts.frameworks) {
-    const planned = FRAMEWORKS.filter(f => f.status === 'planned');
     const mpi = mpiCard(pid);
     h += `<section class="rpage"><h2>${sec('Framework findings')}</h2>
       <h3>Binding constraints</h3><p class="lead">Four growth-diagnostics trees (livelihoods, education, health and nutrition, women's work). A branch is <b>likely binding</b> when its indicators lag similar places and India and move with the outcome; <b>watch</b> when the signal is partial. Only red and amber branches are listed.</p>${bindingSection(pid)}
       ${mpi ? `<h3>Multidimensional poverty (NITI Aayog)</h3><p class="lead">Official district figures from NITI Aayog's National Multidimensional Poverty Index, which counts deprivations in health, education and living standards (Alkire-Foster method).${isBlock ? ' District figure.' : ''}</p>${mpi}` : ''}
       <h3>Life-cycle view</h3><p class="lead">Indicators ordered from before birth to working age. Each stage takes the colour of its weakest indicator.</p>${lifeCycle(pid, o.inds)}
-      ${planned.length ? `<div class="howto"><h4>More frameworks</h4><p>${planned.map(f => esc(f.name)).join('; ')}. See the Frameworks page.</p></div>` : `<div class="howto"><h4>More frameworks</h4><p>SDG and Aspirational Districts targets, the Panchayat Advancement Index, theory of change and structural change are on the Frameworks page for this place: ${esc(location.origin + url('frameworks/') + '?place=' + pid)}</p></div>`}
+      <div class="howto"><h4>More frameworks</h4><p>SDG and Aspirational Districts targets, the Panchayat Advancement Index, theory of change and structural change are on the Frameworks page for this place: ${esc(location.origin + url('frameworks/') + '?place=' + pid)}</p></div>
       <p class="src">Rules: MapTheGap framework rule files (binding constraints after Hausmann, Rodrik and Velasco, 2005). A flag is a signal for local inquiry, not a verdict on causes.${mpi ? ' MPI: NITI Aayog, National Multidimensional Poverty Index: A Progress Review 2023.' : ''}</p></section>`;
   }
 

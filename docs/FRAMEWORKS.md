@@ -44,7 +44,7 @@ After Hausmann, Rodrik and Velasco's logic applied to schooling: access, readine
     - **Families pull children out**: Do poverty, child labour or early marriage pull children out? Indicators: Children not attending school, per 1,000 people; Rural poverty rate; Main workers who are farm labourers; Women 20-24 married before 18.
   - **In school but not learning**: Do children who attend actually learn?
     - **Children start school unready**: Are young children well nourished and in pre-school? Indicators: Stunted children under 5; Children age 5 who attended pre-primary school.
-    - **Teaching quality**: Learning levels, teachers and classrooms *Data gap: Needs PARAKH Rashtriya Sarvekshan and UDISE+ data, not yet in the site.*
+    - **Teaching quality**: Learning levels, teachers and classrooms *Data gap: Needs PARAKH Rashtriya Sarvekshan and UDISE+ data, not included in this site.*
   - **Girls are left behind**: Are girls and women behind boys and men? Indicators: Female literacy rate (age 7+); Females 6+ who ever attended school; Women 15-49 with 10+ years of schooling; Women 20-24 married before 18.
 
 ### Health and nutrition
@@ -134,10 +134,10 @@ After Fletcher, Pande and Troyer Moore (2019); Klasen and Pieters (2015). Outcom
 
 | Theme | Weight | Indicators | Note |
 |---|---|---|---|
-| Health and Nutrition | 30 | Mothers with 4+ antenatal visits; Institutional births; Sex ratio at birth, last five years; Children breastfed within one hour of birth; Underweight children under 5; Stunted children under 5; Wasted children under 5; Children 6-23 months with an adequate diet; Children 12-23 months fully vaccinated | All nine are on NITI's ADP list or closest to it (wasting stands in for SAM and MAM). HMIS service indicators are not yet in the site. |
-| Education | 30 | Women 15-49 who are literate; Female literacy rate (age 7+); Women 15-49 with 10+ years of schooling; Children age 5 who attended pre-primary school | Learning outcomes carry half of NITI's education weight; PARAKH and UDISE+ data are not yet in the site, so this theme is a weak proxy. |
+| Health and Nutrition | 30 | Mothers with 4+ antenatal visits; Institutional births; Sex ratio at birth, last five years; Children breastfed within one hour of birth; Underweight children under 5; Stunted children under 5; Wasted children under 5; Children 6-23 months with an adequate diet; Children 12-23 months fully vaccinated | All nine are on NITI's ADP list or closest to it (wasting stands in for SAM and MAM). HMIS service indicators are not included in this site. |
+| Education | 30 | Women 15-49 who are literate; Female literacy rate (age 7+); Women 15-49 with 10+ years of schooling; Children age 5 who attended pre-primary school | Learning outcomes carry half of NITI's education weight; PARAKH and UDISE+ data are not included in this site, so this theme is a weak proxy. |
 | Agriculture and Water Resources | 20 | Irrigated share of net sown area; Villages with a soil testing centre; Farmers using drip or sprinkler irrigation; Villages with a veterinary hospital; Villages on a milk collection route | Village infrastructure from Mission Antyodaya 2020 stands in for NITI's farm service indicators. |
-| Financial Inclusion and Skill Development | 10 | Villages with a bank; Self-help groups that have taken a bank loan; Households in women's self-help groups | PMJDY, Mudra and skilling counts are not yet in the site. |
+| Financial Inclusion and Skill Development | 10 | Villages with a bank; Self-help groups that have taken a bank loan; Households in women's self-help groups | PMJDY, Mudra and skilling counts are not included in this site. |
 | Basic Infrastructure | 10 | Population in households with electricity; Population using improved sanitation; Population using an improved drinking-water source; Villages connected by an all-weather road; Villages with broadband; Households with kutcha walls and roof | Close to NITI's list: household electricity, toilets, drinking water, roads, internet in GPs, housing. |
 
 Targets come from NITI Aayog's district SDG index or from the national law or mission named beside each one. NFHS district values are survey estimates with margins of a few percentage points, so a score near a band edge is not a firm category. The Aspirational Districts view uses proxies for many of NITI's 49 indicators and is not NITI's official rank.
@@ -166,7 +166,7 @@ Amartya Sen's capability approach judges development by what people are able to 
 | Health | Child and adolescent mortality | 0.0833 | A child or adolescent under 18 died in the household in the last five years | Not in the district fact sheets | none |
 | Health | Maternal health | 0.0833 | A woman with a birth in the last five years had fewer than 4 antenatal visits or no skilled birth attendant | At least the larger of: mothers without 4+ antenatal visits; births without skilled personnel | good |
 | Education | Years of schooling | 0.1667 | No household member aged 10+ has completed six years of schooling | Women 15-49 who are not literate (an upper bound: other members may be schooled) | weak |
-| Education | School attendance | 0.1667 | Any school-age child is not attending school up to class 8 | Not in the district fact sheets; UDISE+ is planned | none |
+| Education | School attendance | 0.1667 | Any school-age child is not attending school up to class 8 | Not in the district fact sheets | none |
 | Standard of living | Cooking fuel | 0.0476 | Cooks with dung, crop residue, shrubs, wood, charcoal or coal | Households without clean cooking fuel | good |
 | Standard of living | Sanitation | 0.0476 | Unimproved or no sanitation, or improved but shared | Population without improved sanitation | good |
 | Standard of living | Drinking water | 0.0476 | No improved drinking water, or it is 30+ minutes away (round trip) | Population without an improved water source (distance not counted) | good |
@@ -256,9 +256,8 @@ India's RMNCH+A strategy treats health as a continuum of care: a gap at one stag
 - **Adolescence and youth:** Women 20-24 married before 18; Girls 15-19 already mothers or pregnant; Women 15-24 using hygienic menstrual protection; Women 15-49 with 10+ years of schooling
 - **Working age:** Work participation rate; Female work participation rate; Main workers in farming (cultivators and farm labourers); Households mainly in non-farm activity; Non-farm jobs per 1,000 people; Rural poverty rate
 - **Adults and chronic disease:** Women 15+ with high blood pressure or on medicine; Men 15+ with high blood pressure or on medicine; Women 15+ with high blood sugar or on medicine; Men 15+ with high blood sugar or on medicine; Women 30-49 ever screened for cervical cancer; Women 15+ who use tobacco; Men 15+ who use tobacco
-- **Old age:** no indicator yet
 
-Old age has no indicator yet (NSAP pension coverage is planned). Indicators come from different years.
+Indicators come from different years. Old age is not shown because the sources used here have no district indicator for it.
 
 **Sources**
 
@@ -279,7 +278,7 @@ Economies grow as workers move from low-productivity farming into manufacturing 
 
 Specialisation: Manufacturing jobs per 1,000 people; Services jobs per 1,000 people; Non-farm establishments per 1,000 people; Women's share of non-farm workers.
 
-*Data gap: True economic complexity needs jobs or exports by detailed product or industry. The Economic Census industry codes (via SHRUG), Udyam MSME registrations and DGCI&S district exports are planned.*
+*Data gap: True economic complexity needs jobs or exports by detailed product or industry. The Economic Census industry codes, Udyam MSME registrations and DGCI&S district exports are not in this site's data, so this view uses broad sector shares instead.*
 
 The Economic Census stops in 2013 and the Population Census in 2011. Night-time lights are the only yearly series. Use the latest PLFS state figures for current employment.
 

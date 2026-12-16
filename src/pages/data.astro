@@ -30,11 +30,10 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
   <section class="chapter" id="sources">
     <h2>Sources</h2>
     <div class="tablewrap"><table>
-      <thead><tr><th>Source</th><th>Publisher</th><th>Years</th><th>Level</th><th>Licence</th><th>Status</th></tr></thead>
-      <tbody>{(sources as any[]).map(s => <tr>
+      <thead><tr><th>Source</th><th>Publisher</th><th>Years</th><th>Level</th><th>Licence</th></tr></thead>
+      <tbody>{(sources as any[]).filter(s => s.status === 'in_site').map(s => <tr>
         <td><a href={s.original_url} target="_blank" rel="noopener">{s.name}</a>{s.via && <> <span class="note">via <a href={s.via_url} target="_blank" rel="noopener">{s.via}</a></span></>}{s.notes && <div class="note" style="white-space:normal">{s.notes}</div>}</td>
-        <td style="white-space:normal">{s.publisher}</td><td>{s.years}</td><td style="white-space:normal">{s.levels}</td><td style="white-space:normal">{s.licence}</td>
-        <td><span class={`status ${s.status}`}>{s.status === 'in_site' ? 'In site' : 'Planned'}</span></td></tr>)}</tbody>
+        <td style="white-space:normal">{s.publisher}</td><td>{s.years}</td><td style="white-space:normal">{s.levels}</td><td style="white-space:normal">{s.licence}</td></tr>)}</tbody>
     </table></div>
     <p class="note">Machine-readable: <a href={`${GH}/blob/main/pipeline/sources.csv`}>sources.csv</a> (URL, download date, licence, checksum) and <a href={`${GH}/blob/main/pipeline/tidy/MANIFEST.csv`}>MANIFEST.csv</a> (SHA-256 of every data file).</p>
   </section>
@@ -61,7 +60,7 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
       <div class="card"><h3>Today's districts, blocks and panchayats</h3>
         {crosswalkBuilt
           ? <p>Search also finds today's districts, blocks and gram panchayats from the Local Government Directory (LGD). Each is linked to the 2011 unit that holds its data, with the share of the 2011 population it covers. Built: {crosswalkBuilt}. Method: <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>crosswalk README</a>.</p>
-          : <p>About 140 districts created after 2011 sit inside their 2011 parent. A crosswalk to today's units using Local Government Directory (LGD) codes is built by <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>pipeline/crosswalk</a> and will be switched on once the LGD files are added. Until then, search by the 2011 name. {(meta as any).nfhs_new_districts.length} newer NFHS districts are not shown yet.</p>}
+          : <p>About 140 districts created after 2011 are shown inside their 2011 parent district. Search by the 2011 name. Method: <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>crosswalk README</a>.</p>}
       </div>
     </div>
   </section>

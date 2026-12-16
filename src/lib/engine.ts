@@ -45,7 +45,7 @@ export function frontierScore(ind: string, pid: string, cap?: number) {
   return { v: l.v, y: l.y, score: 100 * s, best: I.dir > 0 ? max : min };
 }
 
-// ---------- similar places (Action 10) ----------
+// ---------- similar places ----------
 // Standardised (z-score) Euclidean distance on structural features that a programme cannot
 // change quickly. Districts are matched against all districts in India, blocks against blocks
 // in the same state.
@@ -183,7 +183,7 @@ export const TREES = BIND.trees as Tree[];
 /** Score one binding-constraints tree for a place: a status for every node and a test for every indicator. */
 export function evaluateTree(T: Tree, pid: string, peers = similar(pid).map(x => x.id)) {
   const tests = new Map<string, IndTest>();
-  const test = (i: string) => { if (!tests.has(i)) tests.set(i, has(i) ? testIndicator(i, pid, peers, T.outcome) : { ind: i, st: 'x', ps: null, nat: null, tr: null, rho: null, why: 'Not in the site yet.' }); return tests.get(i)!; };
+  const test = (i: string) => { if (!tests.has(i)) tests.set(i, has(i) ? testIndicator(i, pid, peers, T.outcome) : { ind: i, st: 'x', ps: null, nat: null, tr: null, rho: null, why: 'Not included in this site.' }); return tests.get(i)!; };
   const st = new Map<string, St>();
   const walk = (n: TreeNode): St => { const s = n.children ? worst(n.children.map(walk)) : combine((n.inds || []).map(i => test(i).st)); st.set(n.id, s); return s; };
   walk(T.root);

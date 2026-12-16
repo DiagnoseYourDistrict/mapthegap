@@ -48,7 +48,7 @@
    "ind": "femjobs"
   }
  ],
- "gap": "True economic complexity needs jobs or exports by detailed product or industry. The Economic Census industry codes (via SHRUG), Udyam MSME registrations and DGCI&S district exports are planned.",
+ "gap": "True economic complexity needs jobs or exports by detailed product or industry. The Economic Census industry codes, Udyam MSME registrations and DGCI&S district exports are not in this site's data, so this view uses broad sector shares instead.",
  "refs": [
   "lewis",
   "mcmillan_rodrik",

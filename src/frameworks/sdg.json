@@ -292,7 +292,7 @@
     "h72",
     "h49"
    ],
-   "note": "All nine are on NITI's ADP list or closest to it (wasting stands in for SAM and MAM). HMIS service indicators are not yet in the site."
+   "note": "All nine are on NITI's ADP list or closest to it (wasting stands in for SAM and MAM). HMIS service indicators are not included in this site."
   },
   {
    "name": "Education",
@@ -303,7 +303,7 @@
     "h15",
     "h13"
    ],
-   "note": "Learning outcomes carry half of NITI's education weight; PARAKH and UDISE+ data are not yet in the site, so this theme is a weak proxy."
+   "note": "Learning outcomes carry half of NITI's education weight; PARAKH and UDISE+ data are not included in this site, so this theme is a weak proxy."
   },
   {
    "name": "Agriculture and Water Resources",
@@ -325,7 +325,7 @@
     "shgloan",
     "shghh"
    ],
-   "note": "PMJDY, Mudra and skilling counts are not yet in the site."
+   "note": "PMJDY, Mudra and skilling counts are not included in this site."
   },
   {
    "name": "Basic Infrastructure",

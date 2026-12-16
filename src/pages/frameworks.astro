@@ -304,7 +304,7 @@ const TABS = [
       const wst = items.reduce((m, x) => Math.max(m, x.sg?.share ?? -1), -1); const b = wst < 0 ? '' : band({ share: wst, rank: 0, n: 0 });
       const low = items.filter(x => (x.sg?.share ?? 0) >= 0.6).length;
       items.forEach(x => out.push([s.name, x.I.label, x.I.unit, x.l.y, x.l.v, x.sg?.rank ?? '', x.sg?.n ?? '', BAND_LABEL[band(x.sg)], x.I.source]));
-      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? `<span class="note">${low} of ${items.length} in the bottom two-fifths</span>` + items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : `<p class="note">${s.inds.length ? 'No data for this place.' : 'No indicator yet (NSAP pension coverage is planned).'}</p>`}</div>`;
+      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? `<span class="note">${low} of ${items.length} in the bottom two-fifths</span>` + items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : `<p class="note">${s.inds.length ? 'No data for this place.' : 'No indicator for this stage.'}</p>`}</div>`;
     });
     body.insertAdjacentHTML('beforeend', head({ name: LIFE.name, idea: LIFE.idea, rule: LIFE.rule, caveat: LIFE.caveat, refs: LIFE.refs }) + `<div class="life">${cards.join('')}</div><div id="fw-cite"></div><div id="fw-sol"></div>`);
     $('#fw-sol').innerHTML = solCards(matchSolutions(LIFE.stages.flatMap(s => s.inds).filter(i => ['r'].includes(bandOf(i, pid))), []));

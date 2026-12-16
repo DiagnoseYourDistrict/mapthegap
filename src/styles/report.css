@@ -109,7 +109,7 @@
 .gpcard{border:1.5px solid var(--r-accent);border-radius:8px;padding:8px 12px;margin-top:12px;break-inside:avoid}.gpcard h4{margin-top:0}.gpcard p{margin:0 0 6px;font-size:9.5pt}
 
 /* frameworks and solutions */
-.life{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.life{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .stage{border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;font-size:8pt;background:var(--r-soft);border-top:5px solid #b9c3cc;break-inside:avoid}
 .stage.b{border-top-color:#b8382f;background:#fbe9e7}.stage.w{border-top-color:#d98a2b;background:#fbf0dc}.stage.g{border-top-color:#2f7d4f;background:#e5f3ea}.stage.n{border-top-color:#8a97a3}
 .stage .sn{font:700 9pt var(--f-display)}

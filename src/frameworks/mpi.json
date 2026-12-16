@@ -12,7 +12,7 @@
     ]},
     {"name": "Education", "weight": 0.3333, "inds": [
       {"name": "Years of schooling", "weight": 0.1667, "official": "No household member aged 10+ has completed six years of schooling", "proxy": [{"ind": "h14", "how": "100-"}], "proxy_note": "Women 15-49 who are not literate (an upper bound: other members may be schooled)", "fit": "weak"},
-      {"name": "School attendance", "weight": 0.1667, "official": "Any school-age child is not attending school up to class 8", "proxy": [], "proxy_note": "Not in the district fact sheets; UDISE+ is planned", "fit": "none"}
+      {"name": "School attendance", "weight": 0.1667, "official": "Any school-age child is not attending school up to class 8", "proxy": [], "proxy_note": "Not in the district fact sheets", "fit": "none"}
     ]},
     {"name": "Standard of living", "weight": 0.3333, "inds": [
       {"name": "Cooking fuel", "weight": 0.0476, "official": "Cooks with dung, crop residue, shrubs, wood, charcoal or coal", "proxy": [{"ind": "h10", "how": "100-"}], "proxy_note": "Households without clean cooking fuel", "fit": "good"},
