@@ -146,7 +146,7 @@
 .itab.sol td:last-child{line-height:1.9}
 
 /* ---------- fit to the page: nothing may run past the A4 margins ---------- */
-.rpage{overflow-wrap:anywhere}
+.rpage{overflow-wrap:break-word}
 .rpage>*{max-width:100%}
 .itab.ind{table-layout:fixed}
 .itab.ind th{white-space:normal;line-height:1.25}
@@ -205,3 +205,68 @@
 .scard .sch{font-size:8.5pt}.scard .sv{font-size:11pt}
 .scard .sw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rpt .itab td:not(.num){text-align:left}
+
+/* ---------- modern look (gradients, soft depth, bold type) ---------- */
+.rpt{--r-accent:#16708f;--r-teal:#1aa3b0;--grad-a:linear-gradient(135deg,#3cc6c9 0%,#16708f 55%,#0e3a57 100%)}
+/* cover: deep teal gradient with soft glows */
+.rpage.cover{background:radial-gradient(circle at 85% 18%,rgba(60,198,201,.45) 0,rgba(60,198,201,0) 38%),radial-gradient(circle at 8% 92%,rgba(227,167,47,.30) 0,rgba(227,167,47,0) 34%),linear-gradient(160deg,#0f6f86 0%,#0d4b66 45%,#0a2a40 100%)}
+.cv-main h1{font-size:52pt;color:#fff;text-shadow:0 6px 30px rgba(60,198,201,.35)}
+.cv-facts{border:0;gap:10px;padding:0}
+.cv-facts div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:10px 12px}
+.cv-facts b{font-size:16pt}
+/* section headings: gradient number badge and gradient rule */
+.rpage h2{border-bottom:0;padding-bottom:12px;position:relative;align-items:center;font-size:22pt}
+.rpage h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#16708f 0%,#3cc6c9 45%,#e3a72f 100%)}
+.rpage h2 .secno{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:9px;background:var(--grad-a);color:#fff;font:700 11pt var(--f-data);box-shadow:0 4px 10px rgba(22,112,143,.28)}
+.rpage h3{font-size:12pt;display:flex;align-items:center;gap:8px}
+.rpage h3::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,#3cc6c9,#16708f)}
+.dash h3{font-size:11pt}
+/* KPI tiles: vivid gradients by band, ring gauge */
+.kpi{position:relative;border:0;border-left:0;border-radius:12px;padding:8px 52px 8px 11px;box-shadow:0 2px 8px rgba(14,42,63,.08)}
+.kpi.b{background:linear-gradient(135deg,#ffe3df 0%,#fff4f1 100%)}
+.kpi.w{background:linear-gradient(135deg,#ffe9c9 0%,#fff7ea 100%)}
+.kpi.n{background:linear-gradient(135deg,#d8eef8 0%,#f1f9fd 100%)}
+.kpi.g{background:linear-gradient(135deg,#d3f3e2 0%,#effbf4 100%)}
+.kpi.x{background:linear-gradient(135deg,#eef2f5 0%,#f8fafb 100%)}
+.kpi .ring{position:absolute;right:8px;top:50%;transform:translateY(-50%)}
+.kpi .ring text{font:700 9.5pt var(--f-display);fill:var(--r-navy)}
+.kpi .kh{color:#3b4b5a;font-weight:600}
+.kpi .kv b{font-size:17pt;letter-spacing:-.02em}
+.kpi .rchip{background:rgba(255,255,255,.85)!important}
+/* cards */
+.dcard{border:1px solid #e3eaef;border-radius:12px;box-shadow:0 2px 8px rgba(14,42,63,.06);background:linear-gradient(180deg,#fff 0%,#fbfdfe 100%)}
+.scard{border:1px solid #e3eaef;border-top:0;border-radius:12px;box-shadow:0 2px 8px rgba(14,42,63,.06);position:relative;overflow:hidden;padding-top:8px}
+.scard::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#3cc6c9,#16708f)}
+.scard .ico{background:#e6f5f7;border-radius:7px;padding:3px;width:24px;height:24px;box-sizing:border-box}
+.scard .sv{min-width:30px;text-align:center;color:#fff;border-radius:8px;padding:1px 6px;font-size:10.5pt}
+.scard .sv.b{background:linear-gradient(135deg,#ff8a7a,#c8322a)}.scard .sv.w{background:linear-gradient(135deg,#ffc56b,#e07a1f)}
+.scard .sv.n{background:linear-gradient(135deg,#8fd0ec,#2f78a8)}.scard .sv.g{background:linear-gradient(135deg,#6fdba2,#1f8a55)}.scard .sv.x{background:#b9c3cc}
+.scard .stack{border-radius:6px}
+.dmix svg .dn{fill:var(--r-navy)}
+/* tables */
+.itab th{background:#f1f7f9;border-bottom:0;color:#456273}
+.itab thead th:first-child{border-radius:8px 0 0 8px}.itab thead th:last-child{border-radius:0 8px 8px 0}
+.itab tr.grp td{background:linear-gradient(90deg,#dff3f5 0%,rgba(223,243,245,0) 80%);color:#0f6a7f;border-radius:6px}
+.itab td{border-bottom:1px solid #edf1f4}
+.rchip.b{background:linear-gradient(135deg,#ffe0db,#fbd0c9);color:#b02a20}.rchip.w{background:linear-gradient(135deg,#ffecd0,#fde0b5);color:#97560a}
+.rchip.g{background:linear-gradient(135deg,#d6f4e3,#c3edd6);color:#1d7a4a}.rchip.n{background:linear-gradient(135deg,#ddf0f9,#cbe7f4);color:#2b6a90}
+/* boxes */
+.howto{background:linear-gradient(135deg,#e9f7f8 0%,#f5fafc 100%);border:1px solid #d6eef0;border-radius:12px}
+.schart{background:linear-gradient(180deg,#fbfdfe,#fff);border:1px solid #e3eaef;border-radius:12px;padding:10px 12px}
+.tchart{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:8px 10px;box-shadow:0 2px 8px rgba(14,42,63,.05)}
+.sol{border:1px solid #e3eaef;border-top:0;border-radius:12px;position:relative;overflow:hidden;padding-top:10px;box-shadow:0 2px 8px rgba(14,42,63,.05)}
+.sol::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#3cc6c9,#16708f)}
+.rpt .itab.sol::before{display:none}.rpt .itab.sol{box-shadow:none;overflow:visible}
+.btree{border-radius:12px;border-color:#e3eaef;box-shadow:0 2px 8px rgba(14,42,63,.05)}
+.stage{border-radius:12px}
+.tiles4 div{background:linear-gradient(135deg,#e6f5f7,#f6fbfc);border-radius:12px}
+.rpt p.cite{background:linear-gradient(135deg,#e9f7f8,#f5fafc);border-radius:10px}
+.prog{background:#f0f8fa}
+
+.cv-facts b,.kpi .kv b,.tiles4 b{white-space:nowrap}
+.cv-facts b{font-size:14.5pt}
+.kpi{padding:6px 48px 6px 10px}.kpi .ring{width:36px;height:36px}
+.kpis{gap:7px}
+.dash .lead{margin-bottom:6px}
+.scards{gap:7px}
+@media print{.rpage.cover{height:100vh;min-height:0;box-sizing:border-box}}
