@@ -248,13 +248,13 @@ function lifeCycle(pid: string, inds: Set<string>) {
     const rs = st.inds.filter(i => S.meta.indicators.some(x => x.id === i)).map(i => rowFor(IND(i), pid)).filter((r): r is Row => !!r && !!r.sg);
     const worst = rs.sort((a, b) => b.sg!.share - a.sg!.share)[0];
     const b: Band = worst ? worst.b : 'x';
-    return `<div class="stage ${b}"><span class="sn">${esc(st.name)}</span>${worst ? `<b>${chipB(b)}</b><span>Weakest: ${esc(worst.i.label)} (${fmtU(worst.v, worst.i.unit)}, ${esc(ylab(worst.y, worst.i.id))})</span>` : '<span class="muted">No indicator yet</span>'}</div>`;
+    return `<div class="stage ${b}"><span class="sn">${esc(st.name)}</span>${worst ? `<b>${chipB(b)}</b><span>Weakest: ${esc(worst.i.label)} (${fmtU(worst.v, worst.i.unit)}, ${esc(ylab(worst.y, worst.i.id))})</span>` : '<span class="muted">No data for this place</span>'}</div>`;
   }).join('')}</div>`;
 }
 
 function solutions(gaps: Row[]) {
   const withProg = gaps.filter(r => SCH[r.i.id]?.length);
-  if (!withProg.length) return '<p>No gap in the selected indicators is linked to a central programme yet.</p>';
+  if (!withProg.length) return '<p>No gap in the selected indicators is linked to a central programme.</p>';
   const byProg = new Map<string, Row[]>();
   for (const r of withProg) for (const p of SCH[r.i.id]) (byProg.get(p) || byProg.set(p, []).get(p)!).push(r);
   const progs = [...byProg].sort((a, b) => b[1].length - a[1].length || Math.max(...b[1].map(r => r.sg!.share)) - Math.max(...a[1].map(r => r.sg!.share)));
@@ -343,18 +343,16 @@ export async function buildReport(o: ReportOpts) {
 
   // Frameworks
   if (o.parts.frameworks) {
-    const planned = FRAMEWORKS.filter(f => f.status === 'planned');
     h += `<section class="rpage"><h2>${sec('Framework findings')}</h2>
       <h3>Life-cycle view</h3><p class="lead">Indicators ordered from before birth to working age. Each stage takes the colour of its weakest indicator, showing where in life people here start to fall behind their peers.</p>${lifeCycle(pid, o.inds)}
       <h3>Peer gaps by sector</h3><div class="pg">${o.sectors.map(t => { const g = (by.get(t) || []).filter(r => r.sg && r.sg.share >= 0.6); return `<div><b>${esc(t)}</b><span>${g.length ? g.slice(0, 4).map(r => esc(r.i.label)).join(' · ') : 'No gap'}</span></div>`; }).join('')}</div>
-      ${planned.length ? `<div class="howto"><h4>More frameworks</h4><p>${planned.map(f => esc(f.name)).join('; ')}. These are being added to the Frameworks page and will appear in this section once released, each with its rule and the data behind every flag.</p></div>` : ''}
       <p class="src">A flag is a signal for local inquiry, not a verdict on causes. Small differences between places can be survey noise.</p></section>`;
   }
 
   // Solutions
   if (o.parts.solutions) {
     h += `<section class="rpage"><h2>${sec('Recommended solutions')}</h2><p class="lead">Central government programmes linked to each gap, worst first. Use them as a starting list for discussion with the district administration: check state schemes, the District Plan and current coverage before committing resources.</p>${solutions(gaps)}
-      <p class="src">Programme links: MapTheGap mapping of indicators to central schemes. Evidence on what works for each programme will be added to the Solutions library.</p></section>`;
+      <p class="src">Programme links: MapTheGap mapping of indicators to central schemes.</p></section>`;
   }
 
   // Sources and method

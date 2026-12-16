@@ -1,8 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { FRAMEWORKS } from '../lib/frameworks';
+import { LIVE_FRAMEWORKS } from '../lib/frameworks';
 ---
-<Base title="Frameworks" active="Frameworks" description="Read a district's data through a conceptual framework: peer gaps, the life cycle, binding constraints, SDG targets and more.">
+<Base title="Frameworks" active="Frameworks" description="Read a district's data through a conceptual framework: how it compares with its peers, and where people fall behind across the life cycle.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Frameworks</h1>
     <p>The same data, read through different frameworks. Each framework is written down as rules the site computes, so every flag can show the rule and the data behind it.</p>
@@ -13,7 +13,7 @@ import { FRAMEWORKS } from '../lib/frameworks';
       <div class="ctl"><span class="lbl">Selected</span><b id="fplace" style="padding:7px 0"></b></div>
     </div>
     <div class="ctabs" id="fwtabs" role="tablist" aria-label="Framework">
-      {FRAMEWORKS.map(f => <button role="tab" data-v={f.id} aria-selected="false">{f.short}{f.status === 'planned' ? ' ·' : ''}</button>)}
+      {LIVE_FRAMEWORKS.map(f => <button role="tab" data-v={f.id} aria-selected="false">{f.short}</button>)}
     </div>
     <div id="fwbody" style="display:flex;flex-direction:column;gap:14px"></div>
   </section>
@@ -21,21 +21,12 @@ import { FRAMEWORKS } from '../lib/frameworks';
 
 <script>
   import { S, $, Q, setQ, loadCore, ensureFor, latest, signal, chip, band, BAND_LABEL, fmtU, ylab, esc, nameOf, parentOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, IND, SCH, levelOf } from '../lib/core';
-  import { FRAMEWORKS } from '../lib/frameworks';
+  import { LIVE_FRAMEWORKS as FRAMEWORKS } from '../lib/frameworks';
   import { attachSearch } from '../lib/search';
   import { citeBar } from '../lib/share';
 
   let pid = '20-364'; let fw = 'peer';
   const sync = () => setQ({ place: pid, fw });
-
-  function readiness(f: typeof FRAMEWORKS[number]) {
-    if (!f.needs.length) return '';
-    const have = f.needs.filter(n => n.ind && S.meta.indicators.some(i => i.id === n.ind));
-    return `<div class="card"><h3>Data it needs</h3><p class="note">${have.length} of ${f.needs.length} in the site today.</p><ul style="margin:0;padding-left:18px">${f.needs.map(n => {
-      const ok = n.ind && S.meta.indicators.some(i => i.id === n.ind);
-      return `<li>${esc(n.label)} ${ok ? `<span class="status in_site">In site</span> <span class="note">${(() => { const l = latest(n.ind!, pid); return l ? fmtU(l.v, IND(n.ind!).unit) + ' (' + ylab(l.y, n.ind) + ') ' + chip(signal(n.ind!, pid)) : 'no value for this place'; })()}</span>` : '<span class="status planned">To add</span>'}</li>`;
-    }).join('')}</ul></div>`;
-  }
 
   function peer(body: HTMLElement) {
     const { gaps, strengths, rows } = diagnose(pid);
@@ -54,7 +45,7 @@ import { FRAMEWORKS } from '../lib/frameworks';
       const worst = items.reduce((m, x) => Math.max(m, x.sg?.share ?? -1), -1);
       const b = worst < 0 ? '' : band({ share: worst, rank: 0, n: 0 });
       items.forEach(x => out.push([s.name, x.I.label, x.I.unit, x.l!.y, x.l!.v, x.sg?.rank ?? '', x.sg?.n ?? '', BAND_LABEL[band(x.sg)], x.I.source]));
-      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l!.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : `<p class="note">${s.inds.length ? 'No data for this place.' : 'No indicator yet.'}</p>`}</div>`;
+      return `<div class="stage ${b}"><h4>${esc(s.name)}</h4>${items.length ? items.map(x => `<div class="it"><span>${esc(x.I.label)}</span><span class="num">${fmtU(x.l!.v, x.I.unit)}</span></div><div>${chip(x.sg)}</div>`).join('') : '<p class="note">No data for this place.</p>'}</div>`;
     });
     body.insertAdjacentHTML('beforeend', `<div class="life">${cards.join('')}</div><p class="note">Each card takes the colour of its weakest indicator against ${peerLabel(pid)}.</p><div id="fw-cite"></div>`);
     citeBar($('#fw-cite'), { title: `Life-cycle view of ${nameOf(pid)}`, sources: out.slice(1).map(r => String(r[8])), file: `mapthegap_${pid}_lifecycle`, rows: () => out });
@@ -64,10 +55,9 @@ import { FRAMEWORKS } from '../lib/frameworks';
     document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === fw)));
     $('#fplace').innerHTML = `<a href="${placeUrl(pid)}">${esc(nameOf(pid))}</a> <span class="note">${kindOf(pid)} · ${esc(parentOf(pid))}</span>`;
     const f = FRAMEWORKS.find(x => x.id === fw)!; const body = $('#fwbody');
-    body.innerHTML = `<div class="card"><h3>${esc(f.name)} <span class="status ${f.status === 'live' ? 'in_site' : 'planned'}">${f.status === 'live' ? 'Working' : 'Planned · ' + esc(f.phase || '')}</span></h3><p>${esc(f.what)}</p><p class="note"><b>Charts:</b> ${esc(f.charts)}</p>${f.caveat ? `<p class="note"><b>Read with care:</b> ${esc(f.caveat)}</p>` : ''}</div>`;
+    body.innerHTML = `<div class="card"><h3>${esc(f.name)}</h3><p>${esc(f.what)}</p><p class="note"><b>Charts:</b> ${esc(f.charts)}</p>${f.caveat ? `<p class="note"><b>Read with care:</b> ${esc(f.caveat)}</p>` : ''}</div>`;
     if (f.id === 'peer') peer(body);
     else if (f.id === 'lifecycle') lifecycle(body, f);
-    body.insertAdjacentHTML('beforeend', readiness(f));
   }
 
   (async () => {

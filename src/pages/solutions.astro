@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Solutions library" active="Solutions" description="Central government programmes linked to each MapTheGap indicator, filtered by sector or by the gaps of a place.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Solutions</h1>
-    <p>Central government programmes linked to each indicator, for orientation. Pick a place to see only the programmes that match its gaps. Published evidence on what works, and state schemes, will be added in Phase 4 (Action 12).</p>
+    <p>Central government programmes linked to each indicator, for orientation. Pick a place to see only the programmes that match its gaps. Check state schemes and the district plan too.</p>
   </div></div>
   <section style="margin-top:4px">
     <div class="toolbar">
@@ -44,7 +44,7 @@ import Base from '../layouts/Base.astro';
     $('#lib').innerHTML = items.map(([s, v]) => `<div class="card"><h3>${esc(s)}</h3><p class="note">${[...v.themes].map(esc).join(' · ')}</p><div class="sch">${[...v.inds].map(i => {
       const I = IND(i); const g = gapMap?.get(i);
       return `<span${g ? ' style="border-color:var(--bad);color:var(--bad)"' : ''}><a href="${url('explore/')}?ind=${i}" style="color:inherit;text-decoration:none">${esc(I.label)}</a>${g ? ` · ${BAND_LABEL[band(g.sg)].toLowerCase()} (${fmtU(g.l.v, I.unit)}, ${ylab(g.l.y, i)})` : ''}</span>`;
-    }).join('')}</div><p class="note">Evidence: to be added.</p></div>`).join('') || '<p class="empty">No programme matches.</p>';
+    }).join('')}</div></div>`).join('') || '<p class="empty">No programme matches.</p>';
     citeBar($('#cite-lib'), { title: `Programmes linked to indicators${pid ? ' for ' + nameOf(pid) : ''}`, sources: ['MapTheGap programme mapping (central schemes)'], file: 'mapthegap_solutions',
       rows: () => [['programme', 'sectors', 'indicator_id', 'indicator', 'gap_in_place'], ...items.flatMap(([s, v]) => [...v.inds].map(i => [s, [...v.themes].join('; '), i, IND(i).label, gapMap?.has(i) ? BAND_LABEL[band(gapMap.get(i).sg)] : '']))] });
   }

@@ -32,7 +32,7 @@ import Base from '../layouts/Base.astro';
   let cmp: string[] = []; let ctheme = 'all';
   const sync = () => setQ({ places: cmp.join(','), sector: ctheme === 'all' ? '' : ctheme });
 
-  /** Districts most like the first place on size, literacy and urban share (2011). A simple start; peer groups come in Phase 3. */
+  /** Districts most like the first place on size, literacy and urban share (2011). */
   function suggest() {
     const p = cmp[0]; if (!p || levelOf(p) !== 'd') { $('#peers').innerHTML = ''; return; }
     const f = (id: string) => { const a = latest('pop', id), b = latest('lit', id), c = latest('urban', id); return a && b && c ? [Math.log(a.v), b.v / 10, c.v / 10] : null; };
