@@ -30,7 +30,13 @@ const C = {
   bad: '#b8382f', badSoft: '#fbe9e7', warn: '#9a6200', warnSoft: '#fbf0dc', good: '#2f7d4f', goodSoft: '#e5f3ea', mid: '#8a97a3',
   state: '#6a4fa3', india: '#5b6876',
 };
-const BAND_COL: Record<Band, string> = { b: C.bad, w: '#d98a2b', n: C.mid, g: C.good, x: '#b9c3cc' };
+const BAND_COL: Record<Band, string> = { b: '#d64535', w: '#e8912d', n: '#3f86b0', g: '#2a9a62', x: '#b9c3cc' };
+/** Gradient pairs (light end, deep end) for each band, and the brand accent. */
+const GRAD: Record<string, [string, string]> = { b: ['#ff8a7a', '#c8322a'], w: ['#ffc56b', '#e07a1f'], n: ['#8fd0ec', '#2f78a8'], g: ['#6fdba2', '#1f8a55'], x: ['#dfe5ea', '#b9c3cc'], a: ['#3cc6c9', '#16708f'] };
+/** One set of shared SVG gradients for the whole report (ids are document-wide). */
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(GRAD).map(([k, [a, b]]) =>
+  `<linearGradient id="gh-${k}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
+  + `<linearGradient id="gv-${k}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${b}" stop-opacity=".32"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></linearGradient>`).join('')}</defs></svg>`;
 
 // ---------- statistics ----------
 type Row = {
@@ -96,19 +102,22 @@ function trendChart(ind: string, pid: string, w = 330, h = 170) {
   const ind_ = levelOf(u) === 'd' ? peerMedian(ind, u) : {} as Series; const inM: Series = {};
   for (const y of yrs) if (ind_[y] != null) inM[y] = ind_[y];
   const lines = [{ n: nameOf(u), c: C.accent, s, d: false }, { n: stateName(u) + ' median', c: C.state, s: st, d: true }, { n: 'India median', c: C.india, s: inM, d: true }];
-  const m = { l: 40, r: 10, t: 12, b: 24 };
+  const m = { l: 40, r: 10, t: 24, b: 24 };
   const pts = lines.flatMap(l => Object.entries(l.s).map(([y, v]) => [+y, v] as [number, number]));
   const xs = [...new Set(pts.map(p => p[0]))].sort((a, b) => a - b);
   const x = d3.scalePoint<number>().domain(xs).range([m.l + 14, w - m.r - 14]);
   const ext = d3.extent(pts, p => p[1]) as [number, number]; const pad = (ext[1] - ext[0]) * 0.15 || 1;
   const y = d3.scaleLinear().domain([Math.max(0, ext[0] - pad), ext[1] + pad]).nice(4).range([h - m.b, m.t]);
-  let g = y.ticks(4).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${C.line}"/><text x="${m.l - 5}" y="${y(t) + 3.5}" text-anchor="end">${fmt(t, I.unit)}</text>`).join('');
+  let g = y.ticks(4).map(t => `<line x1="${m.l}" x2="${w - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${C.line}" stroke-dasharray="1 3"/><text x="${m.l - 5}" y="${y(t) + 3.5}" text-anchor="end">${fmt(t, I.unit)}</text>`).join('');
   g += xs.map(t => `<text x="${x(t)}" y="${h - 7}" text-anchor="middle">${ylab(t, ind)}</text>`).join('');
   for (const l of [...lines].reverse()) {
     const d = Object.entries(l.s).map(([yy, v]) => [+yy, v] as [number, number]).sort((a, b) => a[0] - b[0]); if (!d.length) continue;
-    g += `<path d="${d3.line().x(q => x(q[0])!).y(q => y(q[1]))(d)}" fill="none" stroke="${l.c}" stroke-width="${l.d ? 1.4 : 2.4}" ${l.d ? 'stroke-dasharray="4 3"' : ''}/>`;
-    g += d.map(q => `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${l.d ? 2 : 3.5}" fill="${l.c}"/>`).join('');
-    if (!l.d) { const q = d[d.length - 1]; g += `<text x="${x(q[0])}" y="${y(q[1]) - 7}" text-anchor="middle" class="lab">${fmtU(q[1], I.unit)}</text>`; }
+    const ln = d3.line<[number, number]>().x(q => x(q[0])!).y(q => y(q[1])).curve(d3.curveMonotoneX);
+    if (!l.d) g += `<path d="${d3.area<[number, number]>().x(q => x(q[0])!).y0(h - m.b).y1(q => y(q[1])).curve(d3.curveMonotoneX)(d)}" fill="url(#gv-a)"/>`;
+    g += `<path d="${ln(d)}" fill="none" stroke="${l.d ? l.c : 'url(#gh-a)'}" stroke-width="${l.d ? 1.4 : 3}" stroke-linecap="round" ${l.d ? 'stroke-dasharray="4 3" stroke-opacity=".8"' : ''}/>`;
+    g += d.map(q => l.d ? `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="2" fill="${l.c}"/>` : `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="4" fill="#fff" stroke="${C.accent}" stroke-width="2"/>`).join('');
+    if (!l.d) { const q = d[d.length - 1]; const t = fmtU(q[1], I.unit); const tw = t.length * 5.6 + 10;
+      g += `<circle cx="${x(q[0])}" cy="${y(q[1])}" r="8" fill="${C.accent}" fill-opacity=".18"/><rect x="${x(q[0]) - tw / 2}" y="${y(q[1]) - 22}" width="${tw}" height="14" rx="7" fill="${C.navy}"/><text x="${x(q[0])}" y="${y(q[1]) - 12}" text-anchor="middle" class="lab" style="fill:#fff">${t}</text>`; }
   }
   return `<figure class="tchart"><figcaption><b>${esc(I.label)}</b><span>${esc(I.unit)}${u !== pid ? ' · district figure' : ''}</span></figcaption>
     <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(I.label)} over time">${g}</svg>
@@ -150,7 +159,7 @@ function sectorSummary(rows: Row[]) {
 }
 function stackBar(n: Record<string, number>, total: number, w = 110) {
   if (!total) return '<span class="muted">No ranked indicators</span>';
-  let x = 0; const parts = (['b', 'w', 'n', 'g'] as Band[]).map(b => { const ww = (n[b] / total) * w; const s = ww ? `<rect x="${x}" y="0" width="${ww}" height="12" fill="${BAND_COL[b]}"/>` : ''; x += ww; return s; }).join('');
+  let x = 0; const parts = (['b', 'w', 'n', 'g'] as Band[]).map(b => { const ww = (n[b] / total) * w; const s = ww ? `<rect x="${x}" y="0" width="${ww}" height="12" fill="url(#gh-${b})"/>` : ''; x += ww; return s; }).join('');
   return `<svg viewBox="0 0 ${w} 12" width="${w}" height="12" class="stack" aria-hidden="true">${parts}</svg>`;
 }
 
@@ -344,7 +353,7 @@ function donut(n: Record<string, number>, total: number) {
   const R = 46, r = 30, cx = 50, cy = 50; let a0 = -Math.PI / 2; let s = '';
   if (total) for (const b of ['b', 'w', 'n', 'g'] as Band[]) {
     if (!n[b]) continue; const a1 = a0 + (n[b] / total) * Math.PI * 2;
-    s += `<path d="${d3.arc()({ innerRadius: r, outerRadius: R, startAngle: a0 + Math.PI / 2, endAngle: a1 + Math.PI / 2, padAngle: total > 1 ? 0.02 : 0 } as any)}" transform="translate(${cx},${cy})" fill="${BAND_COL[b]}"/>`;
+    s += `<path d="${d3.arc()({ innerRadius: r, outerRadius: R, startAngle: a0 + Math.PI / 2, endAngle: a1 + Math.PI / 2, padAngle: total > 1 ? 0.02 : 0 } as any)}" transform="translate(${cx},${cy})" fill="url(#gh-${b})"/>`;
     a0 = a1;
   }
   return `<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">${s || `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${C.line}" stroke-width="${R - r}"/>`}
@@ -354,15 +363,17 @@ function donut(n: Record<string, number>, total: number) {
 /** Horizontal bars, 0-100: share of peers this place does better than, one bar per row. */
 function beatBars(items: { label: string; sub?: string; v: number; b: Band; val?: string }[], w = 330, labW = 150, rowH = 24, maxc = 28) {
   const top = 4, H = items.length * rowH + top + 16;
-  const x = d3.scaleLinear().domain([0, 100]).range([labW, w - 44]);
-  let g = [0, 50, 100].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 2}" y2="${H - 14}" stroke="${t === 50 ? C.mid : C.line}" ${t === 50 ? 'stroke-dasharray="3 2"' : ''}/><text x="${x(t)}" y="${H - 3}" text-anchor="middle">${t}</text>`).join('');
+  const x = d3.scaleLinear().domain([0, 100]).range([labW, w - 30]);
+  let g = [0, 50, 100].map(t => `<text x="${x(t)}" y="${H - 3}" text-anchor="middle">${t}</text>`).join('');
   items.forEach((it, k) => {
     const y = top + k * rowH;
     g += `<text x="${labW - 6}" y="${y + (it.sub ? 9 : 13)}" text-anchor="end" class="bl">${esc(trunc(it.label, maxc))}</text>`
       + (it.sub ? `<text x="${labW - 6}" y="${y + 19}" text-anchor="end" class="bs">${esc(trunc(it.sub, maxc + 6))}</text>` : '')
-      + `<rect x="${x(0)}" y="${y + 5}" width="${Math.max(3, x(it.v) - x(0))}" height="11" rx="3" fill="${BAND_COL[it.b]}"/>`
-      + `<text x="${x(it.v) + 4}" y="${y + 14}" class="bv">${it.val ?? it.v}</text>`;
+      + `<rect x="${x(0)}" y="${y + 4.5}" width="${x(100) - x(0)}" height="12" rx="6" fill="#eef3f6"/>`
+      + `<rect x="${x(0)}" y="${y + 4.5}" width="${Math.max(12, x(it.v) - x(0))}" height="12" rx="6" fill="url(#gh-${it.b})"/>`
+      + `<text x="${x(100) + 6}" y="${y + 14}" class="bv" style="fill:${BAND_COL[it.b]}">${it.val ?? it.v}</text>`;
   });
+  g += `<line x1="${x(50)}" x2="${x(50)}" y1="${top - 2}" y2="${H - 14}" stroke="#fff" stroke-width="1.5"/><line x1="${x(50)}" x2="${x(50)}" y1="${top - 2}" y2="${H - 14}" stroke="${C.navy}" stroke-opacity=".35" stroke-dasharray="2 2"/>`;
   return `<svg viewBox="0 0 ${w} ${H}" class="bbars" role="img">${g}</svg>`;
 }
 const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
@@ -371,7 +382,9 @@ function dashboard(o: ReportOpts, by: Map<string, Row[]>, all: Row[], gaps: Row[
   const ranked = all.filter(r => r.sg);
   const n = { b: 0, w: 0, n: 0, g: 0 } as Record<string, number>; for (const r of ranked) n[r.b]++;
   const kpis = KPI.map(([id, t]) => { const I = S.meta.indicators.find(i => i.id === id); const r = I ? rowFor(I, o.pid) : null; return r ? { r, t } : null; }).filter(Boolean).slice(0, 6) as { r: Row; t: string }[];
-  const tiles = kpis.map(({ r, t }) => `<div class="kpi ${r.b}"><div class="kh">${icon(t, BAND_COL[r.b], 16)}<span>${esc(trunc(r.i.label, 40))}</span></div>
+  const ring = (r: Row) => { if (!r.sg) return ''; const v = beat(r); const R = 17, L = 2 * Math.PI * R;
+    return `<svg class="ring" viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="5"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="url(#gh-${r.b})" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(v / 100) * L} ${L}" transform="rotate(-90 22 22)"/><text x="22" y="26" text-anchor="middle">${v}</text></svg>`; };
+  const tiles = kpis.map(({ r, t }) => `<div class="kpi ${r.b}">${ring(r)}<div class="kh">${icon(t, BAND_COL[r.b], 16)}<span>${esc(trunc(r.i.label, 36))}</span></div>
     <div class="kv"><b>${fmtU(r.v, r.i.unit)}</b>${chipB(r.b)}</div>
     <small>${r.stMed != null ? `State ${fmtU(r.stMed, r.i.unit)}` : ''}${r.inMed != null ? ` · India ${fmtU(r.inMed, r.i.unit)}` : ''} · ${esc(ylab(r.y, r.i.id))}${r.viaDistrict ? ' · district figure' : ''}</small></div>`).join('');
   // sector score: median share of peers beaten across the sector's ranked indicators
@@ -379,10 +392,10 @@ function dashboard(o: ReportOpts, by: Map<string, Row[]>, all: Row[], gaps: Row[
     const c = { b: 0, w: 0, n: 0, g: 0 } as Record<string, number>; for (const r of rs) c[r.b]++;
     const worst = [...rs].sort((a, b) => b.sg!.share - a.sg!.share)[0];
     return { t, rs, v, c, worst, b: v == null ? 'x' as Band : band({ share: 1 - v / 100 } as Signal) }; });
-  const scoreBars = beatBars(secs.filter(s => s.v != null).map(s => ({ label: `${s.t} (${s.rs.length})`, v: s.v!, b: s.b })), 340, 168, 20, 32);
-  const gapBars = beatBars(gaps.slice(0, 6).map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${r.i.theme}`, v: beat(r), b: r.b })), 340, 175, 23, 30);
-  const strBars = beatBars(strengths.slice(0, 6).map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${r.i.theme}`, v: beat(r), b: r.b })), 340, 175, 23, 30);
-  const cards = secs.map(s => `<div class="scard"><div class="sch">${icon(s.t, C.accent, 18)}<b>${esc(s.t)}</b>${s.v != null ? `<span class="sv" style="color:${BAND_COL[s.b]}">${s.v}</span>` : ''}</div>
+  const scoreBars = beatBars(secs.filter(s => s.v != null).map(s => ({ label: `${s.t} (${s.rs.length})`, v: s.v!, b: s.b })), 340, 168, 18, 32);
+  const gapBars = beatBars(gaps.slice(0, 6).map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${r.i.theme}`, v: beat(r), b: r.b })), 340, 175, 22, 30);
+  const strBars = beatBars(strengths.slice(0, 6).map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${r.i.theme}`, v: beat(r), b: r.b })), 340, 175, 22, 30);
+  const cards = secs.map(s => `<div class="scard"><div class="sch">${icon(s.t, C.accent, 18)}<b>${esc(s.t)}</b>${s.v != null ? `<span class="sv ${s.b}">${s.v}</span>` : ''}</div>
     ${s.rs.length ? stackBar(s.c, s.rs.length, 150).replace('<svg ', '<svg preserveAspectRatio="none" ') : '<span class="muted">No ranked indicators</span>'}
     ${s.worst ? `<span class="sw">Weakest: <b>${esc(trunc(s.worst.i.label, 34))}</b> ${fmtU(s.worst.v, s.worst.i.unit)}</span>` : ''}</div>`).join('');
   const legend = `<div class="key">${(['b', 'w', 'n', 'g'] as Band[]).map(b => `<span><i style="background:${BAND_COL[b]};height:8px"></i>${BAND_LABEL[b]}: ${n[b]}</span>`).join('')}</div>`;
@@ -423,7 +436,7 @@ export async function buildReport(o: ReportOpts) {
   let n = 0; const sec = (t: string) => `<span class="secno">${String(++n).padStart(2, '0')}</span>${esc(t)}`;
 
   // Cover
-  let h = `<section class="rpage cover">
+  let h = DEFS + `<section class="rpage cover">
     <div class="cv-top"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#16708f"/><path d="M8.5 30V10l7.5 9.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 30V10L24 19.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="27.5" r="3.4" fill="#e3a72f"/></svg><span><span>MapThe<em>Gap</em></span><small>Decisions with data</small></span></div><span class="cv-date">${esc(today)}</span></div>
     <div class="cv-main"><div><p class="eyebrow">${isBlock ? 'Block' : 'District'} Diagnostic Report</p><h1>${esc(place)}</h1>
       <p class="cv-sub">${isBlock ? esc(nameOf(did)) + ' district, ' : ''}${esc(state)}</p>
