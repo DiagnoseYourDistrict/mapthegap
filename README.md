@@ -14,8 +14,8 @@ Every view has its own link, so any chart can be shared.
 | Explore | `/explore/?ind=h73&year=2020&state=20` | Map, scatter (`view=scatter&x=flit&y=h73`) or ranking table (`view=table`) |
 | Compare | `/compare/?places=10-230,20-364&sector=Health` | Up to six places, with suggested peers |
 | Trends | `/trends/?places=20-364&ind=flit,nfjobs` | Up to four indicators over 30 years |
-| Frameworks | `/frameworks/?place=20-364&fw=lifecycle` | Peer gaps and life-cycle view; more frameworks planned |
-| Solutions | `/solutions/?place=20-364` | Central programmes linked to each gap |
+| Frameworks | `/frameworks/?place=20-364&fw=binding` | Eight frameworks computed from rule files: binding constraints (4 sector trees), SDG targets and Aspirational Districts, NITI MPI, Panchayat Advancement Index, theory of change, life cycle, structural change, peer gaps; 10 similar places for every district and block |
+| Solutions | `/solutions/?place=20-364` | 28 evidence-backed interventions, each with its government scheme, published Indian evaluations, an evidence rating and CSR Schedule VII tags, matched to a place's red flags |
 | Report | `/report/?place=22-409&sectors=Education,Health` | District Diagnostic Report: pick a district, block or gram panchayat, sectors and indicators, then download a PDF (asks for sign-up once) |
 | Data and methods | `/data/` | Every source, year, level and licence; CSV downloads |
 
@@ -40,7 +40,7 @@ npm run dev                      # http://localhost:4321
 npm run build                    # static site in dist/
 ```
 
-The site is built with [Astro](https://astro.build) in static mode, with D3 for maps and charts. Code is in `src/`: `pages/` (one file per page), `components/PlaceProfile.astro`, `lib/` (data, charts, search, sharing, frameworks), `layouts/Base.astro` (header, footer, sign-up panel, analytics).
+The site is built with [Astro](https://astro.build) in static mode, with D3 for maps and charts. Framework rules are JSON files in `src/frameworks/` (the rulebook `docs/FRAMEWORKS.md` is generated from them by `python3 pipeline/frameworks_doc.py`). Code is in `src/`: `pages/` (one file per page), `components/PlaceProfile.astro`, `lib/` (data, charts, search, sharing, frameworks), `layouts/Base.astro` (header, footer, sign-up panel, analytics).
 
 ## Publishing
 

@@ -1,0 +1,38 @@
+{
+  "id": "toc",
+  "name": "Theory of change",
+  "idea": "A theory of change sets out how a programme is meant to work: inputs (facilities and staff) make possible outputs (services that reach people), which should lead to outcomes (changed behaviour and use) and, in time, impact (better lives). NITI Aayog's Output-Outcome Monitoring Framework tracks every centrally sponsored scheme this way. Reading the chain for a place shows where it breaks.",
+  "rule": "Each link is coloured by the place's rank among its peers (worst fifth red, next fifth amber, best two-fifths green). The chain is then read with three rules. Inputs weak: a supply gap, so facilities and staff come first. Inputs fine but outputs weak: services are not reaching people, so look at staffing, outreach, demand and last-mile delivery. Outputs fine but impact weak: coverage is not turning into results, so look at quality, intensity and the other causes in the binding-constraints tree.",
+  "refs": ["dmeo", "kellogg", "rmncha", "unicef_cf"],
+  "caveat": "Inputs and outputs come from different sources and years from the outcomes. The chain shows where to look, not proof that one link caused another.",
+  "chains": [
+    {"id": "nutrition", "name": "Mother and child nutrition", "schemes": "Mission Poshan 2.0, NHM (RMNCH+A), Anaemia Mukt Bharat",
+      "stages": [
+        {"stage": "Inputs", "items": [{"label": "Anganwadi centres", "ind": "v_aw"}, {"label": "Health sub-centres", "ind": "v_subc"}, {"label": "Primary health centres", "ind": "v_phc"}]},
+        {"stage": "Outputs", "items": [{"label": "4+ antenatal visits", "ind": "h33"}, {"label": "Iron folic acid 100+ days", "ind": "h35"}, {"label": "Full immunisation", "ind": "h49"}, {"label": "Vitamin A", "ind": "h58"}]},
+        {"stage": "Outcomes", "items": [{"label": "Early breastfeeding", "ind": "h67"}, {"label": "Exclusive breastfeeding", "ind": "h68"}, {"label": "Adequate child diet", "ind": "h72"}, {"label": "Institutional births", "ind": "h42"}]},
+        {"stage": "Impact", "items": [{"label": "Stunting", "ind": "h73"}, {"label": "Wasting", "ind": "h74"}, {"label": "Child anaemia", "ind": "h81"}, {"label": "Anaemia in pregnancy", "ind": "h83"}]}
+      ]},
+    {"id": "education", "name": "School education", "schemes": "Samagra Shiksha, NIPUN Bharat, PM POSHAN",
+      "stages": [
+        {"stage": "Inputs", "items": [{"label": "Primary schools", "ind": "psch"}, {"label": "Secondary schools", "ind": "ssch"}, {"label": "Villages with a high school", "ind": "v_hs"}]},
+        {"stage": "Outputs", "items": [{"label": "Pre-primary at age 5", "ind": "h13"}, {"label": "Children out of school", "ind": "oos"}]},
+        {"stage": "Outcomes", "items": [{"label": "Girls ever in school", "ind": "h1"}, {"label": "Women with 10+ years of school", "ind": "h15"}]},
+        {"stage": "Impact", "items": [{"label": "Literacy", "ind": "lit"}, {"label": "Female literacy", "ind": "flit"}, {"label": "Women literate (NFHS)", "ind": "h14"}]}
+      ]},
+    {"id": "livelihoods", "name": "Rural livelihoods", "schemes": "DAY-NRLM, MGNREGA, PMGSY, PMKSY",
+      "stages": [
+        {"stage": "Inputs", "items": [{"label": "All-weather roads", "ind": "v_road"}, {"label": "Banks", "ind": "v_bank"}, {"label": "Markets (mandi)", "ind": "v_mandi"}, {"label": "Irrigation", "ind": "irrig"}]},
+        {"stage": "Outputs", "items": [{"label": "Households in SHGs", "ind": "shghh"}, {"label": "SHGs with bank loans", "ind": "shgloan"}, {"label": "Drip or sprinkler", "ind": "drip"}]},
+        {"stage": "Outcomes", "items": [{"label": "Non-farm households", "ind": "nonfarmhh"}, {"label": "Women's work", "ind": "fwpr"}, {"label": "Farm labourers", "ind": "agl"}]},
+        {"stage": "Impact", "items": [{"label": "Rural poverty", "ind": "pov"}, {"label": "Consumption per person", "ind": "cons"}]}
+      ]},
+    {"id": "wash", "name": "Water, sanitation and clean energy", "schemes": "Jal Jeevan Mission, Swachh Bharat Mission (G), PM Ujjwala Yojana",
+      "stages": [
+        {"stage": "Inputs", "items": [{"label": "Villages with piped water", "ind": "v_piped"}, {"label": "Villages with power", "ind": "v_power"}]},
+        {"stage": "Outputs", "items": [{"label": "Improved water source", "ind": "h8"}, {"label": "Improved sanitation", "ind": "h9"}, {"label": "Clean cooking fuel", "ind": "h10"}]},
+        {"stage": "Outcomes", "items": [{"label": "Households with electricity", "ind": "h7"}]},
+        {"stage": "Impact", "items": [{"label": "Wasting", "ind": "h74"}, {"label": "Stunting", "ind": "h73"}]}
+      ]}
+  ]
+}

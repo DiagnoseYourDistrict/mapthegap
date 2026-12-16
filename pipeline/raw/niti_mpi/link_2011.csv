@@ -1,0 +1,641 @@
+district_id,name_2011,niti_state,niti_district,link
+01-001,Kupwara,Jammu & Kashmir,Kupwara,name
+01-002,Badgam,Jammu & Kashmir,Badgam (Budgam),name
+01-003,Leh(Ladakh),Ladakh,Leh Ladakh,name
+01-004,Kargil,Ladakh,Kargil,name
+01-005,Punch,Jammu & Kashmir,Punch (Poonch),name
+01-006,Rajouri,Jammu & Kashmir,Rajouri,name
+01-007,Kathua,Jammu & Kashmir,Kathua,name
+01-008,Baramula,Jammu & Kashmir,Baramulla,nfhs_sheet
+01-009,Bandipore,Jammu & Kashmir,Bandipora,nfhs_sheet
+01-010,Srinagar,Jammu & Kashmir,Srinagar,name
+01-011,Ganderbal,Jammu & Kashmir,Ganderbal,name
+01-012,Pulwama,Jammu & Kashmir,Pulwama,name
+01-013,Shupiyan,Jammu & Kashmir,Shopian,nfhs_sheet
+01-014,Anantnag,Jammu & Kashmir,Anantnag,name
+01-015,Kulgam,Jammu & Kashmir,Kulgam,name
+01-016,Doda,Jammu & Kashmir,Doda,name
+01-017,Ramban,Jammu & Kashmir,Ramban,name
+01-018,Kishtwar,Jammu & Kashmir,Kishtwar,name
+01-019,Udhampur,Jammu & Kashmir,Udhampur,name
+01-020,Reasi,Jammu & Kashmir,Reasi,name
+01-021,Jammu,Jammu & Kashmir,Jammu,name
+01-022,Samba,Jammu & Kashmir,Samba,name
+02-023,Chamba,Himachal Pradesh,Chamba,name
+02-024,Kangra,Himachal Pradesh,Kangra,name
+02-025,Lahul & Spiti,Himachal Pradesh,Lahul and Spiti,nfhs_sheet
+02-026,Kullu,Himachal Pradesh,Kullu,name
+02-027,Mandi,Himachal Pradesh,Mandi,name
+02-028,Hamirpur,Himachal Pradesh,Hamirpur,name
+02-029,Una,Himachal Pradesh,Una,name
+02-030,Bilaspur,Himachal Pradesh,Bilaspur,name
+02-031,Solan,Himachal Pradesh,Solan,name
+02-032,Sirmaur,Himachal Pradesh,Sirmaur,name
+02-033,Shimla,Himachal Pradesh,Shimla,name
+02-034,Kinnaur,Himachal Pradesh,Kinnaur,name
+03-035,Gurdaspur,Punjab,Gurdaspur,name
+03-036,Kapurthala,Punjab,Kapurthala,name
+03-037,Jalandhar,Punjab,Jalandhar,name
+03-038,Hoshiarpur,Punjab,Hoshiarpur,name
+03-039,Shahid Bhagat Singh Nagar,Punjab,Shahid Bhagat Singh Nagar,name
+03-040,Fatehgarh Sahib,Punjab,Fatehgarh Sahib,name
+03-041,Ludhiana,Punjab,Ludhiana,name
+03-042,Moga,Punjab,Moga,name
+03-043,Firozpur,Punjab,Ferozepur,nfhs_sheet
+03-044,Muktsar,Punjab,Muktsar (Sri Muktsar Sahib),name
+03-045,Faridkot,Punjab,Faridkot,name
+03-046,Bathinda,Punjab,Bathinda,name
+03-047,Mansa,Punjab,Mansa,name
+03-048,Patiala,Punjab,Patiala,name
+03-049,Amritsar,Punjab,Amritsar,name
+03-050,Tarn Taran,Punjab,Tarn Taran,name
+03-051,Rupnagar,Punjab,Rupnagar,name
+03-052,Sahibzada Ajit Singh Nagar,Punjab,Sahibzada Ajit Singh Nagar (S.A.S Nagar),name
+03-053,Sangrur,Punjab,Sangrur,name
+03-054,Barnala,Punjab,Barnala,name
+04-055,Chandigarh,Chandigarh,Chandigarh,name
+05-056,Uttarkashi,Uttarakhand,Uttarkashi,name
+05-057,Chamoli,Uttarakhand,Chamoli,name
+05-058,Rudraprayag,Uttarakhand,Rudraprayag,name
+05-059,Tehri Garhwal,Uttarakhand,Tehri Garhwal,name
+05-060,Dehradun,Uttarakhand,Dehradun,name
+05-061,Garhwal,Uttarakhand,Garhwal (Pauri Garhwal),name
+05-062,Pithoragarh,Uttarakhand,Pithoragarh,name
+05-063,Bageshwar,Uttarakhand,Bageshwar,name
+05-064,Almora,Uttarakhand,Almora,name
+05-065,Champawat,Uttarakhand,Champawat,name
+05-066,Nainital,Uttarakhand,Nainital,name
+05-067,Udham Singh Nagar,Uttarakhand,Udham Singh Nagar,name
+05-068,Hardwar,Uttarakhand,Haridwar,nfhs_sheet
+06-069,Panchkula,Haryana,Panchkula,name
+06-070,Ambala,Haryana,Ambala,name
+06-071,Yamunanagar,Haryana,Yamunanagar,name
+06-072,Kurukshetra,Haryana,Kurukshetra,name
+06-073,Kaithal,Haryana,Kaithal,name
+06-074,Karnal,Haryana,Karnal,name
+06-075,Panipat,Haryana,Panipat,name
+06-076,Sonipat,Haryana,Sonipat,name
+06-077,Jind,Haryana,Jind,name
+06-078,Fatehabad,Haryana,Fatehabad,name
+06-079,Sirsa,Haryana,Sirsa,name
+06-080,Hisar,Haryana,Hisar,name
+06-081,Bhiwani,Haryana,Bhiwani,name
+06-082,Rohtak,Haryana,Rohtak,name
+06-083,Jhajjar,Haryana,Jhajjar,name
+06-084,Mahendragarh,Haryana,Mahendragarh,name
+06-085,Rewari,Haryana,Rewari,name
+06-086,Gurgaon,Haryana,Gurugram,nfhs_sheet
+06-087,Mewat,Haryana,Nuh (Mewat),name
+06-088,Faridabad,Haryana,Faridabad,name
+06-089,Palwal,Haryana,Palwal,name
+07-090,North West,Delhi,North West,name
+07-091,North,Delhi,North,name
+07-092,North East,Delhi,North East,name
+07-093,East,Delhi,East,name
+07-094,New Delhi,Delhi,New Delhi,name
+07-095,Central,Delhi,Central,name
+07-096,West,Delhi,West,name
+07-097,South West,Delhi,South West,name
+07-098,South,Delhi,South,name
+08-099,Ganganagar,Rajasthan,Ganganagar,name
+08-100,Hanumangarh,Rajasthan,Hanumangarh,name
+08-101,Bikaner,Rajasthan,Bikaner,name
+08-102,Churu,Rajasthan,Churu,name
+08-103,Jhunjhunun,Rajasthan,Jhunjhunu,nfhs_sheet
+08-104,Alwar,Rajasthan,Alwar,name
+08-105,Bharatpur,Rajasthan,Bharatpur,name
+08-106,Dhaulpur,Rajasthan,Dholpur,nfhs_sheet
+08-107,Karauli,Rajasthan,Karauli,name
+08-108,Sawai Madhopur,Rajasthan,Sawai Madhopur,name
+08-109,Dausa,Rajasthan,Dausa,name
+08-110,Jaipur,Rajasthan,Jaipur,name
+08-111,Sikar,Rajasthan,Sikar,name
+08-112,Nagaur,Rajasthan,Nagaur,name
+08-113,Jodhpur,Rajasthan,Jodhpur,name
+08-114,Jaisalmer,Rajasthan,Jaisalmer,name
+08-115,Barmer,Rajasthan,Barmer,name
+08-116,Jalor,Rajasthan,Jalore,nfhs_sheet
+08-117,Sirohi,Rajasthan,Sirohi,name
+08-118,Pali,Rajasthan,Pali,name
+08-119,Ajmer,Rajasthan,Ajmer,name
+08-120,Tonk,Rajasthan,Tonk,name
+08-121,Bundi,Rajasthan,Bundi,name
+08-122,Bhilwara,Rajasthan,Bhilwara,name
+08-123,Rajsamand,Rajasthan,Rajsamand,name
+08-124,Dungarpur,Rajasthan,Dungarpur,name
+08-125,Banswara,Rajasthan,Banswara,name
+08-126,Chittaurgarh,Rajasthan,Chittorgarh,nfhs_sheet
+08-127,Kota,Rajasthan,Kota,name
+08-128,Baran,Rajasthan,Baran,name
+08-129,Jhalawar,Rajasthan,Jhalawar,name
+08-130,Udaipur,Rajasthan,Udaipur,name
+08-131,Pratapgarh,Rajasthan,Pratapgarh,name
+09-132,Saharanpur,Uttar Pradesh,Saharanpur,name
+09-133,Muzaffarnagar,Uttar Pradesh,Muzaffarnagar,name
+09-134,Bijnor,Uttar Pradesh,Bijnor,name
+09-135,Moradabad,Uttar Pradesh,Moradabad,name
+09-136,Rampur,Uttar Pradesh,Rampur,name
+09-137,Jyotiba Phule Nagar,Uttar Pradesh,Jyotiba Phule Nagar (Amroha),name
+09-138,Meerut,Uttar Pradesh,Meerut,name
+09-139,Baghpat,Uttar Pradesh,Baghpat,name
+09-140,Ghaziabad,Uttar Pradesh,Ghaziabad,name
+09-141,Gautam Buddha Nagar,Uttar Pradesh,Gautam Buddha Nagar,name
+09-142,Bulandshahr,Uttar Pradesh,Bulandshahr,name
+09-143,Aligarh,Uttar Pradesh,Aligarh,name
+09-144,Mahamaya Nagar,Uttar Pradesh,Mahamaya Nagar (Hathras),name
+09-145,Mathura,Uttar Pradesh,Mathura,name
+09-146,Agra,Uttar Pradesh,Agra,name
+09-147,Firozabad,Uttar Pradesh,Firozabad,name
+09-148,Mainpuri,Uttar Pradesh,Mainpuri,name
+09-149,Budaun,Uttar Pradesh,Budaun,name
+09-150,Bareilly,Uttar Pradesh,Bareilly,name
+09-151,Pilibhit,Uttar Pradesh,Pilibhit,name
+09-152,Shahjahanpur,Uttar Pradesh,Shahjahanpur,name
+09-153,Kheri,Uttar Pradesh,Kheri,name
+09-154,Sitapur,Uttar Pradesh,Sitapur,name
+09-155,Hardoi,Uttar Pradesh,Hardoi,name
+09-156,Unnao,Uttar Pradesh,Unnao,name
+09-157,Lucknow,Uttar Pradesh,Lucknow,name
+09-158,Rae Bareli,Uttar Pradesh,Rae Bareli,name
+09-159,Farrukhabad,Uttar Pradesh,Farrukhabad,name
+09-160,Kannauj,Uttar Pradesh,Kannauj,name
+09-161,Etawah,Uttar Pradesh,Etawah,name
+09-162,Auraiya,Uttar Pradesh,Auraiya,name
+09-163,Kanpur Dehat,Uttar Pradesh,Kanpur Dehat,name
+09-164,Kanpur Nagar,Uttar Pradesh,Kanpur Nagar,name
+09-165,Jalaun,Uttar Pradesh,Jalaun,name
+09-166,Jhansi,Uttar Pradesh,Jhansi,name
+09-167,Lalitpur,Uttar Pradesh,Lalitpur,name
+09-168,Hamirpur,Uttar Pradesh,Hamirpur,name
+09-169,Mahoba,Uttar Pradesh,Mahoba,name
+09-170,Banda,Uttar Pradesh,Banda,name
+09-171,Chitrakoot,Uttar Pradesh,Chitrakoot,name
+09-172,Fatehpur,Uttar Pradesh,Fatehpur,name
+09-173,Pratapgarh,Uttar Pradesh,Pratapgarh,name
+09-174,Kaushambi,Uttar Pradesh,Kaushambi,name
+09-175,Allahabad,Uttar Pradesh,Allahabad (Prayagraj),name
+09-176,Bara Banki,Uttar Pradesh,Barabanki,name
+09-177,Faizabad,Uttar Pradesh,Faizabad (Ayodhya),name
+09-178,Ambedkar Nagar,Uttar Pradesh,Ambedkar Nagar,name
+09-179,Sultanpur,Uttar Pradesh,Sultanpur,name
+09-180,Bahraich,Uttar Pradesh,Bahraich,name
+09-181,Shrawasti,Uttar Pradesh,Shravasti,nfhs_sheet
+09-182,Balrampur,Uttar Pradesh,Balrampur,name
+09-183,Gonda,Uttar Pradesh,Gonda,name
+09-184,Siddharthnagar,Uttar Pradesh,Siddharth Nagar,name
+09-185,Basti,Uttar Pradesh,Basti,name
+09-186,Sant Kabir Nagar,Uttar Pradesh,Sant Kabeer Nagar,nfhs_sheet
+09-187,Mahrajganj,Uttar Pradesh,Mahrajganj,name
+09-188,Gorakhpur,Uttar Pradesh,Gorakhpur,name
+09-189,Kushinagar,Uttar Pradesh,Kushi Nagar,name
+09-190,Deoria,Uttar Pradesh,Deoria,name
+09-191,Azamgarh,Uttar Pradesh,Azamgarh,name
+09-192,Mau,Uttar Pradesh,Mau,name
+09-193,Ballia,Uttar Pradesh,Ballia,name
+09-194,Jaunpur,Uttar Pradesh,Jaunpur,name
+09-195,Ghazipur,Uttar Pradesh,Ghazipur,name
+09-196,Chandauli,Uttar Pradesh,Chandauli,name
+09-197,Varanasi,Uttar Pradesh,Varanasi,name
+09-198,Sant Ravidas Nagar (Bhadohi),Uttar Pradesh,Sant Ravidas Nagar (Bhadohi),nfhs_sheet
+09-199,Mirzapur,Uttar Pradesh,Mirzapur,name
+09-200,Sonbhadra,Uttar Pradesh,Sonbhadra,name
+09-201,Etah,Uttar Pradesh,Etah,name
+09-202,Kanshiram Nagar,Uttar Pradesh,Kasganj,nfhs_sheet
+10-203,Pashchim Champaran,Bihar,Pashchim Champaran,name
+10-204,Purba Champaran,Bihar,Purbi Champaran,nfhs_sheet
+10-205,Sheohar,Bihar,Sheohar,name
+10-206,Sitamarhi,Bihar,Sitamarhi,name
+10-207,Madhubani,Bihar,Madhubani,name
+10-208,Supaul,Bihar,Supaul,name
+10-209,Araria,Bihar,Araria,name
+10-210,Kishanganj,Bihar,Kishanganj,name
+10-211,Purnia,Bihar,Purnia,name
+10-212,Katihar,Bihar,Katihar,name
+10-213,Madhepura,Bihar,Madhepura,name
+10-214,Saharsa,Bihar,Saharsa,name
+10-215,Darbhanga,Bihar,Darbhanga,name
+10-216,Muzaffarpur,Bihar,Muzaffarpur,name
+10-217,Gopalganj,Bihar,Gopalganj,name
+10-218,Siwan,Bihar,Siwan,name
+10-219,Saran,Bihar,Saran,name
+10-220,Vaishali,Bihar,Vaishali,name
+10-221,Samastipur,Bihar,Samastipur,name
+10-222,Begusarai,Bihar,Begusarai,name
+10-223,Khagaria,Bihar,Khagaria,name
+10-224,Bhagalpur,Bihar,Bhagalpur,name
+10-225,Banka,Bihar,Banka,name
+10-226,Munger,Bihar,Munger,name
+10-227,Lakhisarai,Bihar,Lakhisarai,name
+10-228,Sheikhpura,Bihar,Sheikhpura,name
+10-229,Nalanda,Bihar,Nalanda,name
+10-230,Patna,Bihar,Patna,name
+10-231,Bhojpur,Bihar,Bhojpur,name
+10-232,Buxar,Bihar,Buxar,name
+10-233,Kaimur (Bhabua),Bihar,Kaimur (Bhabua),nfhs_sheet
+10-234,Rohtas,Bihar,Rohtas,name
+10-235,Aurangabad,Bihar,Aurangabad,name
+10-236,Gaya,Bihar,Gaya,name
+10-237,Nawada,Bihar,Nawada,name
+10-238,Jamui,Bihar,Jamui,name
+10-239,Jehanabad,Bihar,Jehanabad,name
+10-240,Arwal,Bihar,Arwal,name
+11-241,North  District,Sikkim,Mangan,name
+11-242,West District,Sikkim,Gyalshing,name
+11-243,South District,Sikkim,Namchi,name
+11-244,East District,Sikkim,Gangtok,name
+12-245,Tawang,Arunachal Pradesh,Tawang,name
+12-246,West Kameng,Arunachal Pradesh,West Kameng,name
+12-247,East Kameng,Arunachal Pradesh,East Kameng,name
+12-248,Papum Pare,Arunachal Pradesh,Papum Pare,name
+12-249,Upper Subansiri,Arunachal Pradesh,Upper Subansiri,name
+12-250,West Siang,Arunachal Pradesh,West Siang,name
+12-251,East Siang,Arunachal Pradesh,East Siang,name
+12-252,Upper Siang,Arunachal Pradesh,Upper Siang,name
+12-253,Changlang,Arunachal Pradesh,Changlang,name
+12-254,Tirap,Arunachal Pradesh,Tirap,name
+12-255,Lower Subansiri,Arunachal Pradesh,Lower Subansiri,name
+12-256,Kurung Kumey,Arunachal Pradesh,Kurung Kumey,name
+12-257,Dibang Valley,Arunachal Pradesh,Dibang Valley,name
+12-258,Lower Dibang Valley,Arunachal Pradesh,Lower Dibang Valley,name
+12-259,Lohit,Arunachal Pradesh,Lohit,name
+12-260,Anjaw,Arunachal Pradesh,Anjaw,name
+13-261,Mon,Nagaland,Mon,name
+13-262,Mokokchung,Nagaland,Mokokchung,name
+13-263,Zunheboto,Nagaland,Zunheboto,name
+13-264,Wokha,Nagaland,Wokha,name
+13-265,Dimapur,Nagaland,Dimapur,name
+13-266,Phek,Nagaland,Phek,name
+13-267,Tuensang,Nagaland,Tuensang,name
+13-268,Longleng,Nagaland,Longleng,name
+13-269,Kiphire,Nagaland,Kiphire,name
+13-270,Kohima,Nagaland,Kohima,name
+13-271,Peren,Nagaland,Peren,name
+14-272,Senapati,Manipur,Senapati,name
+14-273,Tamenglong,Manipur,Tamenglong,name
+14-274,Churachandpur,Manipur,Churachandpur,name
+14-275,Bishnupur,Manipur,Bishnupur,name
+14-276,Thoubal,Manipur,Thoubal,name
+14-277,Imphal West,Manipur,Imphal West,name
+14-278,Imphal East,Manipur,Imphal East,name
+14-279,Ukhrul,Manipur,Ukhrul,name
+14-280,Chandel,Manipur,Chandel,name
+15-281,Mamit,Mizoram,Mamit,name
+15-282,Kolasib,Mizoram,Kolasib,name
+15-283,Aizawl,Mizoram,Aizawl,name
+15-284,Champhai,Mizoram,Champhai,name
+15-285,Serchhip,Mizoram,Serchhip,name
+15-286,Lunglei,Mizoram,Lunglei,name
+15-287,Lawngtlai,Mizoram,Lawngtlai,name
+15-288,Saiha,Mizoram,Saiha,name
+16-289,West Tripura,Tripura,West Tripura,name
+16-290,South Tripura,Tripura,South Tripura,name
+16-291,Dhalai,Tripura,Dhalai,name
+16-292,North Tripura,Tripura,North Tripura,name
+17-293,West Garo Hills,Meghalaya,West Garo Hills,name
+17-294,East Garo Hills,Meghalaya,East Garo Hills,name
+17-295,South Garo Hills,Meghalaya,South Garo Hills,name
+17-296,West Khasi Hills,Meghalaya,West Khasi Hills,name
+17-297,Ribhoi,Meghalaya,Ri Bhoi,name
+17-298,East Khasi Hills,Meghalaya,East Khasi Hills,name
+17-299,Jaintia Hills,Meghalaya,West Jaintia Hills,nfhs_sheet
+18-300,Kokrajhar,Assam,Kokrajhar,name
+18-301,Dhubri,Assam,Dhubri,name
+18-302,Goalpara,Assam,Goalpara,name
+18-303,Barpeta,Assam,Barpeta,name
+18-304,Morigaon,Assam,Marigaon,nfhs_sheet
+18-305,Nagaon,Assam,Nagaon,name
+18-306,Sonitpur,Assam,Sonitpur,name
+18-307,Lakhimpur,Assam,Lakhimpur,name
+18-308,Dhemaji,Assam,Dhemaji,name
+18-309,Tinsukia,Assam,Tinsukia,name
+18-310,Dibrugarh,Assam,Dibrugarh,name
+18-311,Sivasagar,Assam,Sivasagar,name
+18-312,Jorhat,Assam,Jorhat,name
+18-313,Golaghat,Assam,Golaghat,name
+18-314,Karbi Anglong,Assam,Karbi Anglong,name
+18-315,Dima Hasao,Assam,Dima Hasao,name
+18-316,Cachar,Assam,Cachar,name
+18-317,Karimganj,Assam,Karimganj,name
+18-318,Hailakandi,Assam,Hailakandi,name
+18-319,Bongaigaon,Assam,Bongaigaon,name
+18-320,Chirang,Assam,Chirang,name
+18-321,Kamrup,Assam,Kamrup,name
+18-322,Kamrup Metropolitan,Assam,Kamrup Metro,nfhs_sheet
+18-323,Nalbari,Assam,Nalbari,name
+18-324,Baksa,Assam,Baksa,name
+18-325,Darrang,Assam,Darrang,name
+18-326,Udalguri,Assam,Udalguri,name
+19-327,Darjiling,West Bengal,Darjeeling,nfhs_sheet
+19-328,Jalpaiguri,West Bengal,Jalpaiguri,name
+19-329,Koch Bihar,West Bengal,Koch Bihar (Coochbehar),name
+19-330,Uttar Dinajpur,West Bengal,Uttar Dinajpur (Dinjapur Uttar),name
+19-331,Dakshin Dinajpur,West Bengal,Dakshin Dinajpur (Dinajpur Dakshin),name
+19-332,Maldah,West Bengal,Maldah,name
+19-333,Murshidabad,West Bengal,Murshidabad,name
+19-334,Birbhum,West Bengal,Birbhum,name
+19-335,Barddhaman,West Bengal,Purba Bardhaman,nfhs_sheet
+19-336,Nadia,West Bengal,Nadia,name
+19-337,North Twenty Four Parganas,West Bengal,North 24 Parganas,nfhs_sheet
+19-338,Hugli,West Bengal,Hugli (Hooghly),name
+19-339,Bankura,West Bengal,Bankura,name
+19-340,Puruliya,West Bengal,Puruliya,name
+19-341,Haora,West Bengal,Howrah,nfhs_sheet
+19-342,Kolkata,West Bengal,Kolkata,name
+19-343,South Twenty Four Parganas,West Bengal,South 24 Parganas,nfhs_sheet
+19-344,Paschim Medinipur,West Bengal,Paschim Medinipur (Medinipur West),name
+19-345,Purba Medinipur,West Bengal,Purba Medinipur (Medinipur East),name
+20-346,Garhwa,Jharkhand,Garhwa,name
+20-347,Chatra,Jharkhand,Chatra,name
+20-348,Kodarma,Jharkhand,Koderma,nfhs_sheet
+20-349,Giridih,Jharkhand,Giridih,name
+20-350,Deoghar,Jharkhand,Deoghar,name
+20-351,Godda,Jharkhand,Godda,name
+20-352,Sahibganj,Jharkhand,Sahebganj,nfhs_sheet
+20-353,Pakur,Jharkhand,Pakur,name
+20-354,Dhanbad,Jharkhand,Dhanbad,name
+20-355,Bokaro,Jharkhand,Bokaro,name
+20-356,Lohardaga,Jharkhand,Lohardaga,name
+20-357,Purbi Singhbhum,Jharkhand,Purbi Singhbhum (East Singhbhum),name
+20-358,Palamu,Jharkhand,Palamu,name
+20-359,Latehar,Jharkhand,Latehar,name
+20-360,Hazaribagh,Jharkhand,Hazaribagh,name
+20-361,Ramgarh,Jharkhand,Ramgarh,name
+20-362,Dumka,Jharkhand,Dumka,name
+20-363,Jamtara,Jharkhand,Jamtara,name
+20-364,Ranchi,Jharkhand,Ranchi,name
+20-365,Khunti,Jharkhand,Khunti,name
+20-366,Gumla,Jharkhand,Gumla,name
+20-367,Simdega,Jharkhand,Simdega,name
+20-368,Pashchimi Singhbhum,Jharkhand,Pashchimi Singhbhum (West Singhbhum),name
+20-369,Saraikela-Kharsawan,Jharkhand,Saraikela-Kharsawan,name
+21-370,Bargarh,Odisha,Bargarh,name
+21-371,Jharsuguda,Odisha,Jharsuguda,name
+21-372,Sambalpur,Odisha,Sambalpur,name
+21-373,Debagarh,Odisha,Deogarh,nfhs_sheet
+21-374,Sundargarh,Odisha,Sundargarh,name
+21-375,Kendujhar,Odisha,Kendujhar,name
+21-376,Mayurbhanj,Odisha,Mayurbhanj,name
+21-377,Baleshwar,Odisha,Baleshwar,name
+21-378,Bhadrak,Odisha,Bhadrak,name
+21-379,Kendrapara,Odisha,Kendrapara,name
+21-380,Jagatsinghapur,Odisha,Jagatsinghapur,name
+21-381,Cuttack,Odisha,Cuttack,name
+21-382,Jajapur,Odisha,Jajapur,name
+21-383,Dhenkanal,Odisha,Dhenkanal,name
+21-384,Anugul,Odisha,Anugul,name
+21-385,Nayagarh,Odisha,Nayagarh,name
+21-386,Khordha,Odisha,Khordha,name
+21-387,Puri,Odisha,Puri,name
+21-388,Ganjam,Odisha,Ganjam,name
+21-389,Gajapati,Odisha,Gajapati,name
+21-390,Kandhamal,Odisha,Kandhamal,name
+21-391,Baudh,Odisha,Baudh (Boudh),name
+21-392,Subarnapur,Odisha,Sonepur,nfhs_sheet
+21-393,Balangir,Odisha,Balangir,name
+21-394,Nuapada,Odisha,Nuapada,name
+21-395,Kalahandi,Odisha,Kalahandi,name
+21-396,Rayagada,Odisha,Rayagada,name
+21-397,Nabarangapur,Odisha,Nabarangpur,nfhs_sheet
+21-398,Koraput,Odisha,Koraput,name
+21-399,Malkangiri,Odisha,Malkangiri,name
+22-400,Koriya,Chhattisgarh,Korea,nfhs_sheet
+22-401,Surguja,Chhattisgarh,Surguja,name
+22-402,Jashpur,Chhattisgarh,Jashpur,name
+22-403,Raigarh,Chhattisgarh,Raigarh,name
+22-404,Korba,Chhattisgarh,Korba,name
+22-405,Janjgir - Champa,Chhattisgarh,Janjgir-Champa,name
+22-406,Bilaspur,Chhattisgarh,Bilaspur,name
+22-407,Kabeerdham,Chhattisgarh,Kabirdham,nfhs_sheet
+22-408,Rajnandgaon,Chhattisgarh,Rajnandgaon,name
+22-409,Durg,Chhattisgarh,Durg,name
+22-410,Raipur,Chhattisgarh,Raipur,name
+22-411,Mahasamund,Chhattisgarh,Mahasamund,name
+22-412,Dhamtari,Chhattisgarh,Dhamtari,name
+22-413,Uttar Bastar Kanker,Chhattisgarh,Uttar Bastar Kanker (Kanker),name
+22-414,Bastar,Chhattisgarh,Bastar,name
+22-415,Narayanpur,Chhattisgarh,Narayanpur,name
+22-416,Dakshin Bastar Dantewada,Chhattisgarh,Dantewada,nfhs_sheet
+22-417,Bijapur,Chhattisgarh,Bijapur,name
+23-418,Sheopur,Madhya Pradesh,Sheopur,name
+23-419,Morena,Madhya Pradesh,Morena,name
+23-420,Bhind,Madhya Pradesh,Bhind,name
+23-421,Gwalior,Madhya Pradesh,Gwalior,name
+23-422,Datia,Madhya Pradesh,Datia,name
+23-423,Shivpuri,Madhya Pradesh,Shivpuri,name
+23-424,Tikamgarh,Madhya Pradesh,Tikamgarh,name
+23-425,Chhatarpur,Madhya Pradesh,Chhatarpur,name
+23-426,Panna,Madhya Pradesh,Panna,name
+23-427,Sagar,Madhya Pradesh,Sagar,name
+23-428,Damoh,Madhya Pradesh,Damoh,name
+23-429,Satna,Madhya Pradesh,Satna,name
+23-430,Rewa,Madhya Pradesh,Rewa,name
+23-431,Umaria,Madhya Pradesh,Umaria,name
+23-432,Neemuch,Madhya Pradesh,Neemuch,name
+23-433,Mandsaur,Madhya Pradesh,Mandsaur,name
+23-434,Ratlam,Madhya Pradesh,Ratlam,name
+23-435,Ujjain,Madhya Pradesh,Ujjain,name
+23-436,Shajapur,Madhya Pradesh,Shajapur,name
+23-437,Dewas,Madhya Pradesh,Dewas,name
+23-438,Dhar,Madhya Pradesh,Dhar,name
+23-439,Indore,Madhya Pradesh,Indore,name
+23-440,Khargone (West Nimar),Madhya Pradesh,Khargone (West Nimar),nfhs_sheet
+23-441,Barwani,Madhya Pradesh,Barwani,name
+23-442,Rajgarh,Madhya Pradesh,Rajgarh,name
+23-443,Vidisha,Madhya Pradesh,Vidisha,name
+23-444,Bhopal,Madhya Pradesh,Bhopal,name
+23-445,Sehore,Madhya Pradesh,Sehore,name
+23-446,Raisen,Madhya Pradesh,Raisen,name
+23-447,Betul,Madhya Pradesh,Betul,name
+23-448,Harda,Madhya Pradesh,Harda,name
+23-449,Hoshangabad,Madhya Pradesh,Hoshangabad (Narmadapuram),name
+23-450,Katni,Madhya Pradesh,Katni,name
+23-451,Jabalpur,Madhya Pradesh,Jabalpur,name
+23-452,Narsimhapur,Madhya Pradesh,Narsinghpur,nfhs_sheet
+23-453,Dindori,Madhya Pradesh,Dindori,name
+23-454,Mandla,Madhya Pradesh,Mandla,name
+23-455,Chhindwara,Madhya Pradesh,Chhindwara,name
+23-456,Seoni,Madhya Pradesh,Seoni,name
+23-457,Balaghat,Madhya Pradesh,Balaghat,name
+23-458,Guna,Madhya Pradesh,Guna,name
+23-459,Ashoknagar,Madhya Pradesh,Ashoknagar,name
+23-460,Shahdol,Madhya Pradesh,Shahdol,name
+23-461,Anuppur,Madhya Pradesh,Anuppur,name
+23-462,Sidhi,Madhya Pradesh,Sidhi,name
+23-463,Singrauli,Madhya Pradesh,Singrauli,name
+23-464,Jhabua,Madhya Pradesh,Jhabua,name
+23-465,Alirajpur,Madhya Pradesh,Alirajpur,name
+23-466,Khandwa (East Nimar),Madhya Pradesh,Khandwa (East Nimar),nfhs_sheet
+23-467,Burhanpur,Madhya Pradesh,Burhanpur,name
+24-468,Kachchh,Gujarat,Kachchh,name
+24-469,Banas Kantha,Gujarat,Banas Kantha,name
+24-470,Patan,Gujarat,Patan,name
+24-471,Mahesana,Gujarat,Mahesana,name
+24-472,Sabar Kantha,Gujarat,Sabar Kantha,name
+24-473,Gandhinagar,Gujarat,Gandhinagar,name
+24-474,Ahmadabad,Gujarat,Ahmedabad,nfhs_sheet
+24-475,Surendranagar,Gujarat,Surendranagar,name
+24-476,Rajkot,Gujarat,Rajkot,name
+24-477,Jamnagar,Gujarat,Jamnagar,name
+24-478,Porbandar,Gujarat,Porbandar,name
+24-479,Junagadh,Gujarat,Junagadh,name
+24-480,Amreli,Gujarat,Amreli,name
+24-481,Bhavnagar,Gujarat,Bhavnagar,name
+24-482,Anand,Gujarat,Anand,name
+24-483,Kheda,Gujarat,Kheda,name
+24-484,Panch Mahals,Gujarat,Panch Mahals,name
+24-485,Dohad,Gujarat,Dohad,name
+24-486,Vadodara,Gujarat,Vadodara,name
+24-487,Narmada,Gujarat,Narmada,name
+24-488,Bharuch,Gujarat,Bharuch,name
+24-489,The Dangs,Gujarat,Dang,nfhs_sheet
+24-490,Navsari,Gujarat,Navsari,name
+24-491,Valsad,Gujarat,Valsad,name
+24-492,Surat,Gujarat,Surat,name
+24-493,Tapi,Gujarat,Tapi,name
+25-494,Diu,Dadra & Nagar Haveli & Daman & Diu,Diu,name
+25-495,Daman,Dadra & Nagar Haveli & Daman & Diu,Daman,name
+26-496,Dadra & Nagar Haveli,Dadra & Nagar Haveli & Daman & Diu,Dadra & Nagar Haveli,name
+27-497,Nandurbar,Maharashtra,Nandurbar,name
+27-498,Dhule,Maharashtra,Dhule,name
+27-499,Jalgaon,Maharashtra,Jalgaon,name
+27-500,Buldana,Maharashtra,Buldhana,nfhs_sheet
+27-501,Akola,Maharashtra,Akola,name
+27-502,Washim,Maharashtra,Washim,name
+27-503,Amravati,Maharashtra,Amravati,name
+27-504,Wardha,Maharashtra,Wardha,name
+27-505,Nagpur,Maharashtra,Nagpur,name
+27-506,Bhandara,Maharashtra,Bhandara,name
+27-507,Gondiya,Maharashtra,Gondia,nfhs_sheet
+27-508,Gadchiroli,Maharashtra,Gadchiroli,name
+27-509,Chandrapur,Maharashtra,Chandrapur,name
+27-510,Yavatmal,Maharashtra,Yavatmal,name
+27-511,Nanded,Maharashtra,Nanded,name
+27-512,Hingoli,Maharashtra,Hingoli,name
+27-513,Parbhani,Maharashtra,Parbhani,name
+27-514,Jalna,Maharashtra,Jalna,name
+27-515,Aurangabad,Maharashtra,Aurangabad,name
+27-516,Nashik,Maharashtra,Nashik,name
+27-517,Thane,Maharashtra,Thane,name
+27-518,Mumbai Suburban,Maharashtra,Mumbai Suburban,name
+27-519,Mumbai,Maharashtra,Mumbai,name
+27-520,Raigarh,Maharashtra,Raigad,nfhs_sheet
+27-521,Pune,Maharashtra,Pune,name
+27-522,Ahmadnagar,Maharashtra,Ahmednagar,nfhs_sheet
+27-523,Bid,Maharashtra,Bid (Beed),name
+27-524,Latur,Maharashtra,Latur,name
+27-525,Osmanabad,Maharashtra,Osmanabad,name
+27-526,Solapur,Maharashtra,Solapur,name
+27-527,Satara,Maharashtra,Satara,name
+27-528,Ratnagiri,Maharashtra,Ratnagiri,name
+27-529,Sindhudurg,Maharashtra,Sindhudurg,name
+27-530,Kolhapur,Maharashtra,Kolhapur,name
+27-531,Sangli,Maharashtra,Sangli,name
+28-532,Adilabad,Telangana,Adilabad,name
+28-533,Nizamabad,Telangana,Nizamabad,name
+28-534,Karimnagar,Telangana,Karimnagar,name
+28-535,Medak,Telangana,Medak,name
+28-536,Hyderabad,Telangana,Hyderabad,name
+28-537,Rangareddy,Telangana,Ranga Reddy,name
+28-538,Mahbubnagar,Telangana,Mahabubnagar,nfhs_sheet
+28-539,Nalgonda,Telangana,Nalgonda,name
+28-540,Warangal,Telangana,Warangal Urban,nfhs_sheet
+28-541,Khammam,Telangana,Khammam,name
+28-542,Srikakulam,Andhra Pradesh,Srikakulam,name
+28-543,Vizianagaram,Andhra Pradesh,Vizianagaram,name
+28-544,Visakhapatnam,Andhra Pradesh,Visakhapatanam,nfhs_sheet
+28-545,East Godavari,Andhra Pradesh,East Godavari,name
+28-546,West Godavari,Andhra Pradesh,West Godavari,name
+28-547,Krishna,Andhra Pradesh,Krishna,name
+28-548,Guntur,Andhra Pradesh,Guntur,name
+28-549,Prakasam,Andhra Pradesh,Prakasam,name
+28-550,Sri Potti Sriramulu Nellore,Andhra Pradesh,SPSR Nellore,nfhs_sheet
+28-551,Y.S.R.,Andhra Pradesh,Y.S.R. (Kadapa),name
+28-552,Kurnool,Andhra Pradesh,Kurnool,name
+28-553,Anantapur,Andhra Pradesh,Anantapur,name
+28-554,Chittoor,Andhra Pradesh,Chittoor,name
+29-555,Belgaum,Karnataka,Belagavi,nfhs_sheet
+29-556,Bagalkot,Karnataka,Bagalkote,nfhs_sheet
+29-557,Bijapur,Karnataka,Bijapur (Vijayapura),name
+29-558,Bidar,Karnataka,Bidar,name
+29-559,Raichur,Karnataka,Raichur,name
+29-560,Koppal,Karnataka,Koppal,name
+29-561,Gadag,Karnataka,Gadag,name
+29-562,Dharwad,Karnataka,Dharwad,name
+29-563,Uttara Kannada,Karnataka,Uttara Kannada,name
+29-564,Haveri,Karnataka,Haveri,name
+29-565,Bellary,Karnataka,Bellary (Ballari),name
+29-566,Chitradurga,Karnataka,Chitradurga,name
+29-567,Davanagere,Karnataka,Davangere,nfhs_sheet
+29-568,Shimoga,Karnataka,Shivamogga,nfhs_sheet
+29-569,Udupi,Karnataka,Udupi,name
+29-570,Chikmagalur,Karnataka,Chikkamagaluru,nfhs_sheet
+29-571,Tumkur,Karnataka,Tumakuru,nfhs_sheet
+29-572,Bangalore,Karnataka,Bangalore (Bengaluru Urban),name
+29-573,Mandya,Karnataka,Mandya,name
+29-574,Hassan,Karnataka,Hassan,name
+29-575,Dakshina Kannada,Karnataka,Dakshina Kannada,name
+29-576,Kodagu,Karnataka,Kodagu,name
+29-577,Mysore,Karnataka,Mysuru,nfhs_sheet
+29-578,Chamarajanagar,Karnataka,Chamarajanagara,nfhs_sheet
+29-579,Gulbarga,Karnataka,Gulbarga (Kalaburagi),name
+29-580,Yadgir,Karnataka,Yadgir,name
+29-581,Kolar,Karnataka,Kolar,name
+29-582,Chikkaballapura,Karnataka,Chikkaballapura,name
+29-583,Bangalore Rural,Karnataka,Bangalore Rural (Bengaluru Rural ),name
+29-584,Ramanagara,Karnataka,Ramanagara,name
+30-585,North Goa,Goa,North Goa,name
+30-586,South Goa,Goa,South Goa,name
+31-587,Lakshadweep,Lakshadweep,Lakshadweep,name
+32-588,Kasaragod,Kerala,Kasaragod,name
+32-589,Kannur,Kerala,Kannur,name
+32-590,Wayanad,Kerala,Wayanad,name
+32-591,Kozhikode,Kerala,Kozhikode,name
+32-592,Malappuram,Kerala,Malappuram,name
+32-593,Palakkad,Kerala,Palakkad,name
+32-594,Thrissur,Kerala,Thrissur,name
+32-595,Ernakulam,Kerala,Ernakulam,name
+32-596,Idukki,Kerala,Idukki,name
+32-597,Kottayam,Kerala,Kottayam,name
+32-598,Alappuzha,Kerala,Alappuzha,name
+32-599,Pathanamthitta,Kerala,Pathanamthitta,name
+32-600,Kollam,Kerala,Kollam,name
+32-601,Thiruvananthapuram,Kerala,Thiruvananthapuram,name
+33-602,Thiruvallur,Tamil Nadu,Thiruvallur,name
+33-603,Chennai,Tamil Nadu,Chennai,name
+33-604,Kancheepuram,Tamil Nadu,Kanchipuram,nfhs_sheet
+33-605,Vellore,Tamil Nadu,Vellore,name
+33-606,Tiruvannamalai,Tamil Nadu,Tiruvannamalai,name
+33-607,Viluppuram,Tamil Nadu,Villupuram,nfhs_sheet
+33-608,Salem,Tamil Nadu,Salem,name
+33-609,Namakkal,Tamil Nadu,Namakkal,name
+33-610,Erode,Tamil Nadu,Erode,name
+33-611,The Nilgiris,Tamil Nadu,The Nilgiris,name
+33-612,Dindigul,Tamil Nadu,Dindigul,name
+33-613,Karur,Tamil Nadu,Karur,name
+33-614,Tiruchirappalli,Tamil Nadu,Tiruchirappalli,name
+33-615,Perambalur,Tamil Nadu,Perambalur,name
+33-616,Ariyalur,Tamil Nadu,Ariyalur,name
+33-617,Cuddalore,Tamil Nadu,Cuddalore,name
+33-618,Nagapattinam,Tamil Nadu,Nagapattinam,name
+33-619,Thiruvarur,Tamil Nadu,Thiruvarur,name
+33-620,Thanjavur,Tamil Nadu,Thanjavur,name
+33-621,Pudukkottai,Tamil Nadu,Pudukkottai,name
+33-622,Sivaganga,Tamil Nadu,Sivaganga,name
+33-623,Madurai,Tamil Nadu,Madurai,name
+33-624,Theni,Tamil Nadu,Theni,name
+33-625,Virudhunagar,Tamil Nadu,Virudhunagar,name
+33-626,Ramanathapuram,Tamil Nadu,Ramanathapuram,name
+33-627,Thoothukkudi,Tamil Nadu,Thoothukkudi (Tuticorin),name
+33-628,Tirunelveli,Tamil Nadu,Tirunelveli,name
+33-629,Kanniyakumari,Tamil Nadu,Kanniyakumari,name
+33-630,Dharmapuri,Tamil Nadu,Dharmapuri,name
+33-631,Krishnagiri,Tamil Nadu,Krishnagiri,name
+33-632,Coimbatore,Tamil Nadu,Coimbatore,name
+33-633,Tiruppur,Tamil Nadu,Tiruppur,name
+34-634,Yanam,Puducherry,Yanam,name
+34-635,Puducherry,Puducherry,Puducherry,name
+34-636,Mahe,Puducherry,Mahe,name
+34-637,Karaikal,Puducherry,Karaikal,name
+35-638,Nicobars,Andaman & Nicobar Islands,Nicobars,name
+35-639,North  & Middle Andaman,Andaman & Nicobar Islands,North & Middle Andaman,name
+35-640,South Andaman,Andaman & Nicobar Islands,South Andamans,nfhs_sheet

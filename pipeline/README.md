@@ -62,6 +62,11 @@ Add a new source:
   indicators for every 2011 district and sub-district. Towns that span several sub-districts are split so
   that 2011 totals match SHRUG's own published totals.
 
+- `sources/niti_mpi_extract.py` reads NITI Aayog's district MPI tables (headcount, intensity, MPI for 2015-16 and
+  2019-21, 707 districts) from the text of the 2023 Progress Review, checking every row (H x A = MPI), the row order
+  (against NFHS-5 deprivation) and the count of comparable districts (575). `sources/niti_mpi.py` links them to 2011
+  districts and writes `tidy/niti_mpi/district.csv`.
+
 ## History
 
 The first versions of the site were built by hand. `sources/legacy_import.py` converted the release

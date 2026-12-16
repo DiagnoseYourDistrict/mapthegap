@@ -21,6 +21,7 @@ import Base from '../layouts/Base.astro';
 <script>
   import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace } from '../lib/core';
   import { attachSearch } from '../lib/search';
+  import { similar } from '../lib/engine';
   import { citeBar } from '../lib/share';
 
   const MAX = 6;
@@ -32,14 +33,12 @@ import Base from '../layouts/Base.astro';
   let cmp: string[] = []; let ctheme = 'all';
   const sync = () => setQ({ places: cmp.join(','), sector: ctheme === 'all' ? '' : ctheme });
 
-  /** Districts most like the first place on size, literacy and urban share (2011). A simple start; peer groups come in Phase 3. */
+  /** The 10 most similar places to the first place (see Frameworks: standardised distance on structural features). */
   function suggest() {
-    const p = cmp[0]; if (!p || levelOf(p) !== 'd') { $('#peers').innerHTML = ''; return; }
-    const f = (id: string) => { const a = latest('pop', id), b = latest('lit', id), c = latest('urban', id); return a && b && c ? [Math.log(a.v), b.v / 10, c.v / 10] : null; };
-    const me = f(p); if (!me) { $('#peers').innerHTML = ''; return; }
-    const out = Object.keys(S.meta.districts).filter(id => id !== p && !cmp.includes(id)).map(id => { const v = f(id); return v ? [id, Math.hypot(...v.map((x, k) => x - me[k]))] as [string, number] : null; })
-      .filter(Boolean).sort((a, b) => a![1] - b![1]).slice(0, 5) as [string, number][];
-    $('#peers').innerHTML = `<span class="note">Similar to ${esc(nameOf(p))} on population, literacy and urban share (2011):</span> ` + out.map(([id]) => `<button class="btn" data-p="${id}" style="padding:3px 10px;font-size:13px">+ ${esc(nameOf(id))} <span class="note">${esc(parentOf(id))}</span></button>`).join(' ');
+    const p = cmp[0]; if (!p) { $('#peers').innerHTML = ''; return; }
+    const out = similar(p).map(x => x.id).filter(id => !cmp.includes(id)).slice(0, 6);
+    if (!out.length) { $('#peers').innerHTML = ''; return; }
+    $('#peers').innerHTML = `<span class="note">Similar to ${esc(nameOf(p))} (population, urban share, SC and ST share, forest cover, night lights):</span> ` + out.map(id => `<button class="btn" data-p="${id}" style="padding:3px 10px;font-size:13px">+ ${esc(nameOf(id))} <span class="note">${esc(parentOf(id))}</span></button>`).join(' ');
     $('#peers').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => add(b.dataset.p!, 'peer'));
   }
   async function add(id: string, from: string) {

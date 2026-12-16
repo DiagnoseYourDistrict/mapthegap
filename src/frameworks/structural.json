@@ -1,0 +1,58 @@
+{
+ "id": "structural",
+ "name": "Structural change and complexity",
+ "idea": "Economies grow as workers move from low-productivity farming into manufacturing and services (Lewis; McMillan and Rodrik), and as places learn to make more, and more complex, things (Hidalgo and Hausmann). This view tracks that shift over 30 years and shows what the place is relatively specialised in.",
+ "rule": "Trend charts compare the place with the median district in India (or the median block in the state). Specialisation is the place's value divided by the median place's value; above 1 means more than usual. The pace of change compares the place's change between the first and latest rounds with the median place's change over the same years.",
+ "series": [
+  {
+   "ind": "farmw",
+   "label": "Moving out of farming",
+   "why": "Share of main workers in farming. A falling share is the core of structural change."
+  },
+  {
+   "ind": "nfjobs",
+   "label": "Non-farm jobs",
+   "why": "Jobs in non-farm establishments per 1,000 people (Economic Census)."
+  },
+  {
+   "ind": "mfgshare",
+   "label": "Manufacturing share",
+   "why": "Manufacturing is where productivity gains have historically come from."
+  },
+  {
+   "ind": "hired",
+   "label": "Firms beyond self-employment",
+   "why": "Hired workers as a share of non-farm jobs: a sign of firms that grow."
+  },
+  {
+   "ind": "nl_viirs",
+   "label": "Night-time light",
+   "why": "A satellite proxy for economic activity, available every year."
+  }
+ ],
+ "spec": [
+  {
+   "label": "Manufacturing jobs per 1,000 people",
+   "ind": "mfgjobs"
+  },
+  {
+   "label": "Services jobs per 1,000 people",
+   "ind": "svcjobs"
+  },
+  {
+   "label": "Non-farm establishments per 1,000 people",
+   "ind": "firms"
+  },
+  {
+   "label": "Women's share of non-farm workers",
+   "ind": "femjobs"
+  }
+ ],
+ "gap": "True economic complexity needs jobs or exports by detailed product or industry. The Economic Census industry codes (via SHRUG), Udyam MSME registrations and DGCI&S district exports are planned.",
+ "refs": [
+  "lewis",
+  "mcmillan_rodrik",
+  "hidalgo"
+ ],
+ "caveat": "The Economic Census stops in 2013 and the Population Census in 2011. Night-time lights are the only yearly series. Use the latest PLFS state figures for current employment."
+}

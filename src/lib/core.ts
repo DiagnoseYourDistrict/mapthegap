@@ -68,6 +68,7 @@ export function fmt(v: number | null | undefined, u?: string) {
   if (v == null || Number.isNaN(v)) return '—';
   if (u === 'people') return Math.round(v).toLocaleString('en-IN');
   if (u === 'Rs') return '₹' + Math.round(v).toLocaleString('en-IN');
+  if (u === 'index' && Math.abs(v) < 1) return v.toFixed(3);
   return Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-IN') : Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1);
 }
 export const unitSfx = (u: string) => (u === '%' || u === '% of villages' ? '%' : '');
