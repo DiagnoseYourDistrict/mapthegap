@@ -12,26 +12,32 @@ const SECTORS: [string, string][] = [['Education', 'Education'], ['Health', 'Hea
 ---
 <Base title="MapTheGap India" search={false}>
   <section class="hero" slot="head" aria-labelledby="hero-h">
-    <div class="wrap hero-top">
-      <p class="eyebrow">Official data · 30 years · Free</p>
-      <h1 id="hero-h">Where is your district falling behind?</h1>
-      <div class="search hero-search"><label for="q" class="sr">Search your district or block</label><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search your district or block" autocomplete="off"></div>
-      <p class="hero-hint">Try <a href={`${base}district/20-364/`}>Ranchi</a>, <a href={`${base}district/10-230/`}>Patna</a> or <a href={`${base}district/22-410/`}>Raipur</a> · Looking for a gram panchayat? <a href={`${base}panchayats/`}>Open Panchayats</a></p>
-    </div>
-    <div class="wrap hero-map">
-      <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map of India by district, shaded by female literacy. Click a district to open its profile."></svg>
-      <dl class="hero-figs" aria-label="Coverage">
-        <div><dt>districts</dt><dd>{nDistricts}</dd></div>
-        <div><dt>blocks</dt><dd>{nBlocks.toLocaleString('en-IN')}</dd></div>
-        <div><dt>indicators</dt><dd>{nInds}</dd></div>
-        <div><dt>years</dt><dd>{span}</dd></div>
-      </dl>
-      <div class="hero-key">
-        <span><b>Female literacy by district</b><br>Census 2011 · click a district to open its profile</span>
-        <div class="legend" id="legend"></div>
-        <div id="cite-map"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Official data · 30 years · Free</p>
+        <h1 id="hero-h">Where is your district falling behind?</h1>
+        <div class="search hero-search"><label for="q" class="sr">Search your district or block</label><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search your district or block" autocomplete="off"></div>
+        <p class="hero-hint">Try <a href={`${base}district/20-364/`}>Ranchi</a>, <a href={`${base}district/10-230/`}>Patna</a> or <a href={`${base}district/22-410/`}>Raipur</a> · Looking for a gram panchayat? <a href={`${base}panchayats/`}>Open Panchayats</a></p>
+        <a class="hero-cta" href={`${base}compare/`}>Compare places side by side <span aria-hidden="true">→</span></a>
       </div>
+      <figure class="hero-map">
+        <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Map of India by district, shaded by female literacy. Click a district to open its profile."></svg>
+        <figcaption class="hero-key">
+          <span><b>Female literacy by district</b> · Census 2011 · click a district to open its profile</span>
+          <div class="legend" id="legend"></div>
+        </figcaption>
+      </figure>
     </div>
+  </section>
+
+  <section class="coverage">
+    <dl class="hero-figs" aria-label="Coverage">
+      <div><dt>districts</dt><dd>{nDistricts}</dd></div>
+      <div><dt>blocks</dt><dd>{nBlocks.toLocaleString('en-IN')}</dd></div>
+      <div><dt>indicators</dt><dd>{nInds}</dd></div>
+      <div><dt>years</dt><dd>{span}</dd></div>
+    </dl>
+    <div id="cite-map"></div>
   </section>
 
   <section>
