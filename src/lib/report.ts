@@ -208,10 +208,12 @@ async function paiSection(pid: string, gp?: string) {
     let bars = [0, 25, 50, 75, 100].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="0" y2="${H - 18}" stroke="${C.line}"/><text x="${x(t)}" y="${H - 5}" text-anchor="middle">${t}</text>`).join('');
     PAI_THEMES.forEach((t, k) => {
       const yy = k * rowH + 4; const v = a[k + 1];
-      bars += `<text x="${m.l - 8}" y="${yy + 12}" text-anchor="end" class="lab2">${esc(t)}</text><rect x="${x(0)}" y="${yy + 2}" width="${x(v) - x(0)}" height="13" rx="2" fill="${pgrade(v)[2]}"/>`
-        + `<text x="${x(v) + 4}" y="${yy + 12.5}" class="lab">${fmt(v)}</text>`
-        + (sa ? `<path d="M${x(sa[k + 1]) - 4} ${yy} h8 l-4 5z" fill="${C.state}"/>` : '')
-        + (ia ? `<line x1="${x(ia[k + 1])}" x2="${x(ia[k + 1])}" y1="${yy}" y2="${yy + 17}" stroke="${C.ink}" stroke-width="1.5"/>` : '');
+      const cy = yy + 8.5; const iv = ia ? ia[k + 1] : null;
+      bars += `<text x="${m.l - 8}" y="${yy + 12}" text-anchor="end" class="lab2">${esc(t)}</text><line x1="${x(0)}" x2="${x(100)}" y1="${cy}" y2="${cy}" stroke="${C.line}" stroke-width="1.5"/>`
+        + (iv != null ? `<line x1="${x(Math.min(v, iv))}" x2="${x(Math.max(v, iv))}" y1="${cy}" y2="${cy}" stroke="${v >= iv ? C.good : C.bad}" stroke-width="5" stroke-linecap="round" opacity=".4"/><line x1="${x(iv)}" x2="${x(iv)}" y1="${yy}" y2="${yy + 17}" stroke="${C.ink}" stroke-width="1.5"/>` : '')
+        + (sa ? `<path d="M${x(sa[k + 1]) - 4} ${yy - 1} h8 l-4 5z" fill="${C.state}"/>` : '')
+        + `<circle cx="${x(v)}" cy="${cy}" r="5.5" fill="${pgrade(v)[2]}" stroke="${C.ink}" stroke-width=".7"/>`
+        + `<text x="${W - m.r + 6}" y="${yy + 12.5}" class="lab">${fmt(v)}</text>`;
     });
     // grade mix and GP lists
     let gradeHtml = '', gpHtml = '', gpCard = '';
@@ -237,7 +239,7 @@ async function paiSection(pid: string, gp?: string) {
     out += `<div class="paiblock"><h3>${esc(d.n)} (today's district) · ${esc(ix.years[yr])}</h3>
       <div class="tiles4"><div><b>${a[12].toLocaleString('en-IN')}</b><span>gram panchayats scored</span></div><div><b>${fmt(a[0])}</b><span>average PAI score (0-100)${sa ? `; ${esc(ix.states[d.s].n)} ${fmt(sa[0])}` : ''}</span></div>
       <div><b>${fmt(a[10])}%</b><span>score 75+ (Front Runner or Achiever)</span></div><div><b>${fmt(a[11])}%</b><span>score below 60 (Aspirant or Beginner)</span></div></div>
-      <figure class="paibars"><figcaption><b>Average score on the nine themes</b><span>Bar: this district · <i class="tri" style="color:${C.state}">▼</i> state average · <i class="tick"></i> India average</span></figcaption><svg viewBox="0 0 ${W} ${H}">${bars}</svg></figure>
+      <figure class="paibars"><figcaption><b>Average score on the nine themes</b><span>Dot: this district (colour = grade) · band: gap to India · <i class="tri" style="color:${C.state}">▼</i> state average · <i class="tick"></i> India average</span></figcaption><svg viewBox="0 0 ${W} ${H}">${bars}</svg></figure>
       ${gradeHtml ? `<h4>Gram panchayats by grade</h4>${gradeHtml}` : ''}${gpHtml}${gpCard}</div>`;
   }
   return out;

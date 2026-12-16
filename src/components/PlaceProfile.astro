@@ -198,7 +198,10 @@ const parent = district ? `${district.name}, ${state}` : state;
     $('#pai-cards').innerHTML = ds.map((d: any) => {
       const a = d.avg[y] || d.avg[ys[0]]; if (!a) return '';
       const p = ys.length > 1 && d.avg[ys[ys.length - 2]] ? a[0] - d.avg[ys[ys.length - 2]][0] : null;
-      const bars = TH.map((t, k) => `<div class="pbar"><span>${t}</span><i><b style="width:${a[k + 1]}%;background:${col(a[k + 1])}"></b><em style="left:${iA[k + 1]}%" title="India ${fmt(iA[k + 1])}"></em></i><span class="num">${fmt(a[k + 1])}</span></div>`).join('');
+      // gap to India: a band from the India average (tick) to this district (dot), green when ahead, red when behind
+      const bars = TH.map((t, k) => { const v = a[k + 1], iv = iA[k + 1];
+        return `<div class="pbar" title="${t}: ${fmt(v)} · India ${fmt(iv)} (${v - iv >= 0 ? '+' : ''}${fmt(v - iv)})"><span>${t}</span><i><s class="${v >= iv ? 'up' : 'down'}" style="left:${Math.min(v, iv)}%;width:${Math.abs(v - iv)}%"></s><em style="left:${iv}%"></em><b style="left:${v}%;background:${col(v)}"></b></i><span class="num">${fmt(v)}</span></div>`; }).join('')
+        + `<div class="legend" style="margin-top:4px"><span><i style="background:var(--muted);border-radius:50%;width:10px;height:10px"></i>District average (colour shows grade)</span><span><i style="background:var(--ink);width:2px"></i>India average</span><span><i style="background:var(--good);opacity:.45"></i>Ahead of India</span><span><i style="background:var(--bad);opacity:.45"></i>Behind India</span></div>`;
       return `<div class="card"><h3><a href="${url('panchayats/')}?d=${d.lgd}">${esc(d.n)}</a></h3><p class="note">${a[12].toLocaleString('en-IN')} gram panchayats · average PAI <b>${fmt(a[0])}</b>${p != null ? ` (${p >= 0 ? '+' : ''}${fmt(p)} since ${ix.years[ys[ys.length - 2]]})` : ''} · India ${fmt(iA[0])} · ${ix.years[y]}</p>${bars}<p class="note"><a href="${url('panchayats/')}?d=${d.lgd}">See every block and gram panchayat →</a></p></div>`;
     }).join('');
     sec.hidden = false;

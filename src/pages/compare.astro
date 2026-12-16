@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Compare places" active="Compare" description="Compare up to six districts, blocks or gram panchayats side by side on official indicators.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Compare</h1>
-    <p>Up to six districts, blocks or gram panchayats side by side. The best value in each row is in green, the worst in red.</p>
+    <p>Up to six districts, blocks or gram panchayats side by side. The profile shows where each place stands among its peers on every indicator; the cards show how each one moved over time, or where it sits among all its peers when there is only one year.</p>
   </div></div>
   <div class="toolbar cmp-level">
     <span class="lbl" id="lvl-l">Compare</span>
@@ -19,6 +19,12 @@ import Base from '../layouts/Base.astro';
     </div>
     <div id="peers" class="tray"></div>
     <div class="ctabs" id="ctabs" role="tablist" aria-label="Sector"></div>
+    <article class="card ladder-card" id="ladder-card">
+      <h3>Profile at a glance</h3>
+      <p class="note" id="ladder-lead"></p>
+      <div class="ladder-wrap" id="ladder"></div>
+      <div id="cite-ladder"></div>
+    </article>
     <div class="ccards" id="ccards"></div>
     <div id="cite-cards"></div>
     <details class="full" id="full"><summary>All indicators</summary><div class="tablewrap"><table id="ctable"></table></div><div id="cite-table"></div></details>
@@ -50,10 +56,12 @@ import Base from '../layouts/Base.astro';
 </style>
 
 <script>
-  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, fmt, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace, getJSON, url } from '../lib/core';
+  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, fmt, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace, getJSON, url, css } from '../lib/core';
   import { attachSearch } from '../lib/search';
   import { similar } from '../lib/engine';
   import { citeBar } from '../lib/share';
+  import { profileLadder, compareSmall, type Place } from '../lib/charts';
+  import { bindTips } from '../lib/fwviz';
 
   const MAX = 6;
   const CC = ['--c0', '--c1', '--c2', '--c3', '--q0', '--gold'];
@@ -127,15 +135,31 @@ import Base from '../layouts/Base.astro';
       ...allInds.map(i => [i.id, i.label, i.theme, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])];
     const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + ctheme + ')'}`;
     citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'mapthegap_compare', rows });
-    // cards
+    // profile ladder
+    const P: Place[] = cmp.map((p, k) => ({ pid: p, name: nameOf(p), color: css(CC[k]) }));
+    const ladInds = themes.flatMap(t => ctheme === 'all' ? KEY[t] || [] : indsOf(t).map(i => i.id));
+    const lad = profileLadder(P, ladInds);
+    const mixed = cmp.some(p => levelOf(p) === 's');
+    $('#ladder-card').hidden = !lad.svg;
+    $('#ladder-lead').textContent = `Each line is a place. A dot further right means the place does better than more of its peers on that indicator (${cmp.every(p => levelOf(p) === 's') ? 'each block is ranked among the blocks of its state' : mixed ? 'districts are ranked among all districts in India, blocks among the blocks of their state' : 'ranked among all districts in India'}). Where lines cross, the places differ. Hover a dot for the value and rank. Context indicators with no better or worse direction are left out.`;
+    $('#ladder').innerHTML = lad.svg;
+    citeBar($('#cite-ladder'), { title: `Profile of ${cmp.map(nameOf).join(', ')}`, sources: lad.rows.map(r => r.I.source), file: 'mapthegap_compare_profile',
+      rows: () => [['indicator_id', 'indicator', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' better_than_pct', nameOf(p) + ' rank', nameOf(p) + ' of'])],
+        ...lad.rows.map(r => [r.id, r.I.label, ...r.p.flatMap((q, k) => [latest(r.id, cmp[k])?.v ?? '', q ? Math.round(q.pct) : '', q?.rank ?? '', q?.n ?? ''])])] });
+    // cards: lines over time, or a strip among all peers when there is one year only
     const cardIds = (t: string) => (ctheme === 'all' ? (KEY[t] || []).filter(id => level === 'd' || IND(id).level === 'ds').concat(level === 'd' ? [] : indsOf(t).map(i => i.id).filter(id => !(KEY[t] || []).includes(id))).slice(0, 2) : indsOf(t).map(i => i.id));
     $('#ccards').classList.toggle('one', ctheme !== 'all');
     $('#ccards').innerHTML = themes.map(t => {
       const body = cardIds(t).map(id => {
         const i = IND(id); const ls = cmp.map(p => latest(id, p)); const vs = ls.filter(Boolean).map(l => l!.v);
         if (!vs.length) return `<div class="kind"><div class="kl">${esc(i.label)}</div><p class="note">No data for these ${LV[level].many}</p></div>`;
-        const mx = Math.max(...vs.map(Math.abs)) || 1; const best = i.dir && vs.length > 1 ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null; const yr = ls.find(Boolean)!.y;
-        return `<div class="kind"><div class="kl">${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yr, id)}${i.dir < 0 ? ' · lower is better' : ''}</span></div>${cmp.map((p, k) => { const l = ls[k]; return `<div class="kb"><span class="kn">${esc(nameOf(p))}</span><span class="track"><i style="width:${l ? Math.max(2, 100 * Math.abs(l.v) / mx) : 0}%;background:var(${CC[k]})"></i></span><span class="num${l && l.v === best ? ' kbest' : ''}">${l ? fmtU(l.v, i.unit) : '—'}</span></div>`; }).join('')}</div>`;
+        const best = i.dir && vs.length > 1 ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null; const yr = ls.find(Boolean)!.y;
+        const ch = compareSmall(id, P); const f0 = ls.find(l => l?.first)?.first;
+        const how = ch.kind === 'line' ? `Dashed: ${esc(ch.peer!)}` : ch.kind === 'strip' ? `Grey dots: all ${ch.n} ${cmp.some(p => levelOf(p) === 'd') ? 'districts' : 'blocks'}${i.dir ? ' · better to the right' : ''}` : '';
+        const vals = cmp.map((p, k) => { const l = ls[k]; const d = l && l.first ? l.v - l.first.v : null;
+          const good = d != null && i.dir ? (d * i.dir > 0) : null;
+          return `<div class="kb"><span class="kn"><i style="background:var(${CC[k]})"></i>${esc(nameOf(p))}</span><span class="num${l && l.v === best ? ' kbest' : ''}">${l ? fmtU(l.v, i.unit) : '—'}</span><span class="kd ${good == null ? '' : good ? 'up' : 'down'}">${d != null && Math.abs(d) > 0 ? (d > 0 ? '▲ +' : '▼ ') + fmt(d, i.unit) : ''}</span></div>`; }).join('');
+        return `<div class="kind"><div class="kl">${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yr, id)}${i.dir < 0 ? ' · lower is better' : ''}</span></div><div class="kchart">${ch.html}</div><div class="note">${how}${f0 ? ` · ▲▼ change since ${ylab(f0.y, id)}${i.dir ? ', green is better' : ''}` : ''}</div>${vals}</div>`;
       }).join('');
       return body ? `<article class="ccard"><h3>${t}</h3>${body}</article>` : '';
     }).join('');
@@ -239,12 +263,30 @@ import Base from '../layouts/Base.astro';
     $('#gp-tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gps.splice(+b.dataset.k!, 1); sync(); gpRender(); });
     gpSuggest();
     const title = `Gram panchayats compared: ${gps.map(gname).join(', ')}, ${pyl(gyear)}`;
-    // one card per measure, like the district highlights
+    // one card per measure: a slope chart from the first to the latest round, India average dashed
+    const ys0 = pyears(); const yA = ys0[0], yB = ys0[ys0.length - 1];
     $('#gp-cards').innerHTML = PTH.map((t, j) => {
       const vs = gps.map(g => scores(g, gyear)?.[j] ?? null); const ok = vs.filter((v): v is number => v != null);
       const best = ok.length > 1 ? Math.max(...ok) : null;
-      const body = ok.length ? gps.map((g, k) => { const v = vs[k]; return `<div class="kb"><span class="kn">${esc(gname(g))}</span><span class="track"><i style="width:${v != null ? Math.max(2, v) : 0}%;background:var(${CC[k]})"></i></span><span class="num${v != null && v === best ? ' kbest' : ''}">${v != null ? fmt(v) : '—'}</span></div>`; }).join('') : '<p class="note">Not scored in this year</p>';
-      return `<article class="ccard"><h3>${esc(t)}</h3><div class="kind"><div class="kl">Score out of 100 <span class="note">· ${pyl(gyear)}</span></div>${body}</div></article>`;
+      if (!ok.length) return `<article class="ccard"><h3>${esc(t)}</h3><p class="note">Not scored in this year</p></article>`;
+      const sA = gps.map(g => scores(g, yA)?.[j] ?? null), sB = gps.map(g => scores(g, yB)?.[j] ?? null);
+      const iA = X.india[yA]?.[j] ?? null, iB = X.india[yB]?.[j] ?? null;
+      const all = [...sA, ...sB, iA, iB].filter((v): v is number => v != null);
+      const W = 360, H = 170, m = { l: 34, r: 34, t: 10, b: 24 };
+      const lo = Math.max(0, Math.floor((Math.min(...all) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 5) / 10) * 10);
+      const y = (v: number) => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo || 1)); const xA = m.l, xB = W - m.r;
+      let g = [lo, (lo + hi) / 2, hi].map(v => `<line x1="${xA}" x2="${xB}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${xA - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join('');
+      g += `<text x="${xA}" y="${H - 6}" text-anchor="start">${pyl(yA)}</text><text x="${xB}" y="${H - 6}" text-anchor="end">${pyl(yB)}</text>`;
+      if (yA !== yB && iA != null && iB != null) g += `<line x1="${xA}" x2="${xB}" y1="${y(iA)}" y2="${y(iB)}" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5 4"><title>India average: ${fmt(iA)} to ${fmt(iB)}</title></line>`;
+      gps.forEach((gp, k) => {
+        const a = sA[k], b = sB[k]; const col = `var(${CC[k]})`; const tl = `${gname(gp)}: ${a != null ? fmt(a) : '—'} to ${b != null ? fmt(b) : '—'}`;
+        if (a != null && b != null && yA !== yB) g += `<line x1="${xA}" x2="${xB}" y1="${y(a)}" y2="${y(b)}" stroke="${col}" stroke-width="2.2"><title>${esc(tl)}</title></line>`;
+        if (a != null) g += `<circle cx="${xA}" cy="${y(a)}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(gname(gp))}, ${pyl(yA)}: ${fmt(a)}</title></circle>`;
+        if (b != null && yA !== yB) g += `<circle cx="${xB}" cy="${y(b)}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="1.5"><title>${esc(gname(gp))}, ${pyl(yB)}: ${fmt(b)}</title></circle>`;
+      });
+      const rows = gps.map((gp, k) => { const v = vs[k]; const d = sA[k] != null && sB[k] != null && yA !== yB ? sB[k]! - sA[k]! : null;
+        return `<div class="kb"><span class="kn"><i style="background:var(${CC[k]})"></i>${esc(gname(gp))}</span><span class="num${v != null && v === best ? ' kbest' : ''}">${v != null ? fmt(v) : '—'}</span><span class="kd ${d == null ? '' : d >= 0 ? 'up' : 'down'}">${d != null && Math.abs(d) > 0 ? (d > 0 ? '▲ +' : '▼ ') + fmt(d) : ''}</span></div>`; }).join('');
+      return `<article class="ccard"><h3>${esc(t)}</h3><div class="kind"><div class="kl">Score out of 100 <span class="note">· ${pyl(gyear)}</span></div><div class="kchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t)}: change between rounds">${g}</svg></div><div class="note">Dashed: India average${yA !== yB ? ` · ▲▼ change since ${pyl(yA)}` : ''}</div>${rows}</div></article>`;
     }).join('');
     citeBar($('#cite-gpcards'), { title, sources: [PSRC], file: 'mapthegap_compare_panchayats',
       rows: () => [['measure', ...gps.flatMap(g => pyears().map(y => `${gname(g)} (${g.c}) ${pyl(y)}`))], ...PTH.map((t, j) => [t, ...gps.flatMap(g => pyears().map(y => scores(g, y)?.[j] ?? ''))])] });
@@ -284,6 +326,7 @@ import Base from '../layouts/Base.astro';
     const sec = q.get('sector'); if (sec && THEMES.includes(sec)) ctheme = sec;
     attachSearch($<HTMLInputElement>('#addp'), id => add(id, 'search'), id => levelOf(id) === level);
     $('#lvl').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { if (b.dataset.l !== level) setLevel(b.dataset.l as Level); });
+    bindTips($('#compare'));
     setLevel(level, 'load');
   })();
 </script>
