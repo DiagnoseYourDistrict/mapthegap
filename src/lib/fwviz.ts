@@ -14,14 +14,19 @@ export function bindTips(root: HTMLElement) {
 }
 const tip = (html: string) => `data-tip="${esc(html)}"`;
 
-export type ScoreRow = { label: string; sub?: string; score: number | null; cls: string; right: string; tipHtml?: string; badge?: string };
-/** Horizontal 0-100 score bars with reference lines (for example at 50 and 65). */
+export type ScoreRow = { label: string; sub?: string; score: number | null; cls: string; right: string; tipHtml?: string; badge?: string; prev?: number | null; prevLabel?: string };
+/** Lollipop rows on a 0-100 scale with reference lines (for example at 50 and 65). With prev, a hollow ring marks the earlier score and an arrow shows the move. */
 export function scoreBars(rows: ScoreRow[], marks: { at: number; label: string }[] = []) {
   return `<div class="sbars">${rows.map(r => `<div class="sbar" ${r.tipHtml ? tip(r.tipHtml) : ''}>
     <div class="sl"><b>${esc(r.label)}</b>${r.sub ? `<span class="note">${esc(r.sub)}</span>` : ''}</div>
-    <div class="st">${marks.map(m => `<i class="mk" style="left:${m.at}%" title="${esc(m.label)}"></i>`).join('')}${r.score == null ? '<span class="note" style="padding-left:6px">no data</span>' : `<span class="sf ${r.cls}" style="width:${Math.max(1.5, r.score)}%"></span>`}</div>
+    <div class="st">${marks.map(m => `<i class="mk" style="left:${m.at}%" title="${esc(m.label)}"></i>`).join('')}${r.score == null ? '<span class="note" style="padding-left:6px">no data</span>' : r.prev != null ? move(r.prev, r.score, r.cls, r.prevLabel) : `<span class="sf ${r.cls}" style="width:${Math.max(1.5, Math.min(100, r.score))}%"></span>`}</div>
     <div class="sv">${r.right}${r.badge ? ' ' + r.badge : ''}</div></div>`).join('')}
     ${marks.length ? `<div class="sbar axis"><div></div><div class="st">${marks.map(m => `<span style="left:${m.at}%">${esc(m.label)}</span>`).join('')}</div><div></div></div>` : ''}</div>`;
+}
+
+function move(a: number, b: number, cls: string, lab = 'Earlier') {
+  const lo = Math.max(0, Math.min(a, b)), hi = Math.min(100, Math.max(a, b));
+  return `<span class="mv ${b >= a ? 'up' : 'down'}" style="left:${lo}%;width:${hi - lo}%"></span><span class="pv" style="left:${Math.min(100, Math.max(0, a))}%" title="${esc(lab)}: ${fmt(a)}"></span><span class="dot ${cls}" style="left:${Math.min(100, Math.max(0, b))}%"></span>`;
 }
 
 /** Radar chart on a 0-100 scale; one polygon per series (at most 3), legend underneath. */

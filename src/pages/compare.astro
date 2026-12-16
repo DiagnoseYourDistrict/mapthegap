@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base title="Compare places" active="Compare" description="Compare up to six districts or blocks side by side on official indicators.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Compare</h1>
-    <p>Up to six districts or blocks side by side. The best value in each row is in green, the worst in red.</p>
+    <p>Up to six districts or blocks side by side. The profile shows where each place stands among its peers on every indicator; the cards show how each one moved over time, or where it sits among all districts when there is only one year.</p>
   </div></div>
   <section id="compare" style="margin-top:4px">
     <div class="tray"><div id="tray" class="tray"></div>
@@ -12,6 +12,12 @@ import Base from '../layouts/Base.astro';
     </div>
     <div id="peers" class="tray"></div>
     <div class="ctabs" id="ctabs" role="tablist" aria-label="Sector"></div>
+    <article class="card ladder-card" id="ladder-card">
+      <h3>Profile at a glance</h3>
+      <p class="note" id="ladder-lead"></p>
+      <div class="ladder-wrap" id="ladder"></div>
+      <div id="cite-ladder"></div>
+    </article>
     <div class="ccards" id="ccards"></div>
     <div id="cite-cards"></div>
     <details class="full" id="full"><summary>All indicators</summary><div class="tablewrap"><table id="ctable"></table></div><div id="cite-table"></div></details>
@@ -19,10 +25,12 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <script>
-  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace } from '../lib/core';
+  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace, css, fmt } from '../lib/core';
   import { attachSearch } from '../lib/search';
   import { similar } from '../lib/engine';
   import { citeBar } from '../lib/share';
+  import { profileLadder, compareSmall, type Place } from '../lib/charts';
+  import { bindTips } from '../lib/fwviz';
 
   const MAX = 6;
   const CC = ['--c0', '--c1', '--c2', '--c3', '--q0', '--gold'];
@@ -70,15 +78,31 @@ import Base from '../layouts/Base.astro';
       ...allInds.map(i => [i.id, i.label, i.theme, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])];
     const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + ctheme + ')'}`;
     citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'mapthegap_compare', rows });
-    // cards
+    // profile ladder
+    const P: Place[] = cmp.map((p, k) => ({ pid: p, name: nameOf(p), color: css(CC[k]) }));
+    const ladInds = themes.flatMap(t => ctheme === 'all' ? KEY[t] || [] : S.meta.indicators.filter(i => i.theme === t).map(i => i.id));
+    const lad = profileLadder(P, ladInds);
+    const mixed = cmp.some(p => levelOf(p) === 's');
+    $('#ladder-card').hidden = !lad.svg;
+    $('#ladder-lead').textContent = `Each line is a place. A dot further right means the place does better than more of its peers on that indicator (${mixed ? 'districts are ranked among all districts in India, blocks among the blocks of their state' : 'ranked among all districts in India'}). Where lines cross, the places differ. Hover a dot for the value and rank. Context indicators with no better or worse direction are left out.`;
+    $('#ladder').innerHTML = lad.svg;
+    citeBar($('#cite-ladder'), { title: `Profile of ${cmp.map(nameOf).join(', ')}`, sources: lad.rows.map(r => r.I.source), file: 'mapthegap_compare_profile',
+      rows: () => [['indicator_id', 'indicator', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' better_than_pct', nameOf(p) + ' rank', nameOf(p) + ' of'])],
+        ...lad.rows.map(r => [r.id, r.I.label, ...r.p.flatMap((q, k) => [latest(r.id, cmp[k])?.v ?? '', q ? Math.round(q.pct) : '', q?.rank ?? '', q?.n ?? ''])])] });
+    // cards: lines over time, or a strip among all peers when there is one year only
     $('#ccards').classList.toggle('one', ctheme !== 'all');
     $('#ccards').innerHTML = themes.map(t => {
       const ids = (ctheme === 'all' ? KEY[t] || [] : S.meta.indicators.filter(i => i.theme === t).map(i => i.id));
       const body = ids.map(id => {
         const i = IND(id); const ls = cmp.map(p => latest(id, p)); const vs = ls.filter(Boolean).map(l => l!.v);
         if (!vs.length) return `<div class="kind"><div class="kl">${esc(i.label)}</div><p class="note">${i.level === 'd' ? 'District-level data only' : 'No data'}</p></div>`;
-        const mx = Math.max(...vs.map(Math.abs)) || 1; const best = i.dir && vs.length > 1 ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null; const yr = ls.find(Boolean)!.y;
-        return `<div class="kind"><div class="kl">${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yr, id)}${i.dir < 0 ? ' · lower is better' : ''}</span></div>${cmp.map((p, k) => { const l = ls[k]; return `<div class="kb"><span class="kn">${esc(nameOf(p))}</span><span class="track"><i style="width:${l ? Math.max(2, 100 * Math.abs(l.v) / mx) : 0}%;background:var(${CC[k]})"></i></span><span class="num${l && l.v === best ? ' kbest' : ''}">${l ? fmtU(l.v, i.unit) : '—'}</span></div>`; }).join('')}</div>`;
+        const best = i.dir && vs.length > 1 ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null; const yr = ls.find(Boolean)!.y;
+        const ch = compareSmall(id, P); const f0 = ls.find(l => l?.first)?.first;
+        const how = ch.kind === 'line' ? `Dashed: ${esc(ch.peer!)}` : ch.kind === 'strip' ? `Grey dots: all ${ch.n} ${cmp.some(p => levelOf(p) === 'd') ? 'districts' : 'blocks'}${i.dir ? ' · better to the right' : ''}` : '';
+        const vals = cmp.map((p, k) => { const l = ls[k]; const d = l && l.first ? l.v - l.first.v : null;
+          const good = d != null && i.dir ? (d * i.dir > 0) : null;
+          return `<div class="kb"><span class="kn"><i style="background:var(${CC[k]})"></i>${esc(nameOf(p))}</span><span class="num${l && l.v === best ? ' kbest' : ''}">${l ? fmtU(l.v, i.unit) : '—'}</span><span class="kd ${good == null ? '' : good ? 'up' : 'down'}">${d != null && Math.abs(d) > 0 ? (d > 0 ? '▲ +' : '▼ ') + fmt(d, i.unit) : ''}</span></div>`; }).join('');
+        return `<div class="kind"><div class="kl">${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yr, id)}${i.dir < 0 ? ' · lower is better' : ''}</span></div><div class="kchart">${ch.html}</div><div class="note">${how}${f0 ? ` · ▲▼ change since ${ylab(f0.y, id)}${i.dir ? ', green is better' : ''}` : ''}</div>${vals}</div>`;
       }).join('');
       return `<article class="ccard"><h3>${t}</h3>${body}</article>`;
     }).join('');
@@ -95,6 +119,7 @@ import Base from '../layouts/Base.astro';
     await Promise.all(cmp.map(ensureFor));
     const sec = q.get('sector'); if (sec && THEMES.includes(sec)) ctheme = sec;
     attachSearch($<HTMLInputElement>('#addp'), id => add(id, 'search'));
+    bindTips($('#compare'));
     sync(); render();
   })();
 </script>
