@@ -44,8 +44,9 @@ function rank(list: Item[], q: string) {
   return scored.sort((a, b) => a[0] - b[0]).slice(0, 12).map(x => x[1]);
 }
 
-/** Attach search to an input. onPick gets the 2011 id; default opens the place page. */
-export function attachSearch(input: HTMLInputElement, onPick?: (id: string, it: Item) => void) {
+/** Attach search to an input. onPick gets the 2011 id; default opens the place page.
+ *  keep, if given, limits results (for example to districts only). */
+export function attachSearch(input: HTMLInputElement, onPick?: (id: string, it: Item) => void, keep?: (id: string, it: Item) => boolean) {
   const box = input.parentElement!;
   const ul = document.createElement('ul'); ul.className = 'results'; ul.hidden = true; ul.setAttribute('role', 'listbox');
   ul.id = input.id + '-results'; box.appendChild(ul);
@@ -62,7 +63,7 @@ export function attachSearch(input: HTMLInputElement, onPick?: (id: string, it: 
     ul.hidden = false; input.setAttribute('aria-expanded', 'true');
     ul.querySelectorAll<HTMLAnchorElement>('a').forEach(a => a.onclick = e => { if (onPick) { e.preventDefault(); pick(res[+a.dataset.k!]); } else track('search_pick', { place: res[+a.dataset.k!].id }); });
   };
-  input.addEventListener('input', async () => { const all = await index(); res = rank(all, input.value); on = -1; if (input.value.trim()) render(); else close(); });
+  input.addEventListener('input', async () => { const all = await index(); res = rank(keep ? all.filter(it => keep(it.id, it)) : all, input.value); on = -1; if (input.value.trim()) render(); else close(); });
   input.addEventListener('focus', () => { index(); });
   input.addEventListener('keydown', e => {
     if (ul.hidden) return;
