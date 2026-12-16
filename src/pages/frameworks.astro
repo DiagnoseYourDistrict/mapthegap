@@ -1,14 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 const TABS = [
-  ['binding', 'Binding constraints'], ['sdg', 'SDG and Aspirational'], ['mpi', 'Poverty (NITI MPI)'], ['pai', 'Panchayats (PAI)'],
+  ['gap', 'Diagnose a gap'], ['binding', 'Binding constraints'], ['sdg', 'SDG and Aspirational'], ['mpi', 'Poverty (NITI MPI)'], ['pai', 'Panchayats (PAI)'],
   ['toc', 'Theory of change'], ['lifecycle', 'Life cycle'], ['structural', 'Structural change'], ['peer', 'Peer gaps'],
 ];
 ---
-<Base title="Diagnose" active="Diagnose" description="Read a district's data through published frameworks: growth diagnostics, NITI Aayog's SDG India Index, Aspirational Districts and MPI, the Panchayat Advancement Index, theory of change, the life cycle and structural change.">
+<Base title="Diagnose" active="Diagnose" description="Diagnose why a district lags: plot an outcome against its possible drivers across every district, then read the data through published frameworks: growth diagnostics, NITI Aayog's SDG India Index, Aspirational Districts and MPI, the Panchayat Advancement Index, theory of change, the life cycle and structural change.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Diagnose</h1>
-    <p>Pick a district or block to see what is holding it back. The same data is read through eight published frameworks, starting with binding constraints. Each one is a rule file the site computes, so every colour shows the rule, the numbers and the source behind it.</p>
+    <p>Pick a district or block, then the outcome you are worried about. <b>Diagnose a gap</b> plots every district against each possible driver, so you can see which ones move with the outcome and where your place falls behind. The other tabs read the same data through eight published frameworks, starting with binding constraints.</p>
   </div></div>
   <section style="margin-top:4px">
     <div class="toolbar">
@@ -30,6 +30,7 @@ const TABS = [
   import { lineChart } from '../lib/charts';
   import { attachSearch } from '../lib/search';
   import { citeBar, addCite } from '../lib/share';
+  import { gapView, clearGapQ } from '../lib/gap';
   import BIND from '../frameworks/binding.json';
   import SDG from '../frameworks/sdg.json';
   import MPI from '../frameworks/mpi.json';
@@ -38,7 +39,7 @@ const TABS = [
   import LIFE from '../frameworks/lifecycle.json';
   import STRUCT from '../frameworks/structural.json';
 
-  let pid = '20-364'; let fw = 'binding'; let sub = ''; let node = '';
+  let pid = '20-364'; let fw = 'gap'; let sub = ''; let node = '';
   const sync = () => setQ({ place: pid, fw, v: sub || null, node: node || null });
   const peers = () => similar(pid).map(x => x.id);
   const lab = (id: string) => (has(id) ? IND(id).label : id);
@@ -345,7 +346,7 @@ const TABS = [
       rows: () => [['indicator', 'theme', 'unit', 'year', 'value', 'share_of_peers_doing_better', 'rank', 'of', 'band', 'source'], ...rows.map(r => [r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.share.toFixed(3), r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], r.i.source])] });
   }
 
-  const VIEWS: Record<string, (b: HTMLElement) => void> = { binding: bindingView, sdg: sdgView, mpi: mpiView, pai: paiView, toc: tocView, lifecycle: lifeView, structural: structView, peer: peerView };
+  const VIEWS: Record<string, (b: HTMLElement) => void> = { gap: b => { gapView(b, pid, pick, head).catch(e => { console.error(e); b.insertAdjacentHTML('beforeend', '<p class="empty">This view could not be drawn for this place.</p>'); }); }, binding: bindingView, sdg: sdgView, mpi: mpiView, pai: paiView, toc: tocView, lifecycle: lifeView, structural: structView, peer: peerView };
   function render() {
     document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === fw)));
     $('#fplace').innerHTML = `<a href="${placeUrl(pid)}">${esc(nameOf(pid))}</a> <span class="note">${kindOf(pid)} · ${esc(parentOf(pid))}</span>`;
@@ -363,7 +364,7 @@ const TABS = [
     sub = q.get('v') || ''; node = q.get('node') || '';
     await ensureFor(pid);
     bindTips($('#fwbody'));
-    document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.onclick = () => { fw = b.dataset.v!; sub = ''; node = ''; track('choose_framework', { fw }); render(); });
+    document.querySelectorAll<HTMLButtonElement>('#fwtabs button').forEach(b => b.onclick = () => { fw = b.dataset.v!; sub = ''; node = ''; clearGapQ(); track('choose_framework', { fw }); render(); });
     attachSearch($<HTMLInputElement>('#fp'), pick);
     render();
   })();

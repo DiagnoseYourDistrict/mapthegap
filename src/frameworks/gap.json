@@ -1,0 +1,80 @@
+{
+  "name": "Diagnose a gap",
+  "idea": "Pick the outcome you are worried about, then test what might be driving it. Every district (or block) is a dot: the outcome goes up the side, a possible driver goes along the bottom. If places that do better on the driver also do better on the outcome, the driver is a candidate cause. If your place is also behind on that driver, it is a candidate binding constraint, and the place to start local inquiry.",
+  "rule": "For each driver the site computes the correlation (Pearson r) with the outcome across the places in view, turned so that a positive r means 'better driver goes with better outcome'. A driver is a likely constraint when r is 0.3 or more and at least 60% of the places in view do better than this place on it; worth checking when r is 0.15 or more and at least half do better; not the gap here when r is 0.3 or more but this place is already ahead of most; a weak link when r is below 0.15. Drivers that a programme cannot change (caste and tribe shares, urban share) are shown as context. The line on each chart is an ordinary least-squares fit; the distance of a place above or below it shows how much better or worse its outcome is than its driver predicts.",
+  "caveat": "Correlation across districts is not causation: two indicators can move together because both follow income, region or survey timing. A strong link plus a large gap is a hypothesis to test on the ground, not a finding. Indicators come from different years (Census 2011, Mission Antyodaya 2020, NFHS-5 2019-21), so read each chart's years. A district average can hide very different blocks.",
+  "refs": ["hrv", "hkw"],
+  "context": ["urban", "st", "sc"],
+  "sectors": [
+    {
+      "id": "Education",
+      "name": "Education",
+      "outcomes": ["flit", "lit", "h15", "h14", "h1", "oos", "h13"],
+      "drivers": ["psch", "ssch", "v_hs", "h13", "oos", "v_power", "v_road", "v_transport", "v_bband", "h7", "pov", "cons", "h16", "fwpr", "nl_viirs", "urban", "st", "sc"],
+      "questions": [
+        { "q": "Do more primary schools mean more children in school?", "y": "oos", "x": "psch" },
+        { "q": "Does a high school nearby keep girls studying past class 10?", "y": "h15", "x": "v_hs" },
+        { "q": "Is child marriage cutting girls' schooling short?", "y": "h15", "x": "h16" },
+        { "q": "Is poverty, not schools, behind low literacy?", "y": "flit", "x": "pov" }
+      ],
+      "planned": [
+        { "label": "Learning levels, class 3, 5 and 8 (language and maths)", "role": "outcome", "source": "National Achievement Survey 2017 and 2021; PARAKH Rashtriya Sarvekshan 2024 (Ministry of Education, NCERT)", "level": "District", "url": "https://nas.gov.in/" },
+        { "label": "Children in std III-V who can read a std II text; who can do division", "role": "outcome", "source": "ASER rural surveys 2018, 2022, 2024 (Pratham, ASER Centre)", "level": "Rural district", "url": "https://asercentre.org/" },
+        { "label": "Pupil-teacher ratio (primary, upper primary)", "role": "driver", "source": "UDISE+ 2021-22 to 2024-25 (Ministry of Education)", "level": "District, block", "url": "https://udiseplus.gov.in/" },
+        { "label": "Contractual teachers as share of all teachers", "role": "driver", "source": "UDISE+ teacher module (Ministry of Education)", "level": "District, block", "url": "https://udiseplus.gov.in/" },
+        { "label": "Single-teacher schools; schools with under 30 pupils", "role": "driver", "source": "UDISE+ (Ministry of Education)", "level": "District, block", "url": "https://udiseplus.gov.in/" },
+        { "label": "Female teachers as share of all teachers", "role": "driver", "source": "UDISE+ (Ministry of Education)", "level": "District, block", "url": "https://udiseplus.gov.in/" },
+        { "label": "Schools with a functional girls' toilet, electricity, library", "role": "driver", "source": "UDISE+ (Ministry of Education)", "level": "District, block", "url": "https://udiseplus.gov.in/" },
+        { "label": "Children enrolled per school; transition rate primary to upper primary", "role": "driver", "source": "UDISE+ (Ministry of Education)", "level": "District, block", "url": "https://udiseplus.gov.in/" }
+      ]
+    },
+    {
+      "id": "Health",
+      "name": "Maternal and child health",
+      "outcomes": ["h42", "h33", "h32", "h45", "h38", "h49", "h18"],
+      "drivers": ["v_phc", "v_subc", "v_road", "v_transport", "h15", "flit", "h16", "h12", "h21", "pov", "cons", "h7", "h9", "urban", "st", "sc"],
+      "questions": [
+        { "q": "Are births at home where there is no health centre nearby?", "y": "h42", "x": "v_subc" },
+        { "q": "Do roads decide whether mothers reach hospital?", "y": "h42", "x": "v_road" },
+        { "q": "Does women's schooling drive antenatal care?", "y": "h33", "x": "h15" },
+        { "q": "Is early marriage behind teenage pregnancy?", "y": "h18", "x": "h16" }
+      ],
+      "planned": [
+        { "label": "Maternal mortality ratio", "role": "outcome", "source": "Sample Registration System, MMR bulletins (Registrar General of India). Published for states only, so it cannot be a district dot", "level": "State", "url": "https://censusindia.gov.in/census.website/data/SRSMMB" },
+        { "label": "Infant and neonatal mortality", "role": "outcome", "source": "Sample Registration System; Annual Health Survey 2012-13 for 284 districts", "level": "State; district (AHS states)", "url": "https://censusindia.gov.in/census.website/data/AHS" },
+        { "label": "ANC registration in first trimester; maternal deaths reported", "role": "outcome", "source": "Health Management Information System (MoHFW)", "level": "District", "url": "https://hmis.mohfw.gov.in/" },
+        { "label": "Doctors, ANMs and specialists in post against sanctioned", "role": "driver", "source": "Health Dynamics of India (Rural Health Statistics), MoHFW", "level": "State, district", "url": "https://mohfw.gov.in/" }
+      ]
+    },
+    {
+      "id": "Nutrition",
+      "name": "Nutrition",
+      "outcomes": ["h73", "h74", "h76", "h81", "h84"],
+      "drivers": ["h72", "h67", "h68", "h15", "h16", "h9", "h8", "h10", "h7", "v_aw", "h84", "h35", "h42", "pov", "cons", "st", "sc", "urban"],
+      "questions": [
+        { "q": "Is stunting about what children eat?", "y": "h73", "x": "h72" },
+        { "q": "Is it toilets and clean water?", "y": "h73", "x": "h9" },
+        { "q": "Do educated mothers have taller children?", "y": "h73", "x": "h15" },
+        { "q": "Do anaemic mothers have anaemic children?", "y": "h81", "x": "h84" }
+      ],
+      "planned": [
+        { "label": "Stunting, wasting and underweight measured monthly at anganwadis", "role": "outcome", "source": "Poshan Tracker (Ministry of Women and Child Development)", "level": "District, project", "url": "https://www.poshantracker.in/" }
+      ]
+    },
+    {
+      "id": "Jobs",
+      "name": "Jobs and growth",
+      "outcomes": ["nfjobs", "fwpr", "pov", "cons", "mpi_h", "nonfarmhh"],
+      "drivers": ["v_road", "v_power", "v_bank", "v_bband", "v_transport", "v_mandi", "irrig", "lit", "flit", "shghh", "urban", "nl_viirs", "firms", "st", "sc"],
+      "questions": [
+        { "q": "Do roads bring non-farm jobs?", "y": "nfjobs", "x": "v_road" },
+        { "q": "Do women work more where more women can read?", "y": "fwpr", "x": "flit" },
+        { "q": "Is irrigation behind lower poverty?", "y": "pov", "x": "irrig" }
+      ],
+      "planned": [
+        { "label": "Unemployment and labour force participation", "role": "outcome", "source": "Periodic Labour Force Survey (MoSPI). District estimates are not published", "level": "State", "url": "https://mospi.gov.in/" },
+        { "label": "Person-days of MGNREGA work per household", "role": "driver", "source": "MGNREGA MIS (Ministry of Rural Development)", "level": "District, block", "url": "https://nreganarep.nic.in/" }
+      ]
+    }
+  ]
+}
