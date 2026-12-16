@@ -71,7 +71,7 @@ export function buildRows(o: ReportOpts) {
 
 // ---------- small charts (inline SVG) ----------
 /** Position strip: middle 90% of peers, with state median, India median and this place. */
-function strip(r: Row, w = 150) {
+function strip(r: Row, w = 120) {
   const h = 26, pad = 6;
   const vals = [r.lo, r.hi, r.v, r.stMed ?? r.v, r.inMed ?? r.v];
   let a = Math.min(...vals), b = Math.max(...vals); if (a === b) { a -= 1; b += 1; }
@@ -169,7 +169,7 @@ function headline(t: string, rows: Row[], place: string) {
 function indicatorTable(rows: Row[], blockMode: boolean) {
   const groups = new Map<string, Row[]>();
   for (const r of rows) { const g = r.i.group || 'Other'; (groups.get(g) || groups.set(g, []).get(g)!).push(r); }
-  let h = `<table class="itab"><thead><tr><th>Indicator</th><th class="num">Value</th><th class="num">Change</th><th class="num">State median</th><th class="num">India median</th><th>Position among peers <small>(worse ← → better)</small></th><th>Rank</th></tr></thead><tbody>`;
+  let h = `<table class="itab ind"><colgroup><col style="width:31%"><col style="width:10%"><col style="width:11%"><col style="width:9%"><col style="width:9%"><col style="width:21%"><col style="width:9%"></colgroup><thead><tr><th>Indicator</th><th class="num">Value</th><th class="num">Change</th><th class="num">State median</th><th class="num">India median</th><th>Position among peers <small>(worse ← → better)</small></th><th>Rank</th></tr></thead><tbody>`;
   for (const [g, rs] of groups) {
     h += `<tr class="grp"><td colspan="7">${esc(g)}</td></tr>`;
     for (const r of rs) {
@@ -316,6 +316,96 @@ function sourcesSection(ids: string[], pid: string) {
     <li><b>Harmonised boundaries and long-run series</b>: SHRUG 2.2, Development Data Lab, used to map Census and Economic Census figures to 2011 units. <a href="https://www.devdatalab.org/shrug_download/">https://www.devdatalab.org/shrug_download/</a>.</li></ol>`;
 }
 
+
+// ---------- dashboard (one-page visual summary) ----------
+/** Small line icons, 24x24, stroked in currentColor. */
+const ICON: Record<string, string> = {
+  Education: '<path d="M3 8l9-4 9 4-9 4-9-4z"/><path d="M7 10v5c0 1.5 2.5 3 5 3s5-1.5 5-3v-5"/><path d="M21 8v6"/>',
+  Health: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M9 11h6M12 8v6"/>',
+  Nutrition: '<path d="M4 11h16a8 8 0 01-16 0z"/><path d="M9 7c0-2 1-3 3-3M14 8c1-2 2.5-3 4-3"/>',
+  Panchayats: '<path d="M3 10l9-6 9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/>',
+  'Jobs and livelihoods': '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/>',
+  'Industry and enterprise': '<path d="M3 20V10l5 3V10l5 3V6h4l1 14z"/><path d="M3 20h18"/>',
+  'Agriculture and livestock': '<path d="M12 21V10"/><path d="M12 13c-4 0-6-3-6-7 4 0 6 3 6 7zM12 11c0-4 2-7 6-7 0 4-2 7-6 7z"/>',
+  Infrastructure: '<path d="M4 21L9 3M20 21L15 3M12 5v2M12 11v2M12 17v2"/>',
+  Growth: '<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16 14c2.8 0 5 2.2 5 5"/>',
+  gap: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z"/>',
+};
+const icon = (k: string, c = 'currentColor', s = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k] || ICON.Growth}</svg>`;
+/** Share of peers this place does better than, 0-100 (100 = best). */
+const beat = (r: Row) => Math.round((1 - r.sg!.share) * 100);
+
+/** Headline outcomes shown as tiles when the place has data for them. */
+const KPI: [string, string][] = [['lit', 'Education'], ['h42', 'Health'], ['h73', 'Nutrition'], ['mpi_h', 'Jobs and livelihoods'], ['wpr', 'Jobs and livelihoods'], ['h9', 'Infrastructure']];
+
+function donut(n: Record<string, number>, total: number) {
+  const R = 46, r = 30, cx = 50, cy = 50; let a0 = -Math.PI / 2; let s = '';
+  if (total) for (const b of ['b', 'w', 'n', 'g'] as Band[]) {
+    if (!n[b]) continue; const a1 = a0 + (n[b] / total) * Math.PI * 2;
+    s += `<path d="${d3.arc()({ innerRadius: r, outerRadius: R, startAngle: a0 + Math.PI / 2, endAngle: a1 + Math.PI / 2, padAngle: total > 1 ? 0.02 : 0 } as any)}" transform="translate(${cx},${cy})" fill="${BAND_COL[b]}"/>`;
+    a0 = a1;
+  }
+  return `<svg viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">${s || `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${C.line}" stroke-width="${R - r}"/>`}
+    <text x="${cx}" y="${cy + 2}" text-anchor="middle" class="dn">${total}</text><text x="${cx}" y="${cy + 15}" text-anchor="middle" class="dl">ranked</text></svg>`;
+}
+
+/** Horizontal bars, 0-100: share of peers this place does better than, one bar per row. */
+function beatBars(items: { label: string; sub?: string; v: number; b: Band; val?: string }[], w = 330, labW = 150, rowH = 24, maxc = 28) {
+  const top = 4, H = items.length * rowH + top + 16;
+  const x = d3.scaleLinear().domain([0, 100]).range([labW, w - 44]);
+  let g = [0, 50, 100].map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 2}" y2="${H - 14}" stroke="${t === 50 ? C.mid : C.line}" ${t === 50 ? 'stroke-dasharray="3 2"' : ''}/><text x="${x(t)}" y="${H - 3}" text-anchor="middle">${t}</text>`).join('');
+  items.forEach((it, k) => {
+    const y = top + k * rowH;
+    g += `<text x="${labW - 6}" y="${y + (it.sub ? 9 : 13)}" text-anchor="end" class="bl">${esc(trunc(it.label, maxc))}</text>`
+      + (it.sub ? `<text x="${labW - 6}" y="${y + 19}" text-anchor="end" class="bs">${esc(trunc(it.sub, maxc + 6))}</text>` : '')
+      + `<rect x="${x(0)}" y="${y + 5}" width="${Math.max(3, x(it.v) - x(0))}" height="11" rx="3" fill="${BAND_COL[it.b]}"/>`
+      + `<text x="${x(it.v) + 4}" y="${y + 14}" class="bv">${it.val ?? it.v}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${H}" class="bbars" role="img">${g}</svg>`;
+}
+const trunc = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
+
+function dashboard(o: ReportOpts, by: Map<string, Row[]>, all: Row[], gaps: Row[], strengths: Row[], place: string, state: string, isBlock: boolean, secHead: string) {
+  const ranked = all.filter(r => r.sg);
+  const n = { b: 0, w: 0, n: 0, g: 0 } as Record<string, number>; for (const r of ranked) n[r.b]++;
+  const kpis = KPI.map(([id, t]) => { const I = S.meta.indicators.find(i => i.id === id); const r = I ? rowFor(I, o.pid) : null; return r ? { r, t } : null; }).filter(Boolean).slice(0, 6) as { r: Row; t: string }[];
+  const tiles = kpis.map(({ r, t }) => `<div class="kpi ${r.b}"><div class="kh">${icon(t, BAND_COL[r.b], 16)}<span>${esc(trunc(r.i.label, 40))}</span></div>
+    <div class="kv"><b>${fmtU(r.v, r.i.unit)}</b>${chipB(r.b)}</div>
+    <small>${r.stMed != null ? `State ${fmtU(r.stMed, r.i.unit)}` : ''}${r.inMed != null ? ` · India ${fmtU(r.inMed, r.i.unit)}` : ''} · ${esc(ylab(r.y, r.i.id))}${r.viaDistrict ? ' · district figure' : ''}</small></div>`).join('');
+  // sector score: median share of peers beaten across the sector's ranked indicators
+  const secs = o.sectors.map(t => { const rs = (by.get(t) || []).filter(r => r.sg); const v = rs.length ? Math.round(median(rs.map(beat))!) : null;
+    const c = { b: 0, w: 0, n: 0, g: 0 } as Record<string, number>; for (const r of rs) c[r.b]++;
+    const worst = [...rs].sort((a, b) => b.sg!.share - a.sg!.share)[0];
+    return { t, rs, v, c, worst, b: v == null ? 'x' as Band : band({ share: 1 - v / 100 } as Signal) }; });
+  const scoreBars = beatBars(secs.filter(s => s.v != null).map(s => ({ label: `${s.t} (${s.rs.length})`, v: s.v!, b: s.b })), 340, 168, 20, 32);
+  const gapBars = beatBars(gaps.slice(0, 6).map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${r.i.theme}`, v: beat(r), b: r.b })), 340, 175, 23, 30);
+  const strBars = beatBars(strengths.slice(0, 6).map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${r.i.theme}`, v: beat(r), b: r.b })), 340, 175, 23, 30);
+  const cards = secs.map(s => `<div class="scard"><div class="sch">${icon(s.t, C.accent, 18)}<b>${esc(s.t)}</b>${s.v != null ? `<span class="sv" style="color:${BAND_COL[s.b]}">${s.v}</span>` : ''}</div>
+    ${s.rs.length ? stackBar(s.c, s.rs.length, 150).replace('<svg ', '<svg preserveAspectRatio="none" ') : '<span class="muted">No ranked indicators</span>'}
+    ${s.worst ? `<span class="sw">Weakest: <b>${esc(trunc(s.worst.i.label, 34))}</b> ${fmtU(s.worst.v, s.worst.i.unit)}</span>` : ''}</div>`).join('');
+  const legend = `<div class="key">${(['b', 'w', 'n', 'g'] as Band[]).map(b => `<span><i style="background:${BAND_COL[b]};height:8px"></i>${BAND_LABEL[b]}: ${n[b]}</span>`).join('')}</div>`;
+  return `<section class="rpage dash"><h2>${secHead}</h2>
+    <p class="lead">${esc(place)}${isBlock ? '' : ', ' + esc(state)} against all ${isBlock ? 'blocks in ' + esc(state) : 'districts in India'}. Scores show the share of peers this place does better than, from 0 (last) to 100 (first); 50 is the middle.</p>
+    ${tiles ? `<div class="kpis">${tiles}</div>` : ''}
+    <div class="dgrid"><div class="dcard dmix"><h4>All ranked indicators</h4><div class="dmixb">${donut(n, ranked.length)}${legend}</div>
+      <p class="fine dsum">${n.b + n.w} of ${ranked.length} sit below most peers; ${n.g} are in the best fifth.</p></div>
+      <div class="dcard"><h4>Sector scores <span class="muted">(median score; indicators in brackets)</span></h4>${scoreBars}</div></div>
+    <div class="dgrid"><div class="dcard"><h4>${icon('gap', C.bad, 15)} Biggest gaps</h4>${gaps.length ? gapBars : '<p class="muted">No indicator is in the bottom two-fifths of peers.</p>'}</div>
+      <div class="dcard"><h4>${icon('star', C.good, 15)} Strengths to build on</h4>${strengths.length ? strBars : '<p class="muted">No indicator is in the best fifth of peers.</p>'}</div></div>
+    <h3>Sector by sector</h3><div class="scards">${cards}</div>
+  </section>`;
+}
+
+/** Sector chart: every ranked indicator as a bar of the share of peers this place beats, worst first. */
+function sectorChart(rs: Row[], place: string) {
+  const r2 = rs.filter(r => r.sg).sort((a, b) => b.sg!.share - a.sg!.share);
+  if (r2.length < 2) return '';
+  return `<figure class="schart"><figcaption><b>Where ${esc(place)} stands on each indicator</b><span>Share of peers it does better than (0 = last, 100 = first). Dashed line: the middle.</span></figcaption>
+    ${beatBars(r2.map(r => ({ label: r.i.label, sub: `${fmtU(r.v, r.i.unit)} · ${ylab(r.y, r.i.id)}`, v: beat(r), b: r.b })), 680, 300, 22, 56)}</figure>`;
+}
+
 // ---------- the report ----------
 export async function buildReport(o: ReportOpts) {
   const pid = o.pid; const isBlock = levelOf(pid) === 's'; const did = pid.split('-').slice(0, 2).join('-');
@@ -350,20 +440,11 @@ export async function buildReport(o: ReportOpts) {
       <p class="fine">Built from published government data. Every figure is cited in the Data sources section. Figures use Census 2011 boundaries. Live version: ${esc(location.origin + url('report/') + '?place=' + pid)}</p></div>
   </section>`;
 
-  // Summary
-  const scoreRows = o.sectors.map(t => { const rs = by.get(t) || []; const { ranked, n: c } = sectorSummary(rs); return { t, rs, ranked, c }; });
-  h += `<section class="rpage"><h2>${sec('Summary')}</h2>
-    <p class="lead">${esc(place)} is compared with all ${isBlock ? 'blocks in ' + esc(state) : 'districts in India'} on each indicator, using the latest year available. An indicator is a <b>gap</b> when at least 60% of peers do better, and in the <b>worst fifth</b> when 80% do. A <b>strength</b> is in the best fifth.</p>
-    <h3>Sector scorecard</h3>
-    <table class="itab score"><thead><tr><th>Sector</th><th class="num">Indicators</th><th class="num">Worst fifth</th><th class="num">Below most</th><th class="num">Middle</th><th class="num">Best fifth</th><th>Mix</th></tr></thead><tbody>
-    ${scoreRows.map(s => `<tr><td><b>${esc(s.t)}</b></td><td class="num">${s.rs.length}</td><td class="num bad">${s.c.b}</td><td class="num warn">${s.c.w}</td><td class="num">${s.c.n}</td><td class="num good">${s.c.g}</td><td>${stackBar(s.c, s.ranked.length)}</td></tr>`).join('')}
-    </tbody></table>
-    <div class="two"><div class="flags bad"><h3>Top priority flags</h3>${gaps.slice(0, 6).map(r => `<div class="flag"><span class="dot" style="background:${BAND_COL[r.b]}"></span><div><b>${esc(r.i.label)}</b><span>${fmtU(r.v, r.i.unit)} (${esc(ylab(r.y, r.i.id))}) · ${esc(r.i.theme)} · ${esc(posTxt(r))}</span></div></div>`).join('') || '<p class="muted">No indicator is in the bottom two-fifths of peers.</p>'}</div>
-    <div class="flags good"><h3>Strengths to build on</h3>${strengths.slice(0, 6).map(r => `<div class="flag"><span class="dot" style="background:${C.good}"></span><div><b>${esc(r.i.label)}</b><span>${fmtU(r.v, r.i.unit)} (${esc(ylab(r.y, r.i.id))}) · ${esc(r.i.theme)} · ${esc(posTxt(r))}</span></div></div>`).join('') || '<p class="muted">No indicator is in the best fifth of peers.</p>'}</div></div>
-    <div class="howto"><h4>How to read the charts</h4><p>${strip({ i: { id: 'demo', dir: 1 } as Ind, v: 62, lo: 30, hi: 90, stMed: 55, inMed: 58, b: 'w' } as Row, 150)} The bar spans the middle 90% of peers, from worse (left) to better (right) for every indicator. <b style="color:${C.state}">▼</b> state median, <b>|</b> India median, ● this place, coloured by its rank. Change compares the latest round with the earliest one shown; green is an improvement.</p></div>
-  </section>`;
+  // At a glance: one-page visual dashboard
+  h += dashboard(o, by, all, gaps, strengths, place, state, isBlock, sec('At a glance'));
 
   // Sector sections
+  let howto = `<div class="howto"><h4>How to read the table</h4><p>${strip({ i: { id: 'demo', dir: 1 } as Ind, v: 62, lo: 30, hi: 90, stMed: 55, inMed: 58, b: 'w' } as Row, 120)} The bar spans the middle 90% of peers, from worse (left) to better (right) for every indicator. <b style="color:${C.state}">▼</b> state median, <b>|</b> India median, ● this place, coloured by its rank. Change compares the latest round with the earliest one shown; green is an improvement.</p></div>`;
   for (const t of o.sectors) {
     const rs = by.get(t) || [];
     if (t === 'Panchayats') {
@@ -380,7 +461,7 @@ export async function buildReport(o: ReportOpts) {
       const charts = pick.map(r => trendChart(r.i.id, pid)).filter(Boolean);
       if (charts.length) trends = `<h3>Trends</h3><div class="trends">${charts.join('')}</div>`;
     }
-    h += `<section class="rpage"><h2>${sec(t)}</h2><p class="lead">${esc(headline(t, rs, place))}</p>${indicatorTable(rs, isBlock)}${trends}${sourcesLine(srcIds(rs))}</section>`;
+    h += `<section class="rpage"><h2>${sec(t)}</h2><p class="lead">${esc(headline(t, rs, place))}</p>${sectorChart(rs, place)}${howto}${indicatorTable(rs, isBlock)}${trends}${sourcesLine(srcIds(rs))}</section>`; howto = '';
   }
 
   // Frameworks

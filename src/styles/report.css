@@ -144,3 +144,64 @@
 }
 .itab.sol{table-layout:fixed}.itab.sol th:nth-child(1){width:34%}.itab.sol th:nth-child(2){width:11%}.itab.sol th:nth-child(3){width:13%}
 .itab.sol td:last-child{line-height:1.9}
+
+/* ---------- fit to the page: nothing may run past the A4 margins ---------- */
+.rpage{overflow-wrap:anywhere}
+.rpage>*{max-width:100%}
+.itab.ind{table-layout:fixed}
+.itab.ind th{white-space:normal;line-height:1.25}
+.itab.ind td{overflow-wrap:anywhere}
+.itab.ind .num{white-space:normal}
+.itab.ind .rchip{white-space:normal;text-align:center;line-height:1.2}
+.itab.ind .strip{max-width:100%;height:auto}
+.rpt svg{max-width:100%}
+.itab.sol td:last-child .prog{white-space:normal}
+
+/* ---------- dashboard ---------- */
+.dash h2{margin-bottom:6px}
+.dash .lead{margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{border:1px solid var(--r-line);border-left:5px solid #b9c3cc;border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:2px;break-inside:avoid;background:#fff}
+.kpi.b{border-left-color:#b8382f;background:#fdf5f4}.kpi.w{border-left-color:#d98a2b;background:#fdf8ef}.kpi.g{border-left-color:#2f7d4f;background:#f3f9f5}.kpi.n{border-left-color:#8a97a3}
+.kpi .kh{display:flex;gap:6px;align-items:center;font-size:8pt;color:var(--r-muted);line-height:1.2}.kpi .kh .ico{flex:none}
+.kpi>b{font:800 19pt/1.1 var(--f-display);color:var(--r-navy);font-variant-numeric:tabular-nums}
+.kpi .kc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:7.5pt;color:var(--r-muted)}
+.kpi small{font-size:7pt;color:var(--r-muted)}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.dcard{border:1px solid var(--r-line);border-radius:8px;padding:8px 10px;break-inside:avoid;min-width:0}
+.dcard h4{margin:0 0 4px;display:flex;align-items:center;gap:5px;font-size:10pt}.dcard h4 .muted{font:400 8pt var(--f-body)}
+.dmixb{display:flex;align-items:center;gap:12px}.dmixb .key{flex-direction:column;gap:5px;font-size:8.5pt;color:var(--r-ink)}.dmixb .key i{width:10px;border-radius:2px}
+.dmix svg .dn{font:800 20pt var(--f-display);fill:var(--r-navy)}.dmix svg .dl{font:7.5pt var(--f-body);fill:var(--r-muted)}
+.bbars{width:100%;height:auto;font:7pt var(--f-body);fill:var(--r-muted);display:block}
+.bbars .bl{font:600 7.8pt var(--f-body);fill:var(--r-ink)}.bbars .bs{font:7pt var(--f-body);fill:var(--r-muted)}.bbars .bv{font:700 7.8pt var(--f-data);fill:var(--r-ink)}
+.dash h3{margin:6px 0 6px}
+.scards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.scard{border:1px solid var(--r-line);border-top:3px solid var(--r-accent);border-radius:8px;padding:6px 9px;display:flex;flex-direction:column;gap:4px;break-inside:avoid;min-width:0}
+.scard .sch{display:flex;align-items:center;gap:6px;font-size:9pt}.scard .sch b{flex:1;line-height:1.15}.scard .sv{font:800 13pt var(--f-display)}
+.scard .stack{width:100%;height:9px;border-radius:3px}
+.scard .sw{font-size:7.5pt;color:var(--r-muted);line-height:1.3}.scard .sw b{color:var(--r-ink);font-weight:600}
+.schart{margin:4px 0 10px;break-inside:avoid}
+.schart figcaption{display:flex;flex-direction:column;font-size:9.5pt;margin-bottom:4px}.schart figcaption span{font-size:7.5pt;color:var(--r-muted)}
+.rpage .howto{margin:0 0 10px}
+.prog{max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere}
+.kpi{padding:5px 9px}.kpi>b{font-size:17pt}
+.kpis{margin-bottom:8px}.dgrid{margin-bottom:8px}
+.dcard{padding:6px 10px}
+.dsum{margin:2px 0 0}
+.dash h3{margin:4px 0 5px;font-size:11pt}
+.scard{padding:5px 8px;gap:3px}
+.rpt .itab td:last-child{white-space:normal}
+.rpt .itab.sol td:last-child{text-align:left}
+.rpt .itab.sol{border:0;border-radius:0;padding:0;font-size:9pt}
+.rpt th,.rpt td{white-space:normal}
+.rpt .itab:not(.ind) .num{white-space:nowrap}
+.dash .lead{font-size:9.5pt;margin-bottom:8px}
+.kpi .kh{font-size:7.5pt}
+.kpi .kv{display:flex;align-items:center;gap:8px}
+.kpi .kv b{font:800 15pt/1.15 var(--f-display);color:var(--r-navy);font-variant-numeric:tabular-nums}
+.kpi small{font-size:7pt;line-height:1.3}
+.dmix svg .dn{font-size:17pt}
+.dcard .key{font-size:8pt}
+.scard .sch{font-size:8.5pt}.scard .sv{font-size:11pt}
+.scard .sw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpt .itab td:not(.num){text-align:left}
