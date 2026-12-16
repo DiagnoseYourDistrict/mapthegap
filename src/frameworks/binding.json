@@ -1,0 +1,484 @@
+{
+ "id": "binding",
+ "name": "Binding constraints",
+ "idea": "Growth diagnostics (Hausmann, Rodrik and Velasco) asks which single constraint, if relaxed, would do most for the outcome, instead of listing everything that is wrong. It works down a decision tree and looks for symptoms: a binding constraint has a high 'shadow price' (it is scarce where outcomes are poor), moves with the outcome, and is something people try to get around. MapTheGap applies the same logic to four sectors. The growth tree follows Hausmann, Rodrik and Velasco; the health and nutrition tree follows UNICEF's conceptual framework of immediate, underlying and enabling causes; the women's work tree follows the demand, supply and norms review by Fletcher, Pande and Troyer Moore.",
+ "tests": [
+  {
+   "id": "gap",
+   "name": "Gap to similar places",
+   "rule": "Among the 10 most similar places (see 'Similar places'), the share that do better. Flag at 7 or more of 10. A place in the worst fifth of all peers is also flagged.",
+   "after": "Hausmann, Klinger and Wagner's first test: a binding constraint is scarcer where outcomes are poor."
+  },
+  {
+   "id": "trend",
+   "name": "Falling behind",
+   "rule": "Change between the two latest rounds, compared with the median change among all peers. Flag when the place improved by less than the median place (or got worse). Shown only where two rounds exist.",
+   "after": "A constraint that is tightening relative to others is more likely to bind."
+  },
+  {
+   "id": "comove",
+   "name": "Moves with the outcome",
+   "rule": "Rank correlation (Spearman) between this indicator and the tree's outcome across all districts in India. 'Strong' at 0.4 or more in the expected direction, 'some' at 0.2 to 0.4, otherwise 'weak'. This is the same for every place; it says whether the branch matters for the outcome in India, not whether it causes it.",
+   "after": "Hausmann, Klinger and Wagner's second test: movements in the constraint go with movements in the objective."
+  }
+ ],
+ "status_rule": "Each indicator gets a status. Red, 'likely binding': the gap test flags it and it is either falling behind or moves strongly with the outcome. Amber, 'watch': the gap test flags it, or it is falling behind while at least half of similar places do better. Green, 'not binding here': at most 4 of 10 similar places do better and it is not falling behind. Otherwise 'no clear signal'. Grey: no data. A branch averages its indicators (red 3, amber 2, no clear signal 1, green 0): red at 2.3 or more, amber at 1.5, no clear signal at 0.7, otherwise green. A parent shows the colour of its worst branch, so you can see where to look.",
+ "label": "Signals for local inquiry, not a verdict",
+ "caveat": "These are signals for local inquiry, not a diagnosis. Growth diagnostics depends on local evidence (prices, wages, interest rates, interviews with firms and households) that national data cannot give. Use the red branches to decide what to look into first.",
+ "refs": [
+  "hrv",
+  "hkw",
+  "unicef_cf",
+  "black2013",
+  "fpt_women",
+  "klasen",
+  "asher_novosad"
+ ],
+ "trees": [
+  {
+   "id": "growth",
+   "name": "Livelihoods and growth",
+   "after": "Hausmann, Rodrik and Velasco (2008)",
+   "outcome": "nfjobs",
+   "outcome_inds": [
+    "nfjobs",
+    "cons",
+    "farmw",
+    "nl_viirs",
+    "mpi_h"
+   ],
+   "root": {
+    "id": "g",
+    "label": "Too little private investment and non-farm work",
+    "q": "Is the economy creating enough non-farm jobs and income?",
+    "children": [
+     {
+      "id": "g_fin",
+      "label": "High cost of finance",
+      "q": "Is it hard or costly to borrow?",
+      "children": [
+       {
+        "id": "g_fin_local",
+        "label": "Poor local finance",
+        "q": "Are banks, ATMs and SHG credit within reach?",
+        "inds": [
+         "v_bank",
+         "v_atm",
+         "shgloan",
+         "shghh"
+        ]
+       },
+       {
+        "id": "g_fin_intl",
+        "label": "Bad national or international finance",
+        "q": "Macro credit conditions",
+        "inds": [],
+        "gap": "Set nationally, the same for every district; not tested here."
+       }
+      ]
+     },
+     {
+      "id": "g_soc",
+      "label": "Low social returns",
+      "q": "Would investment pay even if investors kept the gains?",
+      "children": [
+       {
+        "id": "g_geo",
+        "label": "Poor geography and land",
+        "q": "Is farming held back by water and land?",
+        "inds": [
+         "irrig",
+         "irr11"
+        ]
+       },
+       {
+        "id": "g_hk",
+        "label": "Low human capital",
+        "q": "Do workers have the skills and health firms need?",
+        "inds": [
+         "lit",
+         "flit",
+         "h15",
+         "h73"
+        ]
+       },
+       {
+        "id": "g_inf",
+        "label": "Bad infrastructure",
+        "q": "Are roads, transport, power and internet in place?",
+        "inds": [
+         "v_road",
+         "v_transport",
+         "v_power",
+         "v_bband"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "g_app",
+      "label": "Low appropriability",
+      "q": "Do investors expect to keep the returns?",
+      "children": [
+       {
+        "id": "g_gov",
+        "label": "Government failures (micro risks)",
+        "q": "Do local institutions work?",
+        "inds": [
+         "pai_t8",
+         "pai_t6"
+        ],
+        "gap": "Property rights, corruption and tax burden are not measured at district level."
+       },
+       {
+        "id": "g_mkt",
+        "label": "Market failures (coordination and self-discovery)",
+        "q": "Are there markets to sell in, and firms beyond self-employment?",
+        "inds": [
+         "v_mandi",
+         "v_haat",
+         "v_store",
+         "hired",
+         "mfgshare"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "education",
+   "name": "Education",
+   "after": "Hausmann, Rodrik and Velasco's logic applied to schooling: access, readiness, quality and girls",
+   "outcome": "flit",
+   "outcome_inds": [
+    "lit",
+    "flit",
+    "h15",
+    "h14"
+   ],
+   "root": {
+    "id": "e",
+    "label": "Low education attainment",
+    "q": "Are people completing school and literate?",
+    "children": [
+     {
+      "id": "e_acc",
+      "label": "Children are not in school",
+      "q": "Is the problem getting and keeping children in school?",
+      "children": [
+       {
+        "id": "e_sup",
+        "label": "Too few schools nearby",
+        "q": "Is there a school within reach?",
+        "inds": [
+         "psch",
+         "ssch",
+         "v_hs"
+        ]
+       },
+       {
+        "id": "e_reach",
+        "label": "Hard to reach school",
+        "q": "Can children travel to secondary school?",
+        "inds": [
+         "v_road",
+         "v_transport"
+        ]
+       },
+       {
+        "id": "e_dem",
+        "label": "Families pull children out",
+        "q": "Do poverty, child labour or early marriage pull children out?",
+        "inds": [
+         "oos",
+         "pov",
+         "agl",
+         "h16"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "e_learn",
+      "label": "In school but not learning",
+      "q": "Do children who attend actually learn?",
+      "children": [
+       {
+        "id": "e_ready",
+        "label": "Children start school unready",
+        "q": "Are young children well nourished and in pre-school?",
+        "inds": [
+         "h73",
+         "h13"
+        ]
+       },
+       {
+        "id": "e_qual",
+        "label": "Teaching quality",
+        "q": "Learning levels, teachers and classrooms",
+        "inds": [],
+        "gap": "Needs PARAKH Rashtriya Sarvekshan and UDISE+ data, not included in this site."
+       }
+      ]
+     },
+     {
+      "id": "e_girls",
+      "label": "Girls are left behind",
+      "q": "Are girls and women behind boys and men?",
+      "inds": [
+       "flit",
+       "h1",
+       "h15",
+       "h16"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "health",
+   "name": "Health and nutrition",
+   "after": "UNICEF Conceptual Framework (2021); Black et al. (2013)",
+   "outcome": "h73",
+   "outcome_inds": [
+    "h73",
+    "h74",
+    "h81",
+    "h84"
+   ],
+   "root": {
+    "id": "h",
+    "label": "Children are undernourished",
+    "q": "Are children stunted, wasted or anaemic?",
+    "children": [
+     {
+      "id": "h_imm",
+      "label": "Immediate causes",
+      "q": "Are children's diets and care adequate?",
+      "children": [
+       {
+        "id": "h_diet",
+        "label": "Poor infant and child diets",
+        "q": "Are babies breastfed and young children fed a diverse, frequent diet?",
+        "inds": [
+         "h72",
+         "h67",
+         "h68"
+        ]
+       },
+       {
+        "id": "h_dis",
+        "label": "Disease and missed prevention",
+        "q": "Are children protected from disease?",
+        "inds": [
+         "h49",
+         "h58"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "h_und",
+      "label": "Underlying causes",
+      "q": "Are services, homes and mothers able to support good nutrition?",
+      "children": [
+       {
+        "id": "h_srv",
+        "label": "Weak maternal and child services",
+        "q": "Do mothers get antenatal care, iron and safe births?",
+        "inds": [
+         "h33",
+         "h32",
+         "h35",
+         "h42",
+         "h38"
+        ]
+       },
+       {
+        "id": "h_wash",
+        "label": "Unsafe water, sanitation and cooking fuel",
+        "q": "Is the home environment healthy?",
+        "inds": [
+         "h9",
+         "h8",
+         "h10"
+        ]
+       },
+       {
+        "id": "h_mom",
+        "label": "Mothers' own health and status",
+        "q": "Are mothers well nourished, adult and educated?",
+        "inds": [
+         "h78",
+         "h83",
+         "h16",
+         "h18",
+         "h15"
+        ]
+       },
+       {
+        "id": "h_food",
+        "label": "Poverty and household food security",
+        "q": "Can households afford enough food?",
+        "inds": [
+         "pov",
+         "cons"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "h_ena",
+      "label": "Enabling conditions",
+      "q": "Do health systems and local government support families?",
+      "children": [
+       {
+        "id": "h_fac",
+        "label": "Facilities within reach",
+        "q": "Are there health centres and anganwadis nearby?",
+        "inds": [
+         "v_phc",
+         "v_subc",
+         "v_aw"
+        ]
+       },
+       {
+        "id": "h_fin",
+        "label": "Cost of care",
+        "q": "Are families protected from health costs?",
+        "inds": [
+         "h12",
+         "h39"
+        ]
+       },
+       {
+        "id": "h_gov",
+        "label": "Local governance for health",
+        "q": "Do panchayats score well on health and child-friendliness?",
+        "inds": [
+         "pai_t2",
+         "pai_t3"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "women",
+   "name": "Women's work",
+   "after": "Fletcher, Pande and Troyer Moore (2019); Klasen and Pieters (2015)",
+   "outcome": "fwpr",
+   "outcome_inds": [
+    "fwpr",
+    "femjobs",
+    "femown"
+   ],
+   "root": {
+    "id": "w",
+    "label": "Few women in paid work",
+    "q": "Are women working for pay or running businesses?",
+    "children": [
+     {
+      "id": "w_dem",
+      "label": "Few suitable jobs (demand)",
+      "q": "Are there non-farm jobs nearby that women can take?",
+      "children": [
+       {
+        "id": "w_jobs",
+        "label": "Few local non-farm jobs",
+        "q": "Is there non-farm work close to home?",
+        "inds": [
+         "nfjobs",
+         "svcjobs",
+         "nonfarmhh"
+        ]
+       },
+       {
+        "id": "w_mob",
+        "label": "Hard to travel to work",
+        "q": "Can women travel safely to work?",
+        "inds": [
+         "v_transport",
+         "v_road"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "w_sup",
+      "label": "Women cannot take up work (supply)",
+      "q": "Do care work, chores, early marriage or skills keep women home?",
+      "children": [
+       {
+        "id": "w_care",
+        "label": "Childcare and household chores",
+        "q": "Is there childcare, piped water and clean fuel to free up time?",
+        "inds": [
+         "v_aw",
+         "v_piped",
+         "h10"
+        ]
+       },
+       {
+        "id": "w_fert",
+        "label": "Early marriage and childbearing",
+        "q": "Do girls marry and have children young?",
+        "inds": [
+         "h16",
+         "h18",
+         "h28"
+        ]
+       },
+       {
+        "id": "w_skill",
+        "label": "Education and skills",
+        "q": "Do women have the schooling jobs ask for?",
+        "inds": [
+         "flit",
+         "h15"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "w_norm",
+      "label": "Norms and agency",
+      "q": "Do norms, collectives and money control hold women back?",
+      "children": [
+       {
+        "id": "w_gender",
+        "label": "Son preference and gender norms",
+        "q": "Do sex ratios show son preference?",
+        "inds": [
+         "h4",
+         "csr"
+        ]
+       },
+       {
+        "id": "w_coll",
+        "label": "Women's collectives and credit",
+        "q": "Are women in SHGs with access to credit?",
+        "inds": [
+         "shghh",
+         "shgloan"
+        ]
+       },
+       {
+        "id": "w_pan",
+        "label": "Women-friendly local government",
+        "q": "Do panchayats score well on women's issues?",
+        "inds": [
+         "pai_t9"
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

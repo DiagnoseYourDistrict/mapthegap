@@ -1,0 +1,27 @@
+{
+  "id": "pai",
+  "name": "Panchayat Advancement Index",
+  "idea": "The Ministry of Panchayati Raj scores every gram panchayat on 435 local indicators grouped into the nine themes of the Localised Sustainable Development Goals. MapTheGap uses only this source at panchayat level.",
+  "rule": "District values are the average score (0-100) of all scored gram panchayats in the district. Each theme is graded with the ministry's own bands: Achiever 90+, Front Runner 75 to 90, Performer 60 to 75, Aspirant 40 to 60, Beginner below 40. A theme is also compared with the median district in the state and in India, and with the district's own score in the previous round.",
+  "grades": [
+    {"label": "Achiever (A+)", "min": 90, "cls": "g"},
+    {"label": "Front Runner (A)", "min": 75, "cls": "g2"},
+    {"label": "Performer (B)", "min": 60, "cls": "n"},
+    {"label": "Aspirant (C)", "min": 40, "cls": "w"},
+    {"label": "Beginner (D)", "min": 0, "cls": "b"}
+  ],
+  "themes": [
+    {"ind": "pai_t1", "name": "Poverty-free and enhanced livelihoods"},
+    {"ind": "pai_t2", "name": "Healthy panchayat"},
+    {"ind": "pai_t3", "name": "Child-friendly panchayat"},
+    {"ind": "pai_t4", "name": "Water-sufficient panchayat"},
+    {"ind": "pai_t5", "name": "Clean and green panchayat"},
+    {"ind": "pai_t6", "name": "Self-sufficient infrastructure"},
+    {"ind": "pai_t7", "name": "Socially just and secure"},
+    {"ind": "pai_t8", "name": "Good governance"},
+    {"ind": "pai_t9", "name": "Women-friendly panchayat"}
+  ],
+  "summary": ["pai", "pai_hi", "pai_lo"],
+  "refs": ["pai_pib"],
+  "caveat": "PAI data are entered by gram panchayats and validated by states; the ministry notes that some states' data were not validated in the first round. Averages hide spread, so the Panchayats page shows every GP."
+}

@@ -1,0 +1,358 @@
+{
+ "id": "sdg",
+ "name": "SDG targets and Aspirational Districts",
+ "rule_targets": "SDG India Index normalisation. For an indicator where higher is better: score = 100 × (x − min) / (target − min). Where lower is better: score = 100 × (max − x) / (max − target). min and max are the lowest and highest values among peers (all districts in India, or all blocks in the state) in the same year. Scores are capped at 0 and 100. A goal score is the plain average of its indicator scores, as NITI Aayog does. Bands: Achiever = 100, Front Runner 65 to 99, Performer 50 to 64, Aspirant below 50.",
+ "rule_adp": "Aspirational Districts distance to frontier. Each indicator is rescaled so that the worst district in India scores 0 and the best (the frontier) scores 100. A theme score is the average of its indicators; the composite uses NITI Aayog's theme weights (Health and Nutrition 30, Education 30, Agriculture and Water 20, Financial Inclusion and Skills 10, Basic Infrastructure 10), re-weighted over the themes that have data. Values beyond a natural ceiling are capped before scaling, so that survey noise does not set the frontier: sex ratio at birth at 950 (NITI's target) and irrigated share at 100%.",
+ "bands": [
+  {
+   "id": "achiever",
+   "label": "Achiever",
+   "min": 100,
+   "cls": "g"
+  },
+  {
+   "id": "front",
+   "label": "Front Runner",
+   "min": 65,
+   "cls": "g2"
+  },
+  {
+   "id": "performer",
+   "label": "Performer",
+   "min": 50,
+   "cls": "w"
+  },
+  {
+   "id": "aspirant",
+   "label": "Aspirant",
+   "min": 0,
+   "cls": "b"
+  }
+ ],
+ "goals": [
+  {
+   "goal": 1,
+   "name": "No poverty",
+   "inds": [
+    {
+     "ind": "mpi_h",
+     "target": 12.4,
+     "basis": "SDG 1.2: halve the share of people poor in all dimensions; half of India's 2015-16 NITI MPI headcount (24.85%)",
+     "ref": "sdg_un"
+    }
+   ]
+  },
+  {
+   "goal": 2,
+   "name": "Zero hunger",
+   "inds": [
+    {
+     "ind": "h73",
+     "target": 6,
+     "basis": "NITI Aayog district SDG index target (upper-middle-income average)",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h76",
+     "target": 2.6,
+     "basis": "NITI Aayog district SDG index target (upper-middle-income average)",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h74",
+     "target": 3,
+     "basis": "WHO and UNICEF 2030 global nutrition target",
+     "ref": "who_2030"
+    },
+    {
+     "ind": "h81",
+     "target": 21,
+     "basis": "NITI Aayog district SDG index target",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h83",
+     "target": 25.2,
+     "basis": "NITI Aayog district SDG index target (halve the 2015-16 level)",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h68",
+     "target": 70,
+     "basis": "WHO and UNICEF 2030 global nutrition target",
+     "ref": "who_2030"
+    }
+   ]
+  },
+  {
+   "goal": 3,
+   "name": "Good health and well-being",
+   "inds": [
+    {
+     "ind": "h42",
+     "target": 100,
+     "basis": "SDG 3.1; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h45",
+     "target": 100,
+     "basis": "SDG 3.1",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h33",
+     "target": 100,
+     "basis": "SDG 3.1; WHO recommends at least four visits",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h49",
+     "target": 100,
+     "basis": "SDG 3.2; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h28",
+     "target": 0,
+     "basis": "SDG 3.7 and 5.6; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h12",
+     "target": 100,
+     "basis": "SDG 1.3 and 3.8; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "pm25",
+     "target": 40,
+     "basis": "India's annual PM2.5 standard (NAAQS 2009)",
+     "ref": "naaqs"
+    }
+   ]
+  },
+  {
+   "goal": 4,
+   "name": "Quality education",
+   "inds": [
+    {
+     "ind": "h13",
+     "target": 100,
+     "basis": "SDG 4.2; NEP 2020 universal early childhood education by 2030",
+     "ref": "nep2020"
+    },
+    {
+     "ind": "h14",
+     "target": 100,
+     "basis": "SDG 4.6; NEP 2020 100% youth and adult literacy",
+     "ref": "nep2020"
+    },
+    {
+     "ind": "lit",
+     "target": 100,
+     "basis": "SDG 4.6; NEP 2020 100% youth and adult literacy",
+     "ref": "nep2020"
+    },
+    {
+     "ind": "flit",
+     "target": 100,
+     "basis": "SDG 4.6; NEP 2020",
+     "ref": "nep2020"
+    },
+    {
+     "ind": "oos",
+     "target": 0,
+     "basis": "Right to Education Act 2009: every child 6-14 in school",
+     "ref": "rte"
+    }
+   ]
+  },
+  {
+   "goal": 5,
+   "name": "Gender equality",
+   "inds": [
+    {
+     "ind": "h16",
+     "target": 0,
+     "basis": "SDG 5.3; Prohibition of Child Marriage Act 2006",
+     "ref": "pcma"
+    },
+    {
+     "ind": "h4",
+     "target": 950,
+     "basis": "NITI Aayog district SDG index (natural sex ratio at birth, UNFPA)",
+     "ref": "niti_ner"
+    }
+   ]
+  },
+  {
+   "goal": 6,
+   "name": "Clean water and sanitation",
+   "inds": [
+    {
+     "ind": "h8",
+     "target": 100,
+     "basis": "SDG 6.1; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h9",
+     "target": 100,
+     "basis": "SDG 6.2; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "v_piped",
+     "target": 100,
+     "basis": "Jal Jeevan Mission: tap water for every rural household",
+     "ref": "jjm"
+    }
+   ]
+  },
+  {
+   "goal": 7,
+   "name": "Affordable and clean energy",
+   "inds": [
+    {
+     "ind": "h7",
+     "target": 100,
+     "basis": "SDG 7.1",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "h10",
+     "target": 100,
+     "basis": "SDG 7.1; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "v_power",
+     "target": 100,
+     "basis": "SDG 7.1; NITI Aayog district SDG index (villages electrified)",
+     "ref": "niti_ner"
+    }
+   ]
+  },
+  {
+   "goal": 9,
+   "name": "Industry, innovation and infrastructure",
+   "inds": [
+    {
+     "ind": "v_road",
+     "target": 100,
+     "basis": "SDG 9.1; NITI Aayog district SDG index (all-weather road access)",
+     "ref": "niti_ner"
+    },
+    {
+     "ind": "v_bband",
+     "target": 100,
+     "basis": "SDG 9.c; NITI Aayog district SDG index (internet in every GP)",
+     "ref": "niti_ner"
+    }
+   ]
+  },
+  {
+   "goal": 11,
+   "name": "Sustainable cities and communities",
+   "inds": [
+    {
+     "ind": "kutcha",
+     "target": 0,
+     "basis": "SDG 11.1; PMAY-G housing for all",
+     "ref": "pmayg"
+    }
+   ]
+  },
+  {
+   "goal": 16,
+   "name": "Peace, justice and strong institutions",
+   "inds": [
+    {
+     "ind": "h5",
+     "target": 100,
+     "basis": "SDG 16.9; NITI Aayog district SDG index",
+     "ref": "niti_ner"
+    }
+   ]
+  }
+ ],
+ "adp_themes": [
+  {
+   "name": "Health and Nutrition",
+   "weight": 30,
+   "inds": [
+    "h33",
+    "h42",
+    "h4",
+    "h67",
+    "h76",
+    "h73",
+    "h74",
+    "h72",
+    "h49"
+   ],
+   "note": "All nine are on NITI's ADP list or closest to it (wasting stands in for SAM and MAM). HMIS service indicators are not included in this site."
+  },
+  {
+   "name": "Education",
+   "weight": 30,
+   "inds": [
+    "h14",
+    "flit",
+    "h15",
+    "h13"
+   ],
+   "note": "Learning outcomes carry half of NITI's education weight; PARAKH and UDISE+ data are not included in this site, so this theme is a weak proxy."
+  },
+  {
+   "name": "Agriculture and Water Resources",
+   "weight": 20,
+   "inds": [
+    "irrig",
+    "v_soil",
+    "drip",
+    "v_vet",
+    "v_milk"
+   ],
+   "note": "Village infrastructure from Mission Antyodaya 2020 stands in for NITI's farm service indicators."
+  },
+  {
+   "name": "Financial Inclusion and Skill Development",
+   "weight": 10,
+   "inds": [
+    "v_bank",
+    "shgloan",
+    "shghh"
+   ],
+   "note": "PMJDY, Mudra and skilling counts are not included in this site."
+  },
+  {
+   "name": "Basic Infrastructure",
+   "weight": 10,
+   "inds": [
+    "h7",
+    "h9",
+    "h8",
+    "v_road",
+    "v_bband",
+    "kutcha"
+   ],
+   "note": "Close to NITI's list: household electricity, toilets, drinking water, roads, internet in GPs, housing."
+  }
+ ],
+ "refs": [
+  "niti_sdg_method",
+  "niti_sdg_2324",
+  "niti_ner",
+  "who_2030",
+  "adp_base",
+  "adp",
+  "sdg_un"
+ ],
+ "caveat": "Targets come from NITI Aayog's district SDG index or from the national law or mission named beside each one. NFHS district values are survey estimates with margins of a few percentage points, so a score near a band edge is not a firm category. The Aspirational Districts view uses proxies for many of NITI's 49 indicators and is not NITI's official rank.",
+ "adp_caps": {
+  "h4": 950,
+  "irrig": 100
+ }
+}

@@ -1,60 +1,95 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Solutions library" active="Solutions" description="Central government programmes linked to each MapTheGap indicator, filtered by sector or by the gaps of a place.">
+<Base title="Solutions library" active="Solutions" description="Evidence-backed interventions linked to government schemes, matched to the gaps and binding constraints of any district or block in India.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Solutions</h1>
-    <p>Central government programmes linked to each indicator, for orientation. Pick a place to see only the programmes that match its gaps. Check state schemes and the district plan too.</p>
+    <p>Interventions with published evidence, each tied to the government scheme that funds it. Pick a place to see only what matches its red flags. This is evidence from elsewhere: it says what has worked, not that it will work here.</p>
   </div></div>
   <section style="margin-top:4px">
     <div class="toolbar">
-      <div class="ctl"><label for="sec">Sector</label><select id="sec"></select></div>
-      <div class="ctl search" style="min-width:260px;flex:1 1 260px;max-width:380px"><label for="sp">Filter by a place's gaps</label><input id="sp" type="search" placeholder="Search a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)"></div>
+      <div class="ctl search" style="min-width:240px;flex:1 1 240px;max-width:360px"><label for="sp">Match to a place's flags</label><input id="sp" type="search" placeholder="Search a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)"></div>
       <div class="ctl" id="sp-sel"></div>
+      <div class="ctl"><label for="sec">Sector</label><select id="sec"></select></div>
+      <div class="ctl"><label for="str">Evidence</label><select id="str"></select></div>
+      <div class="ctl"><label for="csr">CSR area (Schedule VII)</label><select id="csr"></select></div>
     </div>
+    <details class="card"><summary style="cursor:pointer;font-weight:600">How solutions are chosen and rated</summary>
+      <p>Each card is one intervention. It names the central scheme (and ministry) through which a district can fund it, and the strongest published studies of it, with where they were done, the design and the main finding. Cards were chosen for India-specific evidence from randomised trials and well-identified studies (J-PAL, 3ie, World Bank, peer-reviewed journals). Where we found no rigorous evaluation of a scheme we say so.</p>
+      <ul class="refs" id="strength-key" style="color:var(--ink)"></ul>
+      <p class="note">With a place selected, a card is matched when it addresses an indicator in the place's bottom two-fifths, or a red or amber branch in its binding-constraints trees (see Frameworks). Branch matches count double. CSR tags follow Schedule VII of the Companies Act, 2013.</p>
+    </details>
+    <div id="flags"></div>
     <p class="note" id="count"></p>
-    <div class="grid3" id="lib"></div>
+    <div id="lib" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start"></div>
     <div id="cite-lib"></div>
   </section>
 </Base>
 
 <script>
-  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, diagnose, esc, nameOf, url, placeUrl, track, isPlace, SCH, fmtU, ylab, BAND_LABEL, band } from '../lib/core';
+  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, diagnose, esc, nameOf, url, placeUrl, track, isPlace, fmtU, ylab, BAND_LABEL, band } from '../lib/core';
+  import { SOLUTIONS, STRENGTH, CSR, flaggedBranches, has, ST_LABEL, ST_CLS, type Solution } from '../lib/engine';
   import { attachSearch } from '../lib/search';
   import { citeBar } from '../lib/share';
 
-  let sector = ''; let pid = '';
-  const sync = () => setQ({ sector, place: pid });
+  let sector = '', strength = '', csr = '', pid = '';
+  const sync = () => setQ({ sector, evidence: strength, csr, place: pid });
+  const SECTORS = [...new Set(SOLUTIONS.map(s => s.sector))].sort((a, b) => THEMES.indexOf(a) - THEMES.indexOf(b));
+
+  function card(s: Solution, why: string[]) {
+    return `<article class="card solcard" id="s-${s.id}">
+      <div class="meta"><span class="strength ${s.strength}" title="${esc(STRENGTH[s.strength])}">${s.strength} evidence</span><span class="note">${esc(s.sector)}</span>${s.csr.map(c => `<span class="csrtag" title="${esc(CSR[c])}">CSR ${c}</span>`).join('')}</div>
+      <h3>${esc(s.title)}</h3><p style="font-size:14px">${esc(s.what)}</p>
+      ${why.length ? `<div class="reading" style="font-size:13px"><b>Matches ${esc(nameOf(pid))}:</b> ${why.join('; ')}</div>` : ''}
+      <div><span class="lbl">Government scheme</span><div class="schemes">${s.schemes.map(x => `<span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : esc(x.name)} <span class="note">· ${esc(x.ministry)}</span></span>`).join('')}</div></div>
+      <div><span class="lbl">What the evidence says</span>${s.evidence.length ? s.evidence.map(e => `<div class="evi" style="margin-top:6px"><span>${esc(e.finding)}</span><span class="c"><b>${esc(e.where)}</b> · ${esc(e.design)}</span><span class="c">${e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.cite)}</a>` : esc(e.cite)}</span></div>`).join('') : '<p class="note">No rigorous impact evaluation found.</p>'}</div>
+      ${s.caution ? `<p class="note"><b>Read with care:</b> ${esc(s.caution)}</p>` : ''}
+      <div class="sch">${s.inds.filter(has).map(i => `<span><a href="${url('explore/')}?ind=${i}" style="color:inherit;text-decoration:none">${esc(IND(i).label)}</a></span>`).join('')}</div>
+    </article>`;
+  }
 
   function render() {
-    const lib = new Map<string, { inds: Set<string>; themes: Set<string> }>();
-    for (const [ind, schemes] of Object.entries(SCH)) {
-      const I = S.meta.indicators.find(i => i.id === ind); if (!I) continue;
-      for (const s of schemes) { if (!lib.has(s)) lib.set(s, { inds: new Set(), themes: new Set() }); lib.get(s)!.inds.add(ind); lib.get(s)!.themes.add(I.theme); }
-    }
-    let gapMap: Map<string, any> | null = null;
-    if (pid) { gapMap = new Map(diagnose(pid).gaps.map(r => [r.i.id, r])); }
-    let items = [...lib].filter(([, v]) => !sector || v.themes.has(sector));
-    if (gapMap) items = items.filter(([, v]) => [...v.inds].some(i => gapMap!.has(i)))
-      .sort((a, b) => Math.max(...[...b[1].inds].map(i => gapMap!.get(i)?.sg.share ?? 0)) - Math.max(...[...a[1].inds].map(i => gapMap!.get(i)?.sg.share ?? 0)));
-    else items.sort((a, b) => a[0].localeCompare(b[0]));
+    let items = SOLUTIONS.filter(s => (!sector || s.sector === sector) && (!strength || s.strength === strength) && (!csr || s.csr.includes(csr)));
+    const why = new Map<string, string[]>(); let flagsHtml = '';
+    if (pid) {
+      const gaps = new Map(diagnose(pid).gaps.map(r => [r.i.id, r]));
+      const fb = flaggedBranches(pid);
+      const score = new Map<string, number>();
+      for (const s of items) {
+        const w: string[] = []; let sc = 0;
+        for (const b of fb) if (s.branches.includes(b.node.id)) { w.push(`<span class="chip ${ST_CLS[b.st]}">${ST_LABEL[b.st]}</span> ${esc(b.tree.name)}: ${esc(b.node.label.toLowerCase())}`); sc += b.st === 'r' ? 3 : 2; }
+        for (const i of s.inds) { const g = gaps.get(i); if (g) { w.push(`${esc(g.i.label)} ${fmtU(g.l.v, g.i.unit)} (${BAND_LABEL[band(g.sg)].toLowerCase()}, ${ylab(g.l.y, i)})`); sc += g.sg.share >= 0.8 ? 1.5 : 1; } }
+        if (sc) { why.set(s.id, w); score.set(s.id, sc); }
+      }
+      const rank: Record<string, number> = { strong: 3, moderate: 2, mixed: 1, limited: 0 };
+      items = items.filter(s => score.has(s.id)).sort((a, b) => (score.get(b.id)! + rank[b.strength] * 0.5) - (score.get(a.id)! + rank[a.strength] * 0.5));
+      const reds = fb.filter(b => b.st === 'r');
+      flagsHtml = `<div class="card"><h3>Flags for ${esc(nameOf(pid))}</h3><p class="note">From the binding-constraints trees and the peer ranking. <a href="${url('frameworks/')}?place=${pid}&fw=binding">See the evidence behind each flag →</a></p>
+        <div class="tests">${(reds.length ? reds : fb.slice(0, 8)).map(b => `<span class="${b.st === 'r' ? 'f' : ''}">${esc(b.tree.name)}: ${esc(b.node.label)}</span>`).join('') || '<span>No red or amber branches.</span>'}</div></div>`;
+    } else items.sort((a, b) => SECTORS.indexOf(a.sector) - SECTORS.indexOf(b.sector));
+    $('#flags').innerHTML = flagsHtml;
     $('#sp-sel').innerHTML = pid ? `<span class="lbl">Place</span><span class="pchip"><a href="${placeUrl(pid)}" style="color:inherit;text-decoration:none">${esc(nameOf(pid))}</a><button id="sp-x" aria-label="Clear place">×</button></span>` : '';
     const x = document.getElementById('sp-x'); if (x) x.onclick = () => { pid = ''; sync(); render(); };
-    $('#count').textContent = `${items.length} programmes${sector ? ' in ' + sector : ''}${pid ? ' linked to gaps in ' + nameOf(pid) : ''}.`;
-    $('#lib').innerHTML = items.map(([s, v]) => `<div class="card"><h3>${esc(s)}</h3><p class="note">${[...v.themes].map(esc).join(' · ')}</p><div class="sch">${[...v.inds].map(i => {
-      const I = IND(i); const g = gapMap?.get(i);
-      return `<span${g ? ' style="border-color:var(--bad);color:var(--bad)"' : ''}><a href="${url('explore/')}?ind=${i}" style="color:inherit;text-decoration:none">${esc(I.label)}</a>${g ? ` · ${BAND_LABEL[band(g.sg)].toLowerCase()} (${fmtU(g.l.v, I.unit)}, ${ylab(g.l.y, i)})` : ''}</span>`;
-    }).join('')}</div></div>`).join('') || '<p class="empty">No programme matches.</p>';
-    citeBar($('#cite-lib'), { title: `Programmes linked to indicators${pid ? ' for ' + nameOf(pid) : ''}`, sources: ['MapTheGap programme mapping (central schemes)'], file: 'mapthegap_solutions',
-      rows: () => [['programme', 'sectors', 'indicator_id', 'indicator', 'gap_in_place'], ...items.flatMap(([s, v]) => [...v.inds].map(i => [s, [...v.themes].join('; '), i, IND(i).label, gapMap?.has(i) ? BAND_LABEL[band(gapMap.get(i).sg)] : '']))] });
+    $('#count').textContent = `${items.length} interventions${pid ? ' matched to ' + nameOf(pid) + ', best match first' : ''}.`;
+    $('#lib').innerHTML = items.map(s => card(s, why.get(s.id) || [])).join('') || '<p class="empty">No intervention matches these filters.</p>';
+    citeBar($('#cite-lib'), { title: `Solutions library${pid ? ' matched to ' + nameOf(pid) : ''}`, sources: ['MapTheGap solutions library (government schemes and published evaluations)'], file: 'mapthegap_solutions',
+      rows: () => [['intervention', 'sector', 'evidence_strength', 'schemes', 'ministries', 'study', 'where', 'design', 'finding', 'link', 'csr_schedule_vii', 'indicators', 'matched_flags'],
+        ...items.flatMap(s => (s.evidence.length ? s.evidence : [{ cite: '', where: '', design: '', finding: 'No rigorous impact evaluation found', url: '' }]).map(e => [s.title, s.sector, s.strength, s.schemes.map(x => x.name).join('; '), s.schemes.map(x => x.ministry).join('; '), e.cite, e.where, e.design, e.finding, e.url, s.csr.join('; '), s.inds.join('; '), (why.get(s.id) || []).map(w => w.replace(/<[^>]+>/g, '')).join('; ')]))] });
   }
 
   (async () => {
     await loadCore(); const q = Q();
-    if (THEMES.includes(q.get('sector') || '')) sector = q.get('sector')!;
+    if (SECTORS.includes(q.get('sector') || '')) sector = q.get('sector')!;
+    if (STRENGTH[q.get('evidence') || '']) strength = q.get('evidence')!;
+    if (CSR[q.get('csr') || '']) csr = q.get('csr')!;
     if (isPlace(q.get('place'))) { pid = q.get('place')!; await ensureFor(pid); }
-    $('#sec').innerHTML = `<option value="">All sectors</option>` + THEMES.filter(t => t !== 'Population').map(t => `<option ${t === sector ? 'selected' : ''}>${t}</option>`).join('');
+    $('#sec').innerHTML = `<option value="">All sectors</option>` + SECTORS.map(t => `<option ${t === sector ? 'selected' : ''}>${t}</option>`).join('');
+    $('#str').innerHTML = `<option value="">All</option>` + Object.keys(STRENGTH).map(k => `<option value="${k}" ${k === strength ? 'selected' : ''}>${k[0].toUpperCase() + k.slice(1)}</option>`).join('');
+    $('#csr').innerHTML = `<option value="">All</option>` + Object.entries(CSR).map(([k, v]) => `<option value="${k}" ${k === csr ? 'selected' : ''}>${esc(v.replace('Schedule VII ', ''))}</option>`).join('');
+    $('#strength-key').innerHTML = Object.entries(STRENGTH).map(([k, v]) => `<li><span class="strength ${k}">${k}</span> ${esc(v.split(': ')[1] || v)}</li>`).join('');
     $<HTMLSelectElement>('#sec').onchange = e => { sector = (e.target as HTMLSelectElement).value; sync(); render(); };
+    $<HTMLSelectElement>('#str').onchange = e => { strength = (e.target as HTMLSelectElement).value; sync(); render(); };
+    $<HTMLSelectElement>('#csr').onchange = e => { csr = (e.target as HTMLSelectElement).value; sync(); render(); };
     attachSearch($<HTMLInputElement>('#sp'), async id => { await ensureFor(id); pid = id; track('solutions_place', { place: id }); sync(); render(); });
     sync(); render();
   })();

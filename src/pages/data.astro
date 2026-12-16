@@ -65,6 +65,12 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
     </div>
   </section>
 
+  <section class="chapter" id="frameworks">
+    <h2>Frameworks, similar places and solutions</h2>
+    <p>Each framework on the <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}frameworks/`}>Frameworks</a> page is a rule file in <code>src/frameworks/</code>: binding constraints (Hausmann, Rodrik and Velasco; UNICEF's nutrition framework), NITI Aayog's SDG India Index and Aspirational Districts methods, NITI Aayog's MPI indicators and weights (Alkire-Foster), the Ministry of Panchayati Raj's PAI grades, theory of change (NITI DMEO output-outcome framework), the RMNCH+A life cycle and structural change. The full rulebook, with every target, weight, branch and citation, is <a href="https://github.com/DiagnoseYourDistrict/mapthegap/blob/main/docs/FRAMEWORKS.md">docs/FRAMEWORKS.md</a>.</p>
+    <p><b>Similar places.</b> For each district, the 10 nearest districts in India (for a block, the 10 nearest blocks in its state) by standardised distance on log population, urban share, SC and ST share (Census 2011), forest share of village land (2011) and log night-time light per km² (latest VIIRS). These are the default peers in Compare and in the binding-constraints tests.</p>
+    <p><b>Solutions.</b> Each intervention names the central scheme that funds it and the strongest published Indian evaluations (randomised trials and well-identified studies), rated strong, moderate, mixed or limited. Where we found no rigorous evaluation of a scheme we say so. Matches are evidence from elsewhere, not a forecast.</p>
+  </section>
   <section class="chapter">
     <h2>Read with care</h2>
     <div class="methods">
