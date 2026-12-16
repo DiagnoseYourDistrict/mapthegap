@@ -120,6 +120,14 @@
 .meth{font-size:9pt;padding-left:18px}.meth li{margin-bottom:4px}
 .rpt p.cite{font-size:9pt;background:var(--r-soft);padding:8px 10px;border-radius:6px}
 
+.bind{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+.btree{border:1px solid var(--r-line);border-radius:8px;padding:6px 10px;break-inside:avoid}.btree h4{margin:2px 0 6px}
+.bnode{display:flex;flex-direction:column;gap:2px;padding:4px 0;border-top:1px solid var(--r-line);font-size:9pt}.bnode span:not(.rchip){font-size:8pt;color:var(--r-muted)}.bnode .rchip{align-self:flex-start;border-radius:4px}
+.sols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sol{border:1px solid var(--r-line);border-top:3px solid var(--r-accent);border-radius:8px;padding:8px 10px;break-inside:avoid;font-size:8.5pt}
+.sol p{margin:4px 0}.sol .sm{font-size:7.8pt}.sh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.sh b{font-size:9.5pt}
+.ev{font-size:7pt;font-weight:600;padding:2px 6px;border-radius:999px;white-space:nowrap;background:#eef2f5;color:#5b6876}.ev.strong{background:#e5f3ea;color:#2f7d4f}.ev.moderate{background:#e1eff4;color:#16708f}.ev.mixed{background:#fbf0dc;color:#9a6200}
+
 /* ---------- print ---------- */
 @page{size:A4;margin:12mm 0 12mm;
   @bottom-center{content:"MapTheGap · District Diagnostic Report · page " counter(page);font:8pt Inter,sans-serif;color:#5b6876}}
@@ -134,3 +142,5 @@
   .rpage.cover{break-before:auto;height:297mm;padding:18mm 16mm}
   .rpage h2,.rpage h3,.rpage h4{break-after:avoid}
 }
+.itab.sol{table-layout:fixed}.itab.sol th:nth-child(1){width:34%}.itab.sol th:nth-child(2){width:11%}.itab.sol th:nth-child(3){width:13%}
+.itab.sol td:last-child{line-height:1.9}

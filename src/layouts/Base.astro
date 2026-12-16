@@ -4,7 +4,18 @@ interface Props { title: string; description?: string; active?: string; search?:
 const { title, description = 'MapTheGap: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p: string) => base + p;
-const NAV: [string, string][] = [['', 'Home'], ['explore/', 'Explore'], ['panchayats/', 'Panchayats'], ['compare/', 'Compare'], ['trends/', 'Trends'], ['frameworks/', 'Frameworks'], ['solutions/', 'Solutions'], ['report/', 'Report'], ['data/', 'Data']];
+// Four main tabs. Each carries a short line that tells the reader what they can do there.
+const NAV: [string, string, string][] = [
+  ['explore/', 'Explore', 'Browse the India map and open any district, block or panchayat profile.'],
+  ['frameworks/?fw=binding', 'Diagnose', 'Find the binding constraints holding your area back in health, education and jobs.'],
+  ['compare/', 'Compare', 'Put districts, blocks or panchayats side by side on any indicator.'],
+  ['report/', 'Report', 'Download a PDF diagnostic with data, findings and interventions for your area.'],
+];
+// Everything else lives in the footer.
+const FOOT: [string, string][] = [
+  ['about/', 'About'], ['data/#sources', 'Data sources'], ['data/#method', 'Methodology'], ['frameworks/?fw=sdg', 'SDG targets'], ['about/#contact', 'Contact'],
+];
+const MORE: [string, string][] = [['panchayats/', 'Panchayats (PAI)'], ['trends/', 'Trends since 1991'], ['solutions/', 'Solutions library'], ['frameworks/', 'All frameworks']];
 const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
 ---
 <!doctype html>
@@ -27,17 +38,19 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
     <b><span class="wm">MapThe<span>Gap</span></span><small>Decisions with data</small></b>
   </a>
   {search && <div class="hsearch search"><label for="hsearch" class="sr">Search a district or block</label><input id="hsearch" type="search" placeholder="Search a district or block" autocomplete="off"></div>}
-  <nav class="nav" aria-label="Pages">
-    {NAV.map(([p, l]) => <a href={u(p)} aria-current={active === l ? 'page' : undefined}>{l}</a>)}
-  </nav>
-</div></header>
+</div>
+  <nav class="tabsnav" aria-label="Main"><div class="wrap">
+    {NAV.map(([p, l, d]) => <a href={u(p)} aria-current={active === l ? 'page' : undefined}><b>{l}</b><span>{d}</span></a>)}
+  </div></nav>
+</header>
 
 <slot name="head" />
 <main class="wrap"><slot /></main>
 
 <footer class="site"><div class="wrap">
   <span><b>MapTheGap</b> · Decisions with data</span>
-  <span><a href={u('data/')}>Data and methods</a> · <a href="https://github.com/DiagnoseYourDistrict/mapthegap" rel="noopener">Source on GitHub</a></span>
+  <nav class="flinks" aria-label="About this site">{FOOT.map(([p, l]) => <a href={u(p)}>{l}</a>)}</nav>
+  <nav class="flinks" aria-label="More tools"><span>More tools:</span>{MORE.map(([p, l]) => <a href={u(p)}>{l}</a>)}<a href="https://github.com/DiagnoseYourDistrict/mapthegap" rel="noopener">Source on GitHub</a></nav>
   <span>© 2026 MapTheGap. All rights reserved.</span>
   <span class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. MapTheGap and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.</span>
   <span class="fine">Data: CC BY-NC-SA 4.0 · SHRUG (Development Data Lab) · MoHFW / IIPS · Census of India · MoSPI · MoRD</span>

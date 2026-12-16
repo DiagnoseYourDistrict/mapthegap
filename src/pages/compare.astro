@@ -1,14 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Compare places" active="Compare" description="Compare up to six districts or blocks side by side on official indicators.">
+<Base title="Compare places" active="Compare" description="Compare up to six districts, blocks or gram panchayats side by side on official indicators.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Compare</h1>
-    <p>Up to six districts or blocks side by side. The best value in each row is in green, the worst in red.</p>
+    <p>Up to six districts, blocks or gram panchayats side by side. The best value in each row is in green, the worst in red.</p>
   </div></div>
+  <div class="toolbar cmp-level">
+    <span class="lbl" id="lvl-l">Compare</span>
+    <div class="seg" id="lvl" role="group" aria-labelledby="lvl-l">
+      <button type="button" data-l="d" aria-pressed="true">Districts</button><button type="button" data-l="s" aria-pressed="false">Blocks</button><button type="button" data-l="gp" aria-pressed="false">Panchayats</button>
+    </div>
+    <span class="note" id="lvl-note"></span>
+  </div>
   <section id="compare" style="margin-top:4px">
     <div class="tray"><div id="tray" class="tray"></div>
-      <div class="search" style="min-width:260px"><label for="addp" class="sr">Add a district or block</label><input id="addp" type="search" placeholder="+ Add a district or block" autocomplete="off" style="font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;width:100%;background:var(--surface);color:var(--ink)"></div>
+      <div class="search" style="min-width:260px"><label for="addp" class="sr" id="addp-l">Add a district</label><input id="addp" type="search" placeholder="+ Add a district" autocomplete="off" class="cmp-in"></div>
     </div>
     <div id="peers" class="tray"></div>
     <div class="ctabs" id="ctabs" role="tablist" aria-label="Sector"></div>
@@ -16,10 +23,34 @@ import Base from '../layouts/Base.astro';
     <div id="cite-cards"></div>
     <details class="full" id="full"><summary>All indicators</summary><div class="tablewrap"><table id="ctable"></table></div><div id="cite-table"></div></details>
   </section>
+
+  <section id="gpcmp" hidden style="margin-top:4px">
+    <div class="toolbar" style="border:0;padding:0">
+      <div class="ctl"><label for="gp-state">State</label><select id="gp-state" class="cmp-in"></select></div>
+      <div class="ctl"><label for="gp-dist">District</label><select id="gp-dist" class="cmp-in"></select></div>
+      <div class="ctl search" style="min-width:260px;flex:1 1 260px;max-width:380px"><label for="gp-add">Gram panchayat</label><input id="gp-add" type="search" placeholder="+ Add a gram panchayat" autocomplete="off" class="cmp-in"><ul class="results" id="gp-res" hidden role="listbox"></ul></div>
+      <div class="ctl"><span class="lbl" id="gpy-l">Year</span><div class="seg" id="gp-year" role="group" aria-labelledby="gpy-l"></div></div>
+    </div>
+    <div class="tray"><div id="gp-tray" class="tray"></div></div>
+    <div id="gp-peers" class="tray"></div>
+    <div class="ccards" id="gp-cards"></div>
+    <div id="cite-gpcards"></div>
+    <div class="card"><h3>Progress between the two rounds</h3><p class="note">PAI score in 2022-23 and 2023-24, with the change. Each panchayat is shown against its block, district and state averages.</p><div class="tablewrap"><table id="gp-prog"></table></div><div id="cite-gpprog"></div></div>
+    <p class="note">Gram panchayat scores come from the Panchayat Advancement Index (Ministry of Panchayati Raj, <a href="https://pai.gov.in" target="_blank" rel="noopener">pai.gov.in</a>), the only source used at this level. A dash means the panchayat was not scored or not validated that year. <a id="gp-more" href="">See every panchayat in this district</a>.</p>
+  </section>
 </Base>
 
+<style is:global>
+  .cmp-level{border:0;padding:0;margin:0 0 10px}
+  .cmp-in{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;width:100%;background:var(--surface);color:var(--ink)}
+  select.cmp-in{width:auto;max-width:240px}
+  #gpcmp{display:flex;flex-direction:column;gap:14px} #gpcmp[hidden]{display:none}
+  #gp-prog td.up{color:var(--good,#1a7f4b);font-weight:600} #gp-prog td.down{color:var(--bad,#b3261e);font-weight:600}
+  #gp-prog tr.ref td{color:var(--muted)}
+</style>
+
 <script>
-  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace } from '../lib/core';
+  import { S, THEMES, IND, $, Q, setQ, loadCore, ensureFor, latest, fmtU, fmt, ylab, esc, nameOf, parentOf, levelOf, placeUrl, track, shortTheme, isPlace, getJSON, url } from '../lib/core';
   import { attachSearch } from '../lib/search';
   import { similar } from '../lib/engine';
   import { citeBar } from '../lib/share';
@@ -30,71 +61,229 @@ import Base from '../layouts/Base.astro';
     'Education': ['flit', 'h15'], 'Health': ['h42', 'h49'], 'Nutrition': ['h73', 'h84'], 'Panchayats': ['pai', 'pai_lo'], 'Jobs and livelihoods': ['fwpr', 'pov'], 'Industry and enterprise': ['nfjobs', 'mfgjobs'],
     'Agriculture and livestock': ['irrig', 'v_soil'], 'Infrastructure': ['v_piped', 'kutcha'], 'Growth': ['nl_viirs', 'urban'], 'Population': ['pop', 'st'],
   };
+  type Level = 'd' | 's' | 'gp';
+  const LV: Record<Level, { one: string; many: string; note: string }> = {
+    d: { one: 'district', many: 'districts', note: 'All indicators. Districts are ranked across India.' },
+    s: { one: 'block', many: 'blocks', note: 'Block-level indicators from the Census, Economic Census, SECC and Mission Antyodaya. Blocks are Census 2011 sub-districts.' },
+    gp: { one: 'gram panchayat', many: 'gram panchayats', note: 'Panchayat Advancement Index score and its nine themes, 2022-23 and 2023-24.' },
+  };
+  let level: Level = 'd';
   let cmp: string[] = []; let ctheme = 'all';
-  const sync = () => setQ({ places: cmp.join(','), sector: ctheme === 'all' ? '' : ctheme });
+  const sync = () => setQ({ level: level === 'd' ? '' : level, places: level === 'gp' ? '' : cmp.join(','), sector: level === 'gp' || ctheme === 'all' ? '' : ctheme, gps: level === 'gp' ? gps.map(g => g.d + ':' + g.c).join(',') : '', year: level === 'gp' ? gyear : '' });
 
-  /** The 10 most similar places to the first place (see Frameworks: standardised distance on structural features). */
+  // ---------------- level switch ----------------
+  function setLevel(l: Level, from = 'click') {
+    level = l;
+    $('#lvl').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
+    $('#lvl-note').textContent = LV[l].note;
+    $('#compare').hidden = l === 'gp'; $('#gpcmp').hidden = l !== 'gp';
+    if (from === 'click') track('compare_level', { level: l });
+    if (l === 'gp') { gpStart(); return; }
+    $('#addp-l').textContent = `Add a ${LV[l].one}`; $<HTMLInputElement>('#addp').placeholder = `+ Add a ${LV[l].one}`;
+    cmp = cmp.filter(p => levelOf(p) === l);
+    if (!cmp.length) cmp = l === 'd' ? ['10-230', '20-364', '27-521', '32-595'] : [...S.places.keys()].filter(id => id.startsWith('20-364-')).slice(0, 4);
+    Promise.all(cmp.map(ensureFor)).then(() => { sync(); render(); });
+  }
+
+  // ---------------- districts and blocks ----------------
+  /** The most similar places to the first place, at the same level (see Diagnose: standardised distance on structural features). */
   function suggest() {
     const p = cmp[0]; if (!p) { $('#peers').innerHTML = ''; return; }
-    const out = similar(p).map(x => x.id).filter(id => !cmp.includes(id)).slice(0, 6);
+    const out = similar(p).map(x => x.id).filter(id => !cmp.includes(id) && levelOf(id) === levelOf(p)).slice(0, 6);
     if (!out.length) { $('#peers').innerHTML = ''; return; }
     $('#peers').innerHTML = `<span class="note">Similar to ${esc(nameOf(p))} (population, urban share, SC and ST share, forest cover, night lights):</span> ` + out.map(id => `<button class="btn" data-p="${id}" style="padding:3px 10px;font-size:13px">+ ${esc(nameOf(id))} <span class="note">${esc(parentOf(id))}</span></button>`).join(' ');
     $('#peers').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => add(b.dataset.p!, 'peer'));
   }
   async function add(id: string, from: string) {
-    if (cmp.includes(id)) return; await ensureFor(id);
+    if (cmp.includes(id) || levelOf(id) !== level) return; await ensureFor(id);
     if (cmp.length >= MAX) cmp.shift(); cmp.push(id); track('add_compare', { place: id, from }); sync(); render();
   }
 
   function render() {
-    $('#tray').innerHTML = cmp.map((p, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i><a href="${placeUrl(p)}" style="color:inherit;text-decoration:none">${esc(nameOf(p))}</a> <span class="note">${levelOf(p) === 'd' ? esc(S.meta.states[p.slice(0, 2)]) : 'block'}</span><button aria-label="Remove ${esc(nameOf(p))}" data-p="${p}">×</button></span>`).join('') || '<span class="note">No places yet. Add one with the search box.</span>';
+    $('#tray').innerHTML = cmp.map((p, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i><a href="${placeUrl(p)}" style="color:inherit;text-decoration:none">${esc(nameOf(p))}</a> <span class="note">${levelOf(p) === 'd' ? esc(S.meta.states[p.slice(0, 2)]) : esc(parentOf(p).split(',')[0])}</span><button aria-label="Remove ${esc(nameOf(p))}" data-p="${p}">×</button></span>`).join('') || `<span class="note">No ${LV[level].many} yet. Add one with the search box.</span>`;
     $('#tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { cmp = cmp.filter(x => x !== b.dataset.p); sync(); render(); });
     suggest();
-    const tabs: [string, string][] = [['all', 'Highlights'], ...THEMES.map(t => [t, shortTheme(t)] as [string, string])];
+    // blocks only have block-level indicators, so skip sectors with none
+    const avail = THEMES.filter(t => level === 'd' || S.meta.indicators.some(i => i.theme === t && i.level === 'ds'));
+    if (!avail.includes(ctheme)) ctheme = 'all';
+    const tabs: [string, string][] = [['all', 'Highlights'], ...avail.map(t => [t, shortTheme(t)] as [string, string])];
     $('#ctabs').innerHTML = tabs.map(([v, l]) => `<button role="tab" data-v="${v}" aria-selected="${v === ctheme}">${l}</button>`).join('');
     $('#ctabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { ctheme = b.dataset.v!; track('choose_sector', { sector: ctheme }); sync(); render(); });
-    const themes = ctheme === 'all' ? THEMES : [ctheme];
+    const themes = ctheme === 'all' ? avail : [ctheme];
+    const indsOf = (t: string) => S.meta.indicators.filter(i => i.theme === t && (level === 'd' || i.level === 'ds'));
     // table
     let h = `<thead><tr><th>Indicator</th>${cmp.map((p, k) => `<th><span style="color:var(${CC[k]})">●</span> ${esc(nameOf(p))}</th>`).join('')}</tr></thead><tbody>`;
     for (const t of themes) {
       h += `<tr class="theme"><td colspan="${cmp.length + 1}">${t}</td></tr>`;
-      for (const i of S.meta.indicators.filter(i => i.theme === t)) {
+      for (const i of indsOf(t)) {
         const ls = cmp.map(p => latest(i.id, p)); const vs = ls.map(l => l?.v).filter((v): v is number => v != null);
         const best = i.dir ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null, worst = i.dir ? (i.dir > 0 ? Math.min(...vs) : Math.max(...vs)) : null;
-        h += `<tr><td>${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : '(' + esc(i.unit) + ')'}</span></td>${ls.map(l => `<td class="num ${vs.length > 1 && l && l.v === best ? 'best' : ''} ${vs.length > 1 && l && l.v === worst ? 'worst' : ''}">${l ? fmtU(l.v, i.unit) + ' <span class="note">' + ylab(l.y, i.id) + '</span>' : '<span class="note">' + (i.level === 'd' ? 'district only' : '—') + '</span>'}</td>`).join('')}</tr>`;
+        h += `<tr><td>${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : '(' + esc(i.unit) + ')'}</span></td>${ls.map(l => `<td class="num ${vs.length > 1 && l && l.v === best ? 'best' : ''} ${vs.length > 1 && l && l.v === worst ? 'worst' : ''}">${l ? fmtU(l.v, i.unit) + ' <span class="note">' + ylab(l.y, i.id) + '</span>' : '<span class="note">—</span>'}</td>`).join('')}</tr>`;
       }
     }
     $('#ctable').innerHTML = h + '</tbody>';
-    const allInds = themes.flatMap(t => S.meta.indicators.filter(i => i.theme === t));
+    const allInds = themes.flatMap(indsOf);
     const rows = () => [['indicator_id', 'indicator', 'theme', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])],
       ...allInds.map(i => [i.id, i.label, i.theme, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])];
     const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + ctheme + ')'}`;
     citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'mapthegap_compare', rows });
     // cards
+    const cardIds = (t: string) => (ctheme === 'all' ? (KEY[t] || []).filter(id => level === 'd' || IND(id).level === 'ds').concat(level === 'd' ? [] : indsOf(t).map(i => i.id).filter(id => !(KEY[t] || []).includes(id))).slice(0, 2) : indsOf(t).map(i => i.id));
     $('#ccards').classList.toggle('one', ctheme !== 'all');
     $('#ccards').innerHTML = themes.map(t => {
-      const ids = (ctheme === 'all' ? KEY[t] || [] : S.meta.indicators.filter(i => i.theme === t).map(i => i.id));
-      const body = ids.map(id => {
+      const body = cardIds(t).map(id => {
         const i = IND(id); const ls = cmp.map(p => latest(id, p)); const vs = ls.filter(Boolean).map(l => l!.v);
-        if (!vs.length) return `<div class="kind"><div class="kl">${esc(i.label)}</div><p class="note">${i.level === 'd' ? 'District-level data only' : 'No data'}</p></div>`;
+        if (!vs.length) return `<div class="kind"><div class="kl">${esc(i.label)}</div><p class="note">No data for these ${LV[level].many}</p></div>`;
         const mx = Math.max(...vs.map(Math.abs)) || 1; const best = i.dir && vs.length > 1 ? (i.dir > 0 ? Math.max(...vs) : Math.min(...vs)) : null; const yr = ls.find(Boolean)!.y;
         return `<div class="kind"><div class="kl">${esc(i.label)} <span class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yr, id)}${i.dir < 0 ? ' · lower is better' : ''}</span></div>${cmp.map((p, k) => { const l = ls[k]; return `<div class="kb"><span class="kn">${esc(nameOf(p))}</span><span class="track"><i style="width:${l ? Math.max(2, 100 * Math.abs(l.v) / mx) : 0}%;background:var(${CC[k]})"></i></span><span class="num${l && l.v === best ? ' kbest' : ''}">${l ? fmtU(l.v, i.unit) : '—'}</span></div>`; }).join('')}</div>`;
       }).join('');
-      return `<article class="ccard"><h3>${t}</h3>${body}</article>`;
+      return body ? `<article class="ccard"><h3>${t}</h3>${body}</article>` : '';
     }).join('');
-    const cardInds = themes.flatMap(t => ctheme === 'all' ? KEY[t] || [] : S.meta.indicators.filter(i => i.theme === t).map(i => i.id)).map(IND);
+    const cardInds = themes.flatMap(cardIds).map(IND);
     citeBar($('#cite-cards'), { title, sources: cardInds.map(i => i.source), file: 'mapthegap_compare_highlights',
       rows: () => [['indicator_id', 'indicator', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])], ...cardInds.map(i => [i.id, i.label, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])] });
     if (ctheme !== 'all') ($('#full') as HTMLDetailsElement).open = false;
   }
 
+  // ---------------- gram panchayats (Panchayat Advancement Index) ----------------
+  type Avg = Record<string, number[]>;
+  type PIndex = { years: Record<string, string>; districts: { lgd: string; n: string; s: string; pc11: string; avg: Avg }[]; states: Record<string, { n: string; avg: Avg }>; india: Avg };
+  type DFile = { lgd: string; n: string; years: string[]; blocks: Record<string, string>; gps: [string, string, string, ...(number[] | null)[]][] };
+  type GP = { d: string; c: string };
+  const PTH = ['PAI score', 'Poverty-free and better livelihoods', 'Healthy', 'Child-friendly', 'Water-sufficient', 'Clean and green', 'Self-sufficient infrastructure', 'Socially just and secure', 'Good governance', 'Women-friendly'];
+  const PSRC = 'Panchayat Advancement Index, Ministry of Panchayati Raj (pai.gov.in)';
+  let PX: PIndex | null = null; const DF: Record<string, DFile> = {};
+  let gps: GP[] = []; let gyear = ''; let gst = ''; let gdl = '';
+
+  const dfile = async (lgd: string) => (DF[lgd] ||= await getJSON<DFile>(`pai/d_${lgd}.json`));
+  const row = (g: GP) => DF[g.d]?.gps.find(r => r[0] === g.c);
+  const scores = (g: GP, y: string) => { const D = DF[g.d]; const r = row(g); if (!D || !r) return null; const k = D.years.indexOf(y); return k < 0 ? null : (r[3 + k] as number[] | null); };
+  const gname = (g: GP) => row(g)?.[1] || g.c;
+  const gblock = (g: GP) => { const r = row(g); return r ? DF[g.d].blocks[r[2]] : ''; };
+  const gwhere = (g: GP) => `${gblock(g)}, ${DF[g.d]?.n || ''}`;
+  const pyl = (y: string) => PX?.years[y] || y;
+  const pyears = () => Object.keys(PX!.years).sort();
+  /** Block average: mean of the block's scored panchayats in that year. */
+  function blockAvg(g: GP, y: string) {
+    const D = DF[g.d]; const r = row(g); if (!D || !r) return null; const k = D.years.indexOf(y); if (k < 0) return null;
+    const v = D.gps.filter(x => x[2] === r[2]).map(x => x[3 + k] as number[] | null).filter((x): x is number[] => !!x);
+    return v.length ? v[0].map((_, j) => v.reduce((a, x) => a + x[j], 0) / v.length) : null;
+  }
+
+  async function gpStart() {
+    $('#gp-tray').innerHTML = '<p class="loading">Loading…</p>';
+    if (!PX) {
+      try { PX = await getJSON<PIndex>('pai/index.json'); } catch { $('#gp-tray').innerHTML = '<p class="loading">The panchayat files did not load. Reload the page to try again.</p>'; return; }
+      const ys = pyears(); if (!ys.includes(gyear)) gyear = ys[ys.length - 1];
+      const q = Q();
+      gps = (q.get('gps') || '').split(',').filter(Boolean).map(x => { const [d, c] = x.split(':'); return { d, c }; }).filter(g => PX!.districts.some(d => d.lgd === g.d)).slice(0, MAX);
+      await Promise.all([...new Set(gps.map(g => g.d))].map(d => dfile(d).catch(() => null)));
+      gps = gps.filter(g => row(g));
+      if (!gps.length) { // a default: four panchayats of one block of Ujjain
+        const D = await dfile('435').catch(() => null);
+        if (D) { const b = D.gps[0][2]; gps = D.gps.filter(r => r[2] === b).slice(0, 4).map(r => ({ d: '435', c: r[0] })); }
+      }
+      gdl = gps[0]?.d || ''; gst = PX.districts.find(d => d.lgd === gdl)?.s || '';
+      wireGp();
+    }
+    gpControls(); sync(); gpRender();
+  }
+
+  function gpControls() {
+    const X = PX!;
+    $('#gp-state').innerHTML = Object.entries(X.states).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([k, v]) => `<option value="${k}" ${k === gst ? 'selected' : ''}>${esc(v.n)}</option>`).join('');
+    $('#gp-dist').innerHTML = X.districts.filter(d => d.s === gst).sort((a, b) => a.n.localeCompare(b.n)).map(d => `<option value="${d.lgd}" ${d.lgd === gdl ? 'selected' : ''}>${esc(d.n)}</option>`).join('');
+    $('#gp-year').innerHTML = pyears().map(y => `<button type="button" aria-pressed="${y === gyear}" data-y="${y}">${pyl(y)}</button>`).join('');
+    $('#gp-year').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gyear = b.dataset.y!; gpControls(); sync(); gpRender(); });
+    $<HTMLAnchorElement>('#gp-more').href = url(`panchayats/?d=${gdl}`);
+  }
+
+  function wireGp() {
+    $<HTMLSelectElement>('#gp-state').onchange = e => { gst = (e.target as HTMLSelectElement).value; gdl = PX!.districts.filter(d => d.s === gst).sort((a, b) => a.n.localeCompare(b.n))[0]?.lgd || ''; gpControls(); if (gdl) dfile(gdl).catch(() => null); };
+    $<HTMLSelectElement>('#gp-dist').onchange = e => { gdl = (e.target as HTMLSelectElement).value; gpControls(); dfile(gdl).catch(() => null); };
+    const inp = $<HTMLInputElement>('#gp-add'); const ul = $('#gp-res'); let res: [string, string, string][] = [];
+    const close = () => { ul.hidden = true; };
+    const show = async () => {
+      const q = inp.value.trim().toLowerCase(); if (!q || !gdl) { close(); return; }
+      const D = await dfile(gdl).catch(() => null); if (!D) { ul.innerHTML = '<li class="none">This district did not load.</li>'; ul.hidden = false; return; }
+      res = D.gps.filter(r => r[1].toLowerCase().includes(q)).sort((a, b) => +!a[1].toLowerCase().startsWith(q) - +!b[1].toLowerCase().startsWith(q) || a[1].localeCompare(b[1])).slice(0, 12).map(r => [r[0], r[1], D.blocks[r[2]]]);
+      ul.innerHTML = res.length ? res.map((r, k) => `<li role="option"><a href="#" data-k="${k}">${esc(r[1])} <small>Gram panchayat · ${esc(r[2])} block, ${esc(D.n)}</small></a></li>`).join('') : `<li class="none">No match in ${esc(D.n)}. Check the district, or try part of the name.</li>`;
+      ul.hidden = false;
+      ul.querySelectorAll<HTMLAnchorElement>('a').forEach(a => a.onclick = e => { e.preventDefault(); gpAdd({ d: gdl, c: res[+a.dataset.k!][0] }, 'search'); inp.value = ''; close(); });
+    };
+    inp.addEventListener('input', show);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && res.length && !ul.hidden) { e.preventDefault(); gpAdd({ d: gdl, c: res[0][0] }, 'search'); inp.value = ''; close(); } else if (e.key === 'Escape') close(); });
+    document.addEventListener('click', e => { if (!inp.parentElement!.contains(e.target as Node)) close(); });
+  }
+
+  async function gpAdd(g: GP, from: string) {
+    if (gps.some(x => x.d === g.d && x.c === g.c)) return; await dfile(g.d);
+    if (gps.length >= MAX) gps.shift(); gps.push(g); track('add_compare', { place: 'gp:' + g.c, from }); sync(); gpRender();
+  }
+
+  /** Panchayats in the same block with the closest PAI score in the chosen year. */
+  function gpSuggest() {
+    const g = gps[0]; const el = $('#gp-peers'); if (!g) { el.innerHTML = ''; return; }
+    const D = DF[g.d]; const r = row(g); const me = scores(g, gyear); if (!D || !r || !me) { el.innerHTML = ''; return; }
+    const k = D.years.indexOf(gyear);
+    const out = D.gps.filter(x => x[2] === r[2] && x[0] !== g.c && x[3 + k] && !gps.some(y => y.d === g.d && y.c === x[0]))
+      .sort((a, b) => Math.abs((a[3 + k] as number[])[0] - me[0]) - Math.abs((b[3 + k] as number[])[0] - me[0])).slice(0, 6);
+    if (!out.length) { el.innerHTML = ''; return; }
+    el.innerHTML = `<span class="note">Panchayats in ${esc(D.blocks[r[2]])} block with a PAI score close to ${esc(gname(g))} in ${pyl(gyear)}:</span> ` + out.map(x => `<button class="btn" data-c="${x[0]}" style="padding:3px 10px;font-size:13px">+ ${esc(x[1])} <span class="note">${fmt((x[3 + k] as number[])[0])}</span></button>`).join(' ');
+    el.querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => gpAdd({ d: g.d, c: b.dataset.c! }, 'peer'));
+  }
+
+  function gpRender() {
+    const X = PX!;
+    $('#gp-tray').innerHTML = gps.map((g, k) => `<span class="pchip"><i style="background:var(${CC[k]})"></i>${esc(gname(g))} <span class="note">${esc(gwhere(g))}</span><button aria-label="Remove ${esc(gname(g))}" data-k="${k}">×</button></span>`).join('') || '<span class="note">No gram panchayats yet. Choose a state and district, then add one with the search box.</span>';
+    $('#gp-tray').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { gps.splice(+b.dataset.k!, 1); sync(); gpRender(); });
+    gpSuggest();
+    const title = `Gram panchayats compared: ${gps.map(gname).join(', ')}, ${pyl(gyear)}`;
+    // one card per measure, like the district highlights
+    $('#gp-cards').innerHTML = PTH.map((t, j) => {
+      const vs = gps.map(g => scores(g, gyear)?.[j] ?? null); const ok = vs.filter((v): v is number => v != null);
+      const best = ok.length > 1 ? Math.max(...ok) : null;
+      const body = ok.length ? gps.map((g, k) => { const v = vs[k]; return `<div class="kb"><span class="kn">${esc(gname(g))}</span><span class="track"><i style="width:${v != null ? Math.max(2, v) : 0}%;background:var(${CC[k]})"></i></span><span class="num${v != null && v === best ? ' kbest' : ''}">${v != null ? fmt(v) : '—'}</span></div>`; }).join('') : '<p class="note">Not scored in this year</p>';
+      return `<article class="ccard"><h3>${esc(t)}</h3><div class="kind"><div class="kl">Score out of 100 <span class="note">· ${pyl(gyear)}</span></div>${body}</div></article>`;
+    }).join('');
+    citeBar($('#cite-gpcards'), { title, sources: [PSRC], file: 'mapthegap_compare_panchayats',
+      rows: () => [['measure', ...gps.flatMap(g => pyears().map(y => `${gname(g)} (${g.c}) ${pyl(y)}`))], ...PTH.map((t, j) => [t, ...gps.flatMap(g => pyears().map(y => scores(g, y)?.[j] ?? ''))])] });
+    // progress table: each panchayat, then the averages it sits in
+    const ys = pyears(); const first = ys[0], last = ys[ys.length - 1];
+    const tr = (name: string, sub: string, a: number[] | null, b: number[] | null, cls = '') => {
+      const ch = a && b ? b[0] - a[0] : null;
+      return `<tr class="${cls}"><td>${cls ? '' : '<b>'}${esc(name)}${cls ? '' : '</b>'} <span class="note">${esc(sub)}</span></td><td class="num">${a ? fmt(a[0]) : '—'}</td><td class="num">${b ? fmt(b[0]) : '—'}</td><td class="num ${ch == null ? '' : ch >= 0 ? 'up' : 'down'}">${ch == null ? '—' : (ch >= 0 ? '+' : '') + fmt(ch)}</td></tr>`;
+    };
+    let h = `<thead><tr><th>Place</th><th>${pyl(first)}</th><th>${pyl(last)}</th><th>Change</th></tr></thead><tbody>`;
+    h += gps.map((g, k) => tr(gname(g), gwhere(g), scores(g, first), scores(g, last)).replace('<td>', `<td><span style="color:var(${CC[k]})">●</span> `)).join('');
+    const refs: [string, string, number[] | null, number[] | null][] = [];
+    const seenB = new Set<string>(), seenD = new Set<string>(), seenS = new Set<string>();
+    for (const g of gps) {
+      const r = row(g); if (!r) continue; const bk = g.d + ':' + r[2];
+      if (!seenB.has(bk)) { seenB.add(bk); refs.push([`${gblock(g)} block average`, DF[g.d].n, blockAvg(g, first), blockAvg(g, last)]); }
+      const dd = X.districts.find(d => d.lgd === g.d);
+      if (dd && !seenD.has(g.d)) { seenD.add(g.d); refs.push([`${dd.n} district average`, X.states[dd.s]?.n || '', dd.avg[first] || null, dd.avg[last] || null]); }
+      if (dd && !seenS.has(dd.s)) { seenS.add(dd.s); const sa = X.states[dd.s]; if (sa) refs.push([`${sa.n} state average`, '', sa.avg[first] || null, sa.avg[last] || null]); }
+    }
+    refs.push(['India average', 'all scored gram panchayats', X.india[first] || null, X.india[last] || null]);
+    h += refs.map(([n, s, a, b]) => tr(n, s, a, b, 'ref')).join('');
+    $('#gp-prog').innerHTML = gps.length ? h + '</tbody>' : '';
+    citeBar($('#cite-gpprog'), { title: `PAI score progress, ${pyl(first)} to ${pyl(last)}`, sources: [PSRC], file: 'mapthegap_compare_panchayats_progress',
+      rows: () => [['place', 'gp_lgd_code', 'detail', ...ys.map(pyl), 'change'],
+        ...gps.map(g => { const a = scores(g, first), b = scores(g, last); return [gname(g), g.c, gwhere(g), ...ys.map(y => scores(g, y)?.[0] ?? ''), a && b ? (b[0] - a[0]).toFixed(2) : '']; }),
+        ...refs.map(([n, s, a, b]) => [n, '', s, a?.[0] ?? '', b?.[0] ?? '', a && b ? (b[0] - a[0]).toFixed(2) : ''])] });
+  }
+
   (async () => {
     await loadCore();
     const q = Q();
-    cmp = (q.get('places') || '10-230,20-364,27-521,32-595').split(',').filter(isPlace).slice(0, MAX);
-    await Promise.all(cmp.map(ensureFor));
+    const l = q.get('level'); level = l === 's' || l === 'gp' ? l : 'd';
+    gyear = q.get('year') || '';
+    cmp = (q.get('places') || '').split(',').filter(isPlace).slice(0, MAX);
+    if (!q.get('level') && cmp.length && levelOf(cmp[0]) === 's') level = 's'; // old links with blocks
     const sec = q.get('sector'); if (sec && THEMES.includes(sec)) ctheme = sec;
-    attachSearch($<HTMLInputElement>('#addp'), id => add(id, 'search'));
-    sync(); render();
+    attachSearch($<HTMLInputElement>('#addp'), id => add(id, 'search'), id => levelOf(id) === level);
+    $('#lvl').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { if (b.dataset.l !== level) setLevel(b.dataset.l as Level); });
+    setLevel(level, 'load');
   })();
 </script>

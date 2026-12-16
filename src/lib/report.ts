@@ -8,6 +8,7 @@ import {
   pool, peerMedian, fmt, fmtU, ylab, esc, url, placeUrl, SCH, type Ind, type Signal, type Band, type Series,
 } from './core';
 import { FRAMEWORKS } from './frameworks';
+import { flaggedBranches, matchSolutions, TREES, STRENGTH, CSR, ST_LABEL, ST_CLS, type St } from './engine';
 
 // Order of sectors in the report: human development first, then panchayats, then the economy.
 export const REPORT_SECTORS = ['Education', 'Health', 'Nutrition', 'Panchayats', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth'];
@@ -252,6 +253,45 @@ function lifeCycle(pid: string, inds: Set<string>) {
   }).join('')}</div>`;
 }
 
+const ST_COL: Record<St, string> = { r: C.bad, a: '#d98a2b', n: C.mid, g: C.good, x: '#b9c3cc' };
+function bindingSection(pid: string) {
+  let fl: ReturnType<typeof flaggedBranches>; try { fl = flaggedBranches(pid); } catch (e) { console.error(e); return ''; }
+  const label = (i: string) => S.meta.indicators.find(x => x.id === i)?.label || i;
+  return `<div class="bind">${TREES.map(T => {
+    const rs = fl.filter(f => f.tree.id === T.id).sort((a, b) => (a.st === b.st ? 0 : a.st === 'r' ? -1 : 1));
+    return `<div class="btree"><h4>${esc(T.name)}</h4>${rs.length ? rs.map(f => `<div class="bnode"><span class="rchip ${ST_CLS[f.st]}" style="border-left:4px solid ${ST_COL[f.st]}">${esc(ST_LABEL[f.st])}</span><b>${esc(f.node.label)}</b>${f.inds.length ? `<span>${f.inds.map(i => esc(label(i))).join(' · ')}</span>` : ''}</div>`).join('')
+      : '<p class="muted">No branch flagged red or amber.</p>'}</div>`;
+  }).join('')}</div>`;
+}
+function mpiCard(pid: string) {
+  const did = pid.split('-').slice(0, 2).join('-');
+  const get = (id: string) => (S.dd[id] || {})[did] || null;
+  const h = get('mpi_h'), a = get('mpi_a'), m = get('mpi'); if (!h && !m) return '';
+  const last = (s: Series | null) => { if (!s) return null; const ys = Object.keys(s).sort(); return { y: ys[ys.length - 1], v: s[ys[ys.length - 1]], f: ys.length > 1 ? s[ys[0]] : null }; };
+  const H = last(h), A = last(a), M = last(m);
+  const r = rowFor(IND('mpi_h'), did);
+  return `<div class="tiles4">${H ? `<div><b>${fmt(H.v)}%</b><span>people multidimensionally poor (${esc(ylab(H.y, 'mpi_h'))})${H.f != null ? `; ${fmt(H.f)}% in ${esc(ylab('2016', 'mpi_h'))}` : ''}</span></div>` : ''}
+    ${A ? `<div><b>${fmt(A.v)}%</b><span>average intensity among the poor</span></div>` : ''}
+    ${M ? `<div><b>${M.v.toFixed(3)}</b><span>MPI score (H × A)</span></div>` : ''}
+    ${r ? `<div><b>${chipB(r.b)}</b><span>${esc(posTxt(r))}${r.stMed != null ? `; state median ${fmt(r.stMed)}%` : ''}</span></div>` : ''}</div>`;
+}
+function evidenceSolutions(gaps: Row[], pid: string) {
+  let fl: ReturnType<typeof flaggedBranches> = []; try { fl = flaggedBranches(pid); } catch { /* engine unavailable */ }
+  const inds = [...new Set([...gaps.map(r => r.i.id), ...fl.flatMap(f => f.inds)])];
+  const sols = matchSolutions(inds, fl.map(f => f.node.id), 8);
+  if (!sols.length) return '';
+  const lab = (i: string) => S.meta.indicators.find(x => x.id === i)?.label || i;
+  return `<h3>Evidence-backed options</h3><p class="lead">Matched to this place's gaps and its red and amber binding-constraint branches, best match first. Each lists the government scheme that funds it and a published study.</p>
+  <div class="sols">${sols.map(x => `<div class="sol"><div class="sh"><b>${esc(x.title)}</b><span class="ev ${esc(x.strength)}">${esc(x.strength)} evidence</span></div>
+    <p>${esc(x.what)}</p>
+    <p class="sm"><b>Addresses:</b> ${x.inds.filter(i => inds.includes(i)).map(i => esc(lab(i))).join(' · ') || esc(x.sector)}</p>
+    <p class="sm"><b>Schemes:</b> ${x.schemes.map(sc => `${esc(sc.name)} (${esc(sc.ministry)})`).join('; ')}</p>
+    ${x.evidence.slice(0, 1).map(e => `<p class="sm"><b>Evidence:</b> ${esc(e.finding)} <i>${esc(e.cite)}</i>${e.url ? ` <a href="${esc(e.url)}">${esc(e.url)}</a>` : ''}</p>`).join('')}
+    ${x.caution ? `<p class="sm muted"><b>Caution:</b> ${esc(x.caution)}</p>` : ''}
+    ${(x.csr || []).length ? `<p class="sm muted">CSR: ${(x.csr as string[]).map(c => esc(CSR[c] || c)).join('; ')}</p>` : ''}</div>`).join('')}</div>
+  <p class="src"><b>Evidence strength:</b> ${Object.values(STRENGTH).map(esc).join(' · ')}</p>`;
+}
+
 function solutions(gaps: Row[]) {
   const withProg = gaps.filter(r => SCH[r.i.id]?.length);
   if (!withProg.length) return '<p>No gap in the selected indicators is linked to a central programme.</p>';
@@ -343,16 +383,19 @@ export async function buildReport(o: ReportOpts) {
 
   // Frameworks
   if (o.parts.frameworks) {
+    const mpi = mpiCard(pid);
     h += `<section class="rpage"><h2>${sec('Framework findings')}</h2>
-      <h3>Life-cycle view</h3><p class="lead">Indicators ordered from before birth to working age. Each stage takes the colour of its weakest indicator, showing where in life people here start to fall behind their peers.</p>${lifeCycle(pid, o.inds)}
-      <h3>Peer gaps by sector</h3><div class="pg">${o.sectors.map(t => { const g = (by.get(t) || []).filter(r => r.sg && r.sg.share >= 0.6); return `<div><b>${esc(t)}</b><span>${g.length ? g.slice(0, 4).map(r => esc(r.i.label)).join(' · ') : 'No gap'}</span></div>`; }).join('')}</div>
-      <p class="src">A flag is a signal for local inquiry, not a verdict on causes. Small differences between places can be survey noise.</p></section>`;
+      <h3>Binding constraints</h3><p class="lead">Four growth-diagnostics trees (livelihoods, education, health and nutrition, women's work). A branch is <b>likely binding</b> when its indicators lag similar places and India and move with the outcome; <b>watch</b> when the signal is partial. Only red and amber branches are listed.</p>${bindingSection(pid)}
+      ${mpi ? `<h3>Multidimensional poverty (NITI Aayog)</h3><p class="lead">Official district figures from NITI Aayog's National Multidimensional Poverty Index, which counts deprivations in health, education and living standards (Alkire-Foster method).${isBlock ? ' District figure.' : ''}</p>${mpi}` : ''}
+      <h3>Life-cycle view</h3><p class="lead">Indicators ordered from before birth to working age. Each stage takes the colour of its weakest indicator.</p>${lifeCycle(pid, o.inds)}
+      <div class="howto"><h4>More frameworks</h4><p>SDG and Aspirational Districts targets, the Panchayat Advancement Index, theory of change and structural change are on the Frameworks page for this place: ${esc(location.origin + url('frameworks/') + '?place=' + pid)}</p></div>
+      <p class="src">Rules: MapTheGap framework rule files (binding constraints after Hausmann, Rodrik and Velasco, 2005). A flag is a signal for local inquiry, not a verdict on causes.${mpi ? ' MPI: NITI Aayog, National Multidimensional Poverty Index: A Progress Review 2023.' : ''}</p></section>`;
   }
 
   // Solutions
   if (o.parts.solutions) {
-    h += `<section class="rpage"><h2>${sec('Recommended solutions')}</h2><p class="lead">Central government programmes linked to each gap, worst first. Use them as a starting list for discussion with the district administration: check state schemes, the District Plan and current coverage before committing resources.</p>${solutions(gaps)}
-      <p class="src">Programme links: MapTheGap mapping of indicators to central schemes.</p></section>`;
+    h += `<section class="rpage"><h2>${sec('Recommended solutions')}</h2><p class="lead">Programmes and approaches with published evidence, then every gap with the central programmes linked to it. Use them as a starting list for discussion with the district administration: check state schemes, the District Plan and current coverage before committing resources.</p>${evidenceSolutions(gaps, pid)}<h3>Central programmes for each gap</h3>${solutions(gaps)}
+      <p class="src">Programme links and evidence: MapTheGap Solutions library (scheme pages of the ministries named, and the studies cited on each card).</p></section>`;
   }
 
   // Sources and method
