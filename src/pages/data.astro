@@ -16,18 +16,18 @@ const yrs = (i: any) => {
 const cwPath = path.join(process.cwd(), 'public/data/crosswalk.json');
 const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSync(cwPath, 'utf-8')).built || 'yes' : '';
 ---
-<Base title="Data and methods" active="Data" description="Every dataset MapTheGap uses, with its publisher, years, level, licence and a download link.">
+<Base title="Data and methods" description="Every dataset MapTheGap uses, with its publisher, years, level, licence and a download link.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Data and methods</h1>
     <p>Every figure on this site comes from a published source listed here. The data is built by scripts in the <a href={`${GH}/tree/main/pipeline`} style="color:var(--band-ink)">pipeline folder</a> on GitHub, which check each file and record its checksum, so anyone can trace a number back to its source.</p>
   </div></div>
 
-  <section class="chapter">
+  <section class="chapter" id="method">
     <h2>Data rule</h2>
     <div class="prose"><p>The panchayat level uses only the <b>Panchayat Advancement Index</b> (Ministry of Panchayati Raj). Every other indicator uses data published by the central or a state government, in some cases harmonised to Census 2011 boundaries by SHRUG (Development Data Lab). Night lights are published by the US NOAA and are used only as a proxy for economic activity.</p></div>
   </section>
 
-  <section class="chapter">
+  <section class="chapter" id="sources">
     <h2>Sources</h2>
     <div class="tablewrap"><table>
       <thead><tr><th>Source</th><th>Publisher</th><th>Years</th><th>Level</th><th>Licence</th><th>Status</th></tr></thead>

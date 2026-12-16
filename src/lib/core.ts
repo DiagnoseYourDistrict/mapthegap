@@ -178,7 +178,7 @@ export function setQ(obj: Record<string, string | number | null | undefined>) {
   const q = Q();
   for (const k in obj) { const v = obj[k]; if (v == null || v === '') q.delete(k); else q.set(k, String(v)); }
   const s = q.toString();
-  history.replaceState(null, '', location.pathname + (s ? '?' + s.replace(/%2C/g, ',') : '') + location.hash);
+  history.replaceState(null, '', location.pathname + (s ? '?' + s.replace(/%2C/g, ',').replace(/%3A/g, ':') : '') + location.hash);
 }
 export const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector(s) as T;
 export const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
