@@ -52,6 +52,9 @@ a{color:var(--accent)}
 .tabsnav .ti{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabsnav a:hover,.tabsnav a:focus-visible{color:var(--ink);background:var(--soft)}
 .tabsnav a[aria-current="page"]{color:var(--accent)}
+/* Compare is the main tool, so its tab carries a soft accent pill */
+.tabsnav a.key{color:var(--accent);background:var(--accent-soft);font-weight:700}
+.tabsnav a.key:hover{background:var(--accent-soft);color:var(--accent)}
 .tabsnav a[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:-7px;height:2px;border-radius:2px;background:var(--accent)}
 .tabsnav .tsub{position:absolute;top:calc(100% + 10px);left:50%;transform:translate(-50%,-4px);width:max-content;max-width:220px;padding:6px 10px;border-radius:7px;background:var(--ink);color:var(--surface);font:500 12px/1.35 var(--f-body);text-align:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .14s,transform .14s,visibility .14s;box-shadow:var(--shadow)}
 .tabsnav a:last-child .tsub{left:auto;right:0;transform:translate(0,-4px)}

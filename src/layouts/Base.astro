@@ -40,7 +40,7 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
   </a>
   {search && <div class="hsearch search"><label for="hsearch" class="sr">Search a district or block</label><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="hsearch" type="search" placeholder="Search a district or block" autocomplete="off"></div>}
   <nav class="tabsnav" aria-label="Main">
-    {NAV.map(([p, l, d, icon]) => <a href={u(p)} aria-current={active === l ? 'page' : undefined} aria-describedby={'tabd-' + l}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg><b>{l}</b><span class="tsub" id={'tabd-' + l} role="tooltip">{d}</span></a>)}
+    {NAV.map(([p, l, d, icon]) => <a href={u(p)} class={l === 'Compare' ? 'key' : undefined} aria-current={active === l ? 'page' : undefined} aria-describedby={'tabd-' + l}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg><b>{l}</b><span class="tsub" id={'tabd-' + l} role="tooltip">{d}</span></a>)}
   </nav>
 </div></header>
 
