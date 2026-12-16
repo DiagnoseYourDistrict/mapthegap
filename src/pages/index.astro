@@ -8,13 +8,23 @@ const nBlocks = (places as string[][]).filter(([id]) => id.split('-').length ===
 const nInds = meta.indicators.length;
 const years = meta.indicators.flatMap(i => i.years).map(Number);
 const span = `${Math.min(...years)}–${Math.max(...years)}`;
-const SECTORS: [string, string][] = [['Education', 'Education'], ['Health', 'Health'], ['Nutrition', 'Nutrition'], ['Panchayats', 'Panchayats'], ['Jobs and livelihoods', 'Jobs'], ['Industry and enterprise', 'Industry'], ['Agriculture and livestock', 'Agriculture'], ['Infrastructure', 'Infrastructure']];
+const nYears = Math.max(...years) - Math.min(...years) + 1;
+const nThemes = new Set(meta.indicators.map(i => i.theme)).size;
+// Sector tiles open Compare with that sector chosen.
+const SECTORS: [string, string, string][] = [
+  ['Education', 'Education', 'M3 5.5C5.5 4 8.5 4 12 6c3.5-2 6.5-2 9-.5V19c-2.5-1.5-5.5-1.5-9 .5-3.5-2-6.5-2-9-.5zM12 6v13.5'],
+  ['Health', 'Health', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10zM8 11.5h2l1.5-2.5 2 4.5 1.5-2h1'],
+  ['Nutrition', 'Nutrition', 'M12 8c-3-2-7-1-7 4 0 4 3 8 5 8 1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-5-4-6-7-4zM12 8c0-2 1-3.5 3-4'],
+  ['Livelihoods', 'Livelihoods', 'M4 8h16v11H4zM9 8V5h6v3M4 13h16'],
+  ['Women', 'Women & girls', 'M12 3.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 13.5v7M9 17.5h6'],
+  ['Panchayats', 'Panchayats', 'M3 10l9-6 9 6M5 10v9M19 10v9M9.7 10v9M14.3 10v9M3 20h18'],
+];
 ---
 <Base title="MapTheGap India" search={false}>
   <section class="hero" slot="head" aria-labelledby="hero-h">
     <div class="wrap hero-grid">
       <div class="hero-text">
-        <p class="eyebrow">Official data · 30 years · Free</p>
+        <p class="eyebrow">Official data · {span} · Free</p>
         <h1 id="hero-h">Where is your district falling behind?</h1>
         <div class="search hero-search"><label for="q" class="sr">Search your district or block</label><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="search" placeholder="Search your district or block" autocomplete="off"></div>
         <p class="hero-hint">Try <a href={`${base}district/20-364/`}>Ranchi</a>, <a href={`${base}district/10-230/`}>Patna</a> or <a href={`${base}district/22-410/`}>Raipur</a> · Looking for a gram panchayat? <a href={`${base}panchayats/`}>Open Panchayats</a></p>
@@ -30,38 +40,19 @@ const SECTORS: [string, string][] = [['Education', 'Education'], ['Health', 'Hea
     </div>
   </section>
 
-  <section class="coverage">
-    <dl class="hero-figs" aria-label="Coverage">
-      <div><dt>districts</dt><dd>{nDistricts}</dd></div>
-      <div><dt>blocks</dt><dd>{nBlocks.toLocaleString('en-IN')}</dd></div>
-      <div><dt>indicators</dt><dd>{nInds}</dd></div>
-      <div><dt>years</dt><dd>{span}</dd></div>
+  <section class="sectors" aria-labelledby="sec-h">
+    <h2 id="sec-h" class="sec-h">Choose a sector</h2>
+    <div class="stiles">{SECTORS.map(([k, l, icon]) => <a class="stile" href={`${base}compare/?sector=${k}`}><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg></span><b>{l}</b></a>)}</div>
+  </section>
+
+  <section class="coverage" aria-label="Coverage">
+    <dl class="stats">
+      <div class="st st-a"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><dd><span class="cnt" data-n={nInds}>{nInds}</span></dd><dt>indicators</dt><small>across {nThemes} sectors</small></div>
+      <div class="st st-b"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg></span><dd><span class="cnt" data-n={nBlocks}>{nBlocks.toLocaleString('en-IN')}</span></dd><dt>blocks</dt><small>Census 2011 sub-districts</small></div>
+      <div class="st st-c"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></span><dd><span class="cnt" data-n={nDistricts}>{nDistricts}</span></dd><dt>districts</dt><small>every district in India</small></div>
+      <div class="st st-d"><span class="sti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg></span><dd><span class="cnt" data-n={nYears}>{nYears}</span></dd><dt>years of data</dt><small>{span}</small><i class="tl" aria-hidden="true"></i></div>
     </dl>
     <div id="cite-map"></div>
-  </section>
-
-  <section>
-    <div class="sechead"><h2>Featured stories</h2></div>
-    <div class="grid3">
-      <a class="card story" href={`${base}district/20-364/`}><span class="k">Place profile</span><h3>Ranchi, Jharkhand</h3><p class="note">Who lives there, what changed since 1991, and where it trails other districts.</p></a>
-      <a class="card story" href={`${base}explore/?view=scatter&x=flit&y=h73`}><span class="k">Explore</span><h3>Do districts where more women read have fewer stunted children?</h3><p class="note">Female literacy (Census 2011) against child stunting (NFHS), for every district with both.</p></a>
-      <a class="card story" href={`${base}trends/?places=10-230,20-364,21-386,22-410&ind=farmw,nfjobs,flit,nl_dmsp`}><span class="k">Trends</span><h3>Four eastern capitals leave the farm</h3><p class="note">Patna, Ranchi, Khordha and Raipur: farm work, non-farm jobs, female literacy and night lights since 1991.</p></a>
-    </div>
-  </section>
-
-  <section>
-    <div class="sechead"><h2>Compare by sector</h2></div>
-    <div class="pills" role="group" aria-label="Compare by sector">{SECTORS.map(([v, l]) => <a href={`${base}compare/?sector=${encodeURIComponent(v)}`}>{l}</a>)}</div>
-  </section>
-
-  <section>
-    <div class="sechead"><h2>Four ways in</h2></div>
-    <div class="grid3 grid4">
-      <a class="card story" href={`${base}explore/`}><span class="k">Explore</span><h3>See where your area stands</h3><p class="note">Browse the India map and open any district, block or panchayat profile.</p></a>
-      <a class="card story" href={`${base}frameworks/?fw=binding`}><span class="k">Diagnose</span><h3>Find what holds it back</h3><p class="note">Find the binding constraints holding your area back in health, education and jobs.</p></a>
-      <a class="card story" href={`${base}compare/`}><span class="k">Compare</span><h3>Measure against peers</h3><p class="note">Put districts, blocks or panchayats side by side on any indicator.</p></a>
-      <a class="card story" href={`${base}report/`}><span class="k">Report</span><h3>Take it to a meeting</h3><p class="note">Download a PDF diagnostic with data, findings and interventions for your area.</p></a>
-    </div>
   </section>
 </Base>
 
@@ -71,6 +62,17 @@ const SECTORS: [string, string][] = [['Education', 'Education'], ['Health', 'Hea
   import { citeBar } from '../lib/share';
   import { attachSearch } from '../lib/search';
   attachSearch($<HTMLInputElement>('#q'));
+  // count the coverage numbers up when they scroll into view (skipped for reduced motion)
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const els = [...document.querySelectorAll<HTMLElement>('.cnt')];
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      const el = e.target as HTMLElement; const n = +el.dataset.n!; const t0 = performance.now();
+      const step = (t: number) => { const k = Math.min(1, (t - t0) / 1200); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('en-IN'); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: 0.6 });
+    els.forEach(el => io.observe(el));
+  }
   (async () => {
     await Promise.all([loadCore(), loadGeo()]);
     const ind = 'flit'; const I = IND(ind);
