@@ -41,6 +41,34 @@ const SECTORS: [string, string, string][] = [
     </div>
   </section>
 
+  <section class="roles" aria-labelledby="roles-h">
+    <h2 id="roles-h" class="sec-h">Start here</h2>
+    <div class="rcards">
+      <div class="rcard">
+        <b>I run a district</b>
+        <p>Collector, health, education or nutrition officer: see your district's biggest gaps, how it ranks in your state and what could work.</p>
+        <button type="button" class="rgo" id="r-district">Find my district <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="rcard">
+        <b>I oversee a state</b>
+        <p>Rank every district in your state on an outcome, see who is improving and who is stuck, and download the table.</p>
+        <div class="rrow"><label for="r-state" class="sr">State</label><select id="r-state">{Object.entries(meta.states as Record<string, string>).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => <option value={c}>{n}</option>)}</select>
+        <a class="rgo" id="r-state-go" href={`${base}explore/?view=table&ind=h73&peers=state&sort=worst`}>Rank districts <span aria-hidden="true">→</span></a></div>
+      </div>
+      <div class="rcard">
+        <b>NGO: choose where to work</b>
+        <p>Find the districts with the greatest need on your issue, then see which interventions have evidence behind them.</p>
+        <div class="rrow"><a class="rgo" href={`${base}explore/?view=table&ind=h73&sort=worst`}>Greatest need <span aria-hidden="true">→</span></a><a class="rlink" href={`${base}solutions/`}>What works</a></div>
+      </div>
+      <div class="rcard">
+        <b>CSR: fund where it counts</b>
+        <p>Districts that are far behind and not catching up, where added money is most likely to show a measurable change.</p>
+        <a class="rgo" href={`${base}explore/?view=table&ind=h73&sort=lag`}>Need where progress lags <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <p class="rnote">Each ranking opens on stunting. Change the indicator there to any of the {nInds} indicators.</p>
+  </section>
+
   <section class="sectors" aria-labelledby="sec-h">
     <h2 id="sec-h" class="sec-h">Choose a sector</h2>
     <script is:inline>if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')</script>
@@ -64,6 +92,12 @@ const SECTORS: [string, string, string][] = [
   import { citeBar } from '../lib/share';
   import { attachSearch } from '../lib/search';
   attachSearch($<HTMLInputElement>('#q'));
+  // "Start here" cards
+  $('#r-district').onclick = () => { const q = $<HTMLInputElement>('#q'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); q.focus({ preventScroll: true }); };
+  const rs = $<HTMLSelectElement>('#r-state'), rgo = $<HTMLAnchorElement>('#r-state-go');
+  const setState = () => { const u = new URL(rgo.href); u.searchParams.set('state', rs.value); rgo.href = u.toString(); };
+  if ([...rs.options].some(o => o.value === '20')) rs.value = '20';
+  setState(); rs.onchange = setState;
   // count the coverage numbers up when they scroll into view (skipped for reduced motion)
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
     const els = [...document.querySelectorAll<HTMLElement>('.cnt')];

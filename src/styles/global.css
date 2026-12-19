@@ -145,6 +145,21 @@ body.home main{color:#fff}
 @media (max-width:560px){.hero-search input{font-size:16px;padding:15px 16px 15px 46px}.hero-search .si{left:15px;width:20px;height:20px}}
 /* sector tiles: frosted glass on teal; they rise in one after another, then bob gently, out of step */
 .sectors{gap:16px}
+/* home: "Start here" cards, one per kind of user */
+.roles{display:flex;flex-direction:column;gap:14px}
+.rcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1000px){.rcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.rcards{grid-template-columns:1fr}}
+.rcard{display:flex;flex-direction:column;gap:8px;padding:18px 18px 16px;border-radius:16px;background:rgba(3,36,52,.24);border:1px solid rgba(255,255,255,.2);color:#fff}
+.rcard b{font:800 17px/1.2 var(--f-display)}
+.rcard p{margin:0;font-size:14px;color:#d7eef6;flex:1}
+.rrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rcard select{font:inherit;font-size:14px;padding:7px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;max-width:100%}
+.rcard select option{color:#132231}
+.rgo{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:700 14px var(--f-display);color:#132231;background:var(--saffron);border:0;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer}
+.rgo:hover{background:#fbbf24}
+.rlink{color:#fff;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rnote{margin:0;font-size:13px;color:#cfe7f0}
 .sec-h{font:800 13px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:#fde68a;margin:0}
 .stiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;padding-top:6px}
 @media (max-width:1000px){.stiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

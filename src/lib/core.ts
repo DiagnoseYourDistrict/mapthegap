@@ -93,17 +93,20 @@ export function valueAt(ind: string, pid: string, year?: string | null) {
 }
 export const latest = (ind: string, pid: string) => valueAt(ind, pid, null);
 
-/** Values among peers: all districts in India, or blocks in the same state. */
-export function pool(ind: string, L: 'd' | 's', yr: string, code: string) {
+/** Who a district is ranked against: every district in India, or only the districts of its own state. Blocks are always ranked within their state. */
+export type Peers = 'india' | 'state';
+/** Values among peers: all districts in India (or in the same state), or blocks in the same state. */
+export function pool(ind: string, L: 'd' | 's', yr: string, code: string, peers: Peers = 'india') {
   const out: number[] = [];
   const m = L === 'd' ? S.dd[ind] || {} : (S.sub[code] || {})[ind] || {};
-  for (const p in m) { const v = m[p][yr]; if (v != null) out.push(v); }
+  const own = L === 'd' && peers === 'state';
+  for (const p in m) { if (own && !p.startsWith(code + '-')) continue; const v = m[p][yr]; if (v != null) out.push(v); }
   return out;
 }
 export type Signal = { share: number; rank: number; n: number };
-export function signal(ind: string, pid: string, year?: string | null): Signal | null {
+export function signal(ind: string, pid: string, year?: string | null, peers: Peers = 'india'): Signal | null {
   const I = IND(ind); const l = valueAt(ind, pid, year); if (!l || !I.dir) return null;
-  const P = pool(ind, levelOf(pid), l.y, pid.slice(0, 2)); if (P.length < 5) return null;
+  const P = pool(ind, levelOf(pid), l.y, pid.slice(0, 2), peers); if (P.length < 5) return null;
   const better = P.filter(x => (I.dir > 0 ? x > l.v : x < l.v)).length;
   return { share: better / (P.length - 1), rank: better + 1, n: P.length };
 }
@@ -111,7 +114,8 @@ export type Band = 'b' | 'w' | 'g' | 'n' | 'x';
 export function band(s: Signal | null): Band { if (!s) return 'x'; if (s.share >= 0.8) return 'b'; if (s.share >= 0.6) return 'w'; if (s.share <= 0.2) return 'g'; return 'n'; }
 export const BAND_LABEL: Record<Band, string> = { b: 'Worst fifth', w: 'Below most', g: 'Best fifth', n: 'Middle', x: 'Context' };
 export function chip(s: Signal | null) { const b = band(s); return `<span class="chip ${b === 'x' ? 'n' : b}">${BAND_LABEL[b]}</span>`; }
-export const peerLabel = (pid: string) => (levelOf(pid) === 'd' ? 'districts in India' : 'blocks in ' + stateName(pid));
+export const peerLabel = (pid: string, peers: Peers = 'india') =>
+  levelOf(pid) === 'd' ? (peers === 'state' ? 'districts in ' + stateName(pid) : 'districts in India') : 'blocks in ' + stateName(pid);
 
 /** Indicators that apply to a place (blocks only have block-level indicators). */
 export const indsFor = (pid: string, theme?: string) =>

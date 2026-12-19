@@ -8,10 +8,10 @@ Every view has its own link, so any chart can be shared.
 
 | Page | Address | What it does |
 |---|---|---|
-| Home | `/` | Search a district or block, India map, featured stories |
+| Home | `/` | Search a district or block, "Start here" cards for district officers, state officials, NGOs and CSR teams, India map, featured stories |
 | Place profile | `/district/20-364/`, `/block/20-346-02495/` | Five chapters: who lives here, how people live, what changed since 1991, what is holding it back, what could work |
 | Panchayats | `/panchayats/?d=378` | Panchayat Advancement Index for every gram panchayat: nine themes, score distribution, blocks, full GP table |
-| Explore | `/explore/?ind=h73&year=2020&state=20` | Map, scatter (`view=scatter&x=flit&y=h73`) or ranking table (`view=table`) |
+| Explore | `/explore/?ind=h73&year=2020&state=20` | Map, scatter (`view=scatter&x=flit&y=h73`) or ranking table (`view=table`). The ranking shows change over time and can rank districts against all India or only their own state (`peers=state`), ordered by best, greatest need, greatest need where progress lags, most or least improved (`sort=` best, worst, lag, improved or least) |
 | Compare | `/compare/?places=10-230,20-364&sector=Health` | Up to six places, with suggested peers |
 | Trends | `/trends/?places=20-364&ind=flit,nfjobs` | Up to four indicators over 30 years |
 | Diagnose a gap | `/frameworks/?place=09-180&fw=gap&v=Education&gy=flit&gx=cons` | Pick an outcome, then test every possible driver: one large scatter of all districts (or a state's districts or blocks) with the place highlighted, a fitted line and how far the place sits above or below it, plus a grid of small scatters that sorts drivers into likely constraint, worth checking, not the gap here and weak link. Levels or change between survey rounds; click dots to label them. Rules and the list of data still to add (NAS, ASER, UDISE+) are in `src/frameworks/gap.json` |

@@ -33,6 +33,16 @@ import Base from '../layouts/Base.astro';
           <div id="cite-scatter"></div>
         </div>
         <div id="v-table" hidden>
+          <div class="toolbar" style="border:0;padding:0 0 8px">
+            <div class="ctl"><span class="lbl" id="pr-l">Rank districts among</span><div class="seg" role="group" aria-labelledby="pr-l"><button id="pr-i" aria-pressed="true">All India</button><button id="pr-s" aria-pressed="false">Own state only</button></div></div>
+            <div class="ctl"><label for="sort">Order by</label><select id="sort">
+              <option value="best">Best first</option>
+              <option value="worst">Greatest need first</option>
+              <option value="lag">Greatest need where progress lags</option>
+              <option value="improved">Most improved</option>
+              <option value="least">Least improved</option>
+            </select></div>
+          </div>
           <div class="maphead"><h3 id="tbtitle"></h3><span class="note" id="tbnote"></span></div>
           <div class="tablewrap" style="max-height:620px;box-shadow:none"><table class="rank-table" id="rtable"></table></div>
           <div id="cite-table"></div>
@@ -46,17 +56,21 @@ import Base from '../layouts/Base.astro';
 <script>
   import * as d3 from 'd3';
   import { S, THEMES, IND, $, Q, setQ, loadCore, loadGeo, ensureSub, ensureSubGeo, valueAt, signal, chip, fmtU, ylab, esc, nameOf, parentOf,
-    levelOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, css } from '../lib/core';
+    levelOf, kindOf, placeUrl, url, track, peerLabel, diagnose, isPlace, css, seriesOf, type Peers } from '../lib/core';
   import { drawChoropleth, legendHTML, markSelected, showTip, hideTip } from '../lib/charts';
   import { citeBar } from '../lib/share';
 
   type View = 'india' | 'state' | 'district';
-  const st = { ind: 'flit', year: '', level: 'd' as 'd' | 's', view: 'india' as View, state: '', district: '', sel: '', tab: 'map', x: 'flit', y: 'nfjobs' };
+  type Sort = 'best' | 'worst' | 'lag' | 'improved' | 'least';
+  const SORTS: Sort[] = ['best', 'worst', 'lag', 'improved', 'least'];
+  const st = { ind: 'flit', year: '', level: 'd' as 'd' | 's', view: 'india' as View, state: '', district: '', sel: '', tab: 'map', x: 'flit', y: 'nfjobs',
+    peers: 'india' as Peers, sort: 'best' as Sort };
   const svgMap = $<SVGSVGElement>('#map');
 
   function sync() {
     setQ({ ind: st.ind, year: st.year, level: st.level === 's' ? 's' : '', state: st.view !== 'india' ? st.state : '', district: st.view === 'district' ? st.district : '',
-      sel: st.sel, view: st.tab === 'map' ? '' : st.tab, x: st.tab === 'scatter' ? st.x : '', y: st.tab === 'scatter' ? st.y : '' });
+      sel: st.sel, view: st.tab === 'map' ? '' : st.tab, x: st.tab === 'scatter' ? st.x : '', y: st.tab === 'scatter' ? st.y : '',
+      peers: st.peers === 'state' ? 'state' : '', sort: st.tab === 'table' && st.sort !== 'best' ? st.sort : '' });
   }
 
   /** The units drawn at the current view and level, with their geometry. */
@@ -117,14 +131,14 @@ import Base from '../layouts/Base.astro';
     const P = $('#panel'); const pid = st.sel;
     if (!pid || !isPlace(pid)) { P.innerHTML = `<h2>Pick a place</h2><p class="meta">Click a state, then a district. Or search for a district or block at the top of the page.</p>`; return; }
     const I = IND(st.ind); const L = levelOf(pid);
-    const l = valueAt(st.ind, pid, st.year); const sg = signal(st.ind, pid, st.year);
+    const l = valueAt(st.ind, pid, st.year); const sg = signal(st.ind, pid, st.year, st.peers);
     const pop = valueAt('pop', pid, '2011');
     const { gaps } = diagnose(pid);
     let h = `<div><h2>${esc(nameOf(pid))}</h2><p class="meta">${kindOf(pid)} · ${esc(parentOf(pid))}${pop ? ' · ' + fmtU(pop.v, 'people') + ' people (2011)' : ''}</p></div>`;
     h += `<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="${placeUrl(pid, '?ind=' + st.ind)}">Open profile</a>${L === 'd' ? `<button class="btn" id="b-sub">Show blocks</button>` : ''}<a class="btn" href="${url('compare/')}?places=${pid}">Compare</a><a class="btn" href="${url('trends/')}?places=${pid}&ind=${st.ind}">Trends</a></div>`;
     h += `<div class="diag"><div class="lbl">${esc(I.label)}</div>`;
     if (L === 's' && I.level === 'd') h += `<p class="empty">This indicator is published for districts only.</p>`;
-    else h += `<div class="gt"><b class="num" style="font-size:22px">${l ? fmtU(l.v, I.unit) : '—'}</b>${chip(sg)}</div><div class="note">${l ? ylab(l.y, st.ind) : 'No data'}${sg ? ` · rank ${sg.rank} of ${sg.n} ${peerLabel(pid)}` : ''}</div><div class="note">${esc(I.source)}</div>`;
+    else h += `<div class="gt"><b class="num" style="font-size:22px">${l ? fmtU(l.v, I.unit) : '—'}</b>${chip(sg)}</div><div class="note">${l ? ylab(l.y, st.ind) : 'No data'}${sg ? ` · rank ${sg.rank} of ${sg.n} ${peerLabel(pid, st.peers)}` : ''}</div><div class="note">${esc(I.source)}</div>`;
     h += `</div><div class="lbl">Biggest gaps</div>`;
     h += gaps.length ? gaps.slice(0, 4).map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${r.sg.share >= .8 ? 'Worst fifth' : 'Below most'} · ${esc(r.i.theme)} · ${ylab(r.l.y, r.i.id)} · rank ${r.sg.rank} of ${r.sg.n}</div></div>`).join('') : `<p class="empty">No major gaps among its peers.</p>`;
     h += `<p class="note"><a href="${placeUrl(pid)}">Full profile, trends and possible schemes →</a></p>`;
@@ -168,16 +182,42 @@ import Base from '../layouts/Base.astro';
   }
 
   // ---------- ranking table ----------
+  /** Change between the first and the last year a place has for the indicator (up to the chosen year), signed so that positive means better. */
+  function progress(id: string) {
+    const I = IND(st.ind); const s = seriesOf(st.ind, id); if (!s || !I.dir) return null;
+    const ys = Object.keys(s).filter(y => s[y] != null && (!st.year || y <= st.year)).sort(); if (ys.length < 2) return null;
+    const raw = s[ys[ys.length - 1]] - s[ys[0]]; return { from: ys[0], to: ys[ys.length - 1], raw, better: raw * I.dir };
+  }
   async function drawTable() {
     const I = IND(st.ind); const { feats } = await units();
-    const rows = feats.map((f: any) => { const id = f.properties.id; return { id, l: valueAt(st.ind, id, st.year), sg: signal(st.ind, id, st.year) }; }).filter(r => r.l) as { id: string; l: { v: number; y: string }; sg: any }[];
-    rows.sort((a, b) => I.dir < 0 ? a.l.v - b.l.v : b.l.v - a.l.v);
+    type Row = { id: string; l: { v: number; y: string }; sg: any; pr: ReturnType<typeof progress> };
+    const rows = feats.map((f: any) => { const id = f.properties.id; return { id, l: valueAt(st.ind, id, st.year), sg: signal(st.ind, id, st.year, st.peers), pr: progress(id) }; }).filter(r => r.l) as Row[];
+    // need: share of peers doing better (0 best, 1 worst); without a signal, fall back to the value itself
+    const need = (r: Row) => r.sg ? r.sg.share : (I.dir < 0 ? r.l.v : -r.l.v);
+    const nullsLast = (f: (r: Row) => number | null, desc: boolean) => (a: Row, b: Row) => { const x = f(a), y = f(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return desc ? y - x : x - y; };
+    const prs = rows.map(r => r.pr?.better).filter((v): v is number => v != null).sort((a, b) => a - b);
+    const prMed = prs.length ? prs[Math.floor((prs.length - 1) / 2)] : null;
+    if (st.sort === 'best') rows.sort((a, b) => I.dir < 0 ? a.l.v - b.l.v : b.l.v - a.l.v);
+    else if (st.sort === 'worst') rows.sort((a, b) => need(b) - need(a));
+    else if (st.sort === 'improved') rows.sort(nullsLast(r => r.pr?.better ?? null, true));
+    else if (st.sort === 'least') rows.sort(nullsLast(r => r.pr?.better ?? null, false));
+    else { // lag: places whose progress is at or below the median come first, then by need
+      const lagging = (r: Row) => r.pr == null || prMed == null ? -1 : r.pr.better <= prMed ? 1 : 0;
+      rows.sort((a, b) => (lagging(b) - lagging(a)) || (need(b) - need(a)));
+    }
+    const SORT_TXT: Record<Sort, string> = { best: I.dir === 0 ? 'sorted high to low' : 'best first', worst: 'greatest need first', improved: 'most improved first', least: 'least improved first',
+      lag: `greatest need where progress lags: places whose change is at or below the median${prMed != null ? ' (' + (prMed * I.dir > 0 ? '+' : '') + fmtU(prMed * I.dir, I.unit) + ')' : ''} come first, then by need` };
+    const isDist = rows[0] ? levelOf(rows[0].id) === 'd' : true;
+    ($('#pr-l').closest('.ctl') as HTMLElement).style.display = isDist ? '' : 'none';
+    const firstFrom = rows.find(r => r.pr)?.pr;
     $('#tbtitle').textContent = `${placeLabel()}: ${I.label}`;
-    $('#tbnote').textContent = `${rows.length} places · ${I.dir === 0 ? 'sorted high to low' : 'best first'} · rank among ${rows[0] ? peerLabel(rows[0].id) : ''}`;
-    $('#rtable').innerHTML = `<thead><tr><th>Place</th><th>Value</th><th>Year</th><th>Rank</th><th>Band</th></tr></thead><tbody>` + rows.map(r =>
-      `<tr><td><a href="${placeUrl(r.id, '?ind=' + st.ind)}">${esc(nameOf(r.id))}</a> <span class="note">${esc(parentOf(r.id))}</span></td><td class="num">${fmtU(r.l.v, I.unit)}</td><td class="num">${ylab(r.l.y, st.ind)}</td><td class="num">${r.sg ? r.sg.rank + ' / ' + r.sg.n : '—'}</td><td>${chip(r.sg)}</td></tr>`).join('') + '</tbody>';
+    $('#tbnote').textContent = `${rows.length} places · ${SORT_TXT[st.sort]} · rank among ${rows[0] ? (isDist && st.peers === 'state' ? 'districts in their own state' : peerLabel(rows[0].id)) : ''}` + (!I.dir && st.sort !== 'best' ? ' · this indicator has no better or worse direction, so need and progress do not apply' : '');
+    $('#rtable').innerHTML = `<thead><tr><th>Place</th><th>Value</th><th>Year</th><th>Change${firstFrom ? `<br><span class="note">since ${ylab(firstFrom.from, st.ind)}</span>` : ''}</th><th>Rank</th><th>Band</th></tr></thead><tbody>` + rows.map(r =>
+      `<tr><td><a href="${placeUrl(r.id, '?ind=' + st.ind)}">${esc(nameOf(r.id))}</a> <span class="note">${esc(parentOf(r.id))}</span></td><td class="num">${fmtU(r.l.v, I.unit)}</td><td class="num">${ylab(r.l.y, st.ind)}</td>` +
+      `<td class="num" title="${r.pr ? ylab(r.pr.from, st.ind) + ' to ' + ylab(r.pr.to, st.ind) : ''}">${r.pr ? `<span style="color:var(${r.pr.better > 0 ? '--good' : r.pr.better < 0 ? '--bad' : '--muted'})">${r.pr.raw > 0 ? '+' : ''}${fmtU(r.pr.raw, I.unit)}</span>` : '—'}</td>` +
+      `<td class="num">${r.sg ? r.sg.rank + ' / ' + r.sg.n : '—'}</td><td>${chip(r.sg)}</td></tr>`).join('') + '</tbody>';
     citeBar($('#cite-table'), { title: `Ranking: ${I.label}, ${placeLabel()}`, sources: [I.source], file: `mapthegap_rank_${st.ind}_${st.state || 'india'}`,
-      rows: () => [['place_id', 'place', 'parent', 'indicator', 'unit', 'year', 'value', 'rank', 'of'], ...rows.map(r => [r.id, nameOf(r.id), parentOf(r.id), I.label, I.unit, r.l.y, r.l.v, r.sg?.rank ?? '', r.sg?.n ?? ''])] });
+      rows: () => [['place_id', 'place', 'parent', 'indicator', 'unit', 'year', 'value', 'change_from_year', 'change', 'rank', 'of', 'ranked_among'], ...rows.map(r => [r.id, nameOf(r.id), parentOf(r.id), I.label, I.unit, r.l.y, r.l.v, r.pr?.from ?? '', r.pr ? +r.pr.raw.toFixed(2) : '', r.sg?.rank ?? '', r.sg?.n ?? '', peerLabel(r.id, st.peers)])] });
   }
 
   async function redraw() {
@@ -223,6 +263,13 @@ import Base from '../layouts/Base.astro';
     $<HTMLSelectElement>('#sy').onchange = e => { st.y = (e.target as HTMLSelectElement).value; sync(); drawScatter(); };
     $('#lv-d').onclick = () => { setL('d'); sync(); redraw(); };
     $('#lv-s').onclick = () => { setL('s'); sync(); redraw(); };
+    const setPeers = (p: Peers) => { st.peers = p; $('#pr-i').setAttribute('aria-pressed', String(p === 'india')); $('#pr-s').setAttribute('aria-pressed', String(p === 'state')); };
+    setPeers(q.get('peers') === 'state' ? 'state' : 'india');
+    if (SORTS.includes(q.get('sort') as Sort)) st.sort = q.get('sort') as Sort;
+    $<HTMLSelectElement>('#sort').value = st.sort;
+    $('#pr-i').onclick = () => { setPeers('india'); track('choose_peers', { peers: 'india' }); sync(); redraw(); };
+    $('#pr-s').onclick = () => { setPeers('state'); track('choose_peers', { peers: 'state' }); sync(); redraw(); };
+    $<HTMLSelectElement>('#sort').onchange = e => { st.sort = (e.target as HTMLSelectElement).value as Sort; track('choose_sort', { sort: st.sort }); sync(); drawTable(); };
     document.querySelectorAll<HTMLButtonElement>('.vtabs button').forEach(b => b.onclick = () => { st.tab = b.dataset.v!; track('choose_view', { view: st.tab }); sync(); redraw(); });
     sync(); await redraw();
   })();
