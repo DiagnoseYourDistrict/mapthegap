@@ -169,7 +169,7 @@ function bigScatter(el: HTMLElement, o: { pts: Pt[]; f: Fit | null; xi: string; 
     .attr('aria-label', `${Y.label} against ${X.label}`);
   const defs = svg.append('defs');
   const lg0 = defs.append('linearGradient').attr('id', 'gxfitg').attr('gradientUnits', 'userSpaceOnUse').attr('x1', m.l).attr('x2', W - m.r).attr('y1', 0).attr('y2', 0);
-  lg0.append('stop').attr('offset', '0').attr('stop-color', '#22d3ee'); lg0.append('stop').attr('offset', '.5').attr('stop-color', '#a78bfa'); lg0.append('stop').attr('offset', '1').attr('stop-color', '#f472b6');
+  lg0.append('stop').attr('offset', '0').attr('stop-color', '#4ade80'); lg0.append('stop').attr('offset', '.5').attr('stop-color', '#a78bfa'); lg0.append('stop').attr('offset', '1').attr('stop-color', '#f472b6');
   const rg = defs.append('radialGradient').attr('id', 'gxmeg'); rg.append('stop').attr('offset', '0').attr('stop-color', '#fde68a'); rg.append('stop').attr('offset', '1').attr('stop-color', '#f59e0b');
   const T = reduced() ? 0 : 750;
   const pad = (e: [number, number]) => { const d = (e[1] - e[0]) || 1; return [e[0] - d * 0.04, e[1] + d * 0.04] as [number, number]; };

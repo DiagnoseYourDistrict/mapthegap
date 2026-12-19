@@ -26,13 +26,13 @@ export type ReportOpts = {
 
 // Fixed light palette so the PDF looks the same whatever the screen theme.
 const C = {
-  ink: '#132231', muted: '#5b6876', line: '#dbe2e8', soft: '#eef2f5', accent: '#16708f', gold: '#e3a72f', navy: '#0e2a3f',
+  ink: '#1a1a2e', muted: '#5b6876', line: '#dde5da', soft: '#eef4ec', accent: '#138808', gold: '#e3a72f', navy: '#0f6e0a',
   bad: '#b8382f', badSoft: '#fbe9e7', warn: '#9a6200', warnSoft: '#fbf0dc', good: '#2f7d4f', goodSoft: '#e5f3ea', mid: '#8a97a3',
   state: '#6a4fa3', india: '#5b6876',
 };
-const BAND_COL: Record<Band, string> = { b: '#d64535', w: '#e8912d', n: '#3f86b0', g: '#2a9a62', x: '#b9c3cc' };
+const BAND_COL: Record<Band, string> = { b: '#d64535', w: '#e8912d', n: '#6b7785', g: '#2a9a62', x: '#b9c3cc' };
 /** Gradient pairs (light end, deep end) for each band, and the brand accent. */
-const GRAD: Record<string, [string, string]> = { b: ['#ff8a7a', '#c8322a'], w: ['#ffc56b', '#e07a1f'], n: ['#8fd0ec', '#2f78a8'], g: ['#6fdba2', '#1f8a55'], x: ['#dfe5ea', '#b9c3cc'], a: ['#3cc6c9', '#16708f'] };
+const GRAD: Record<string, [string, string]> = { b: ['#ff8a7a', '#c8322a'], w: ['#ffc56b', '#e07a1f'], n: ['#c3cbd3', '#5b6b7a'], g: ['#6fdba2', '#1f8a55'], x: ['#dfe5ea', '#b9c3cc'], a: ['#4cb84a', '#138808'] };
 /** One set of shared SVG gradients for the whole report (ids are document-wide). */
 const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(GRAD).map(([k, [a, b]]) =>
   `<linearGradient id="gh-${k}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`
@@ -198,7 +198,7 @@ function sourcesLine(ids: string[]) {
 }
 
 const PAI_THEMES = ['Poverty-free and better livelihoods', 'Healthy', 'Child-friendly', 'Water-sufficient', 'Clean and green', 'Self-sufficient infrastructure', 'Socially just and secure', 'Good governance', 'Women-friendly'];
-const PAI_GRADES: [number, string, string][] = [[90, 'Achiever', '#1f6f8b'], [75, 'Front Runner', '#7fb7c7'], [60, 'Performer', '#d8cfb8'], [40, 'Aspirant', '#e39a6a'], [0, 'Beginner', '#b8452f']];
+const PAI_GRADES: [number, string, string][] = [[90, 'Achiever', '#138808'], [75, 'Front Runner', '#8fcc8a'], [60, 'Performer', '#d8cfb8'], [40, 'Aspirant', '#e39a6a'], [0, 'Beginner', '#b8452f']];
 const pgrade = (v: number) => PAI_GRADES.find(g => v >= g[0])!;
 
 /** Panchayat section: PAI theme bars against state and India, grade mix, best and weakest GPs, and the chosen GP. */
@@ -437,7 +437,7 @@ export async function buildReport(o: ReportOpts) {
 
   // Cover
   let h = DEFS + `<section class="rpage cover">
-    <div class="cv-top"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#16708f"/><path d="M8.5 30V10l7.5 9.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 30V10L24 19.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="27.5" r="3.4" fill="#e3a72f"/></svg><span><span>MapThe<em>Gap</em></span><small>Decisions with data</small></span></div><span class="cv-date">${esc(today)}</span></div>
+    <div class="cv-top"><div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="di-tri-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07b00"/><stop offset=".5" stop-color="#138808"/><stop offset="1" stop-color="#1a3a8f"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="12" fill="url(#di-tri-r)"/><text x="24" y="31.5" text-anchor="middle" fill="#fff" font-family="DM Sans, Arial, sans-serif" font-weight="700" font-size="20">DI</text></svg><span><span>District <em>Insights</em></span><small>Our District. Our Data. Our Decisions.</small></span></div><span class="cv-date">${esc(today)}</span></div>
     <div class="cv-main"><div><p class="eyebrow">${isBlock ? 'Block' : 'District'} Diagnostic Report</p><h1>${esc(place)}</h1>
       <p class="cv-sub">${isBlock ? esc(nameOf(did)) + ' district, ' : ''}${esc(state)}</p>
       <p class="cv-scope">Sectors: ${o.sectors.map(esc).join(' · ')}</p>
