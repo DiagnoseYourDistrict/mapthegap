@@ -77,7 +77,7 @@ a.btn.primary:hover,button.btn.primary:hover{background:var(--accent-hover);bord
   .logo small{display:none}
   .logo svg{width:30px;height:30px}
   .logo b{font-size:18px}
-  .tabsnav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--surface);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-shadow:0 -2px 12px rgba(15,60,12,.06)}
+  .tabsnav{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:35;display:grid;grid-template-columns:repeat(5,1fr);gap:0;background:var(--surface);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));box-shadow:0 -2px 12px rgba(15,60,12,.06)}
   .tabsnav a{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;margin:0;border-radius:10px}
   .tabsnav a b{font:600 11.5px/1 var(--f-body)}
   .tabsnav .ti{display:block}
@@ -706,3 +706,53 @@ a.story .k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:up
 .gx #gx-y,.gx #gx-x{width:100%;min-width:0}
 .gx-row{min-width:0}
 @media (max-width:640px){.gx-axl{font-size:10px}.gx-ph{flex-direction:column;align-items:stretch}.gx-pos{align-items:flex-start}}
+/* ---------- Rankings: the Rankings tab and "How does it rank?" on profiles ---------- */
+.rk-up{color:var(--accent)} .rk-down{color:var(--bad)}
+.rk-hero{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px 14px;display:flex;flex-direction:column;gap:16px}
+.rk-hero h2{font:800 26px/1.15 var(--f-display);margin:0;letter-spacing:-.02em}
+.rk-ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end}
+.rk-ctl .ctabs{flex:1 1 100%}
+.rk-top{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2.2fr);gap:16px;align-items:stretch}
+@media (max-width:900px){.rk-top{grid-template-columns:1fr}}
+.rk-me{background:var(--soft);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rk-me .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.rk-me .v{font:800 32px/1 var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rk-pills{display:flex;flex-wrap:wrap;gap:8px}
+.rk-pill{display:inline-flex;align-items:baseline;gap:6px;padding:7px 14px;border-radius:999px;font:800 19px/1 var(--f-display);background:var(--surface);border:1px solid var(--line);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk-pill small{font:500 13px var(--f-body);color:inherit;opacity:.8}
+.rk-pill.up{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.rk-pill.down{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.rk-bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.rk-bench{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.rk-bench{grid-template-columns:1fr}}
+.rk-card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--muted);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0;box-shadow:var(--shadow)}
+.rk-card.best{border-top-color:var(--accent)} .rk-card.worst{border-top-color:var(--bad)} .rk-card.avg{border-top-color:var(--gold)}
+.rk-card .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.rk-card.best .k{color:var(--accent)} .rk-card.worst .k{color:var(--bad)}
+.rk-card .nm{font:700 16px/1.25 var(--f-display);color:var(--ink);text-decoration:none}
+a.rk-card .nm:hover,.rk-card a.nm:hover{color:var(--accent);text-decoration:underline}
+.rk-card .ps{font-size:13px;color:var(--muted)}
+.rk-card .v{font:800 22px/1.1 var(--f-display);font-variant-numeric:tabular-nums;margin-top:2px}
+.rk-card .gl{font-size:13px;line-height:1.35;border-top:1px dashed var(--line);padding-top:6px;margin-top:4px}
+.rk-card.me{background:var(--accent-soft)}
+.rk-full td,.rk-full th{vertical-align:middle}
+.rk-full th button{font:inherit;font-weight:600;border:0;background:none;color:inherit;cursor:pointer;padding:0;display:inline-flex;gap:4px;align-items:center}
+.rk-full th button::after{content:"↕";color:var(--muted);font-size:11px}
+.rk-full th[aria-sort="ascending"] button::after{content:"▲";color:var(--accent)}
+.rk-full th[aria-sort="descending"] button::after{content:"▼";color:var(--accent)}
+.rk-full td.rkn{font:700 15px var(--f-display);font-variant-numeric:tabular-nums}
+.rk-full td.rkn small{font:400 11px var(--f-body);color:var(--muted)}
+.rk-full tr.mine td{background:var(--soft)}
+.rk-full tr.hl td{background:rgba(227,167,47,.2);font-weight:600}
+.rk-full tr.hl td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+.rk-full tr.bestrow td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.rk-full tr.worstrow td:first-child{box-shadow:inset 4px 0 0 var(--bad)}
+.rk-badge{display:inline-block;font:700 10px/1.4 var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.rk-badge.best{background:var(--accent-soft);color:var(--accent)} .rk-badge.worst{background:var(--bad-soft);color:var(--bad)} .rk-badge.you{background:var(--gold);color:#1a1a2e}
+.rk-search input{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);min-width:200px}
+.rk-more{align-self:flex-start;font:700 14px var(--f-display);color:var(--accent);text-decoration:none}
+.rk-more:hover{text-decoration:underline}
+.rk-blocks h3{font:700 17px var(--f-display);margin:0}
+.rk-full th:first-child,.rk-full td:first-child{min-width:0;text-align:right;white-space:nowrap}
+.rk-full th.nmc,.rk-full td.nmc{text-align:left;white-space:normal;min-width:150px}
+.rk-full tr.hl td{box-shadow:inset 0 -1px 0 var(--gold)}

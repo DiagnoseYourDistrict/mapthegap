@@ -22,6 +22,18 @@ const parent = district ? `${district.name}, ${state}` : state;
   </div></div>
   <div id="profile" data-id={id} style="display:flex;flex-direction:column;gap:40px;margin-top:4px">
     <div id="from-note" hidden class="notice"></div>
+    <section class="chapter rk-hero" id="rk-hero">
+      <div><span class="num-k">Rankings</span><h2>How does {name} rank?</h2>
+        <p class="note" id="rkh-lead" style="margin:4px 0 0;font-size:14px">{kind === 'District' ? `Its rank among the districts of ${state} and of India, and how far it sits from the best and the worst district.` : `Its rank among the blocks of ${district?.name} and of ${state}, and how far it sits from the best and the worst block.`}</p></div>
+      <div class="rk-ctl">
+        <div class="ctabs" id="rkh-tabs" role="tablist" aria-label="Sector to rank"></div>
+        <div class="ctl" style="flex:1 1 340px;max-width:640px"><label for="rkh-m">Indicator</label><select id="rkh-m"><option>Loading…</option></select></div>
+      </div>
+      <div class="rk-top"><div class="rk-me" id="rkh-me"><p class="loading">Loading…</p></div><div class="rk-bench" id="rkh-bench"></div></div>
+      <div class="rk-blocks" id="rkh-blocks" hidden></div>
+      <a class="rk-more" id="rkh-more" href={`${base}rankings/?hl=${id}`}>See the full ranking table →</a>
+      <div id="cite-rkh"></div>
+    </section>
     <section class="chapter" id="ch1">
       <span class="num-k">Chapter 1</span><h2>Who lives here</h2>
       <div class="tiles" id="who"><p class="loading">Loading…</p></div>
@@ -44,7 +56,7 @@ const parent = district ? `${district.name}, ${state}` : state;
       <div id="cite-how"></div>
     </section>
     {kind === 'District' && <section class="chapter" id="ch-rank">
-      <span class="num-k">Rankings</span><h2>Where it ranks, in its state and in India</h2>
+      <span class="num-k">Rankings in detail</span><h2>Every sector and indicator, ranked in its state and in India</h2>
       <p class="lead" id="rk-lead">Rank 1 is the best placed district. Each indicator uses its latest survey year for every district, so all districts are compared on the same year.</p>
       <h3 class="rk-h">By sector</h3>
       <div class="tablewrap"><table class="rank-table rk-table" id="rk-sec"><tbody><tr><td class="loading">Loading…</td></tr></tbody></table></div>
@@ -89,6 +101,7 @@ const parent = district ? `${district.name}, ${state}` : state;
     levelOf, kindOf, placeUrl, url, track, peerLabel, diagnose, indsFor, peerMedian, shortTheme, SCH, css, ensureSub, seriesOf, type Crosswalk } from '../lib/core';
   import { drawChoropleth, legendHTML, lineChart, lineRows } from '../lib/charts';
   import { citeBar, addCite, copy } from '../lib/share';
+  import { board, standing, sectorInds, sectorScores, metric, rankSectors, valTxt, gapTxt, cmp, stOf, distOf, type Cell, type Metric } from '../lib/rank';
 
   const root = $('#profile'); const pid = root.dataset.id!; const L = levelOf(pid);
   const SECTORS = THEMES.filter(t => t !== 'Population' && t !== 'Growth').concat(['Growth']);
@@ -200,46 +213,10 @@ const parent = district ? `${district.name}, ${state}` : state;
   }
 
   // ---------- rankings: each indicator and each sector, within the state and across India ----------
-  type Cell = { id: string; v: number };
-  type Board = { y: string; all: Cell[]; dir: number }; // every district with a value in the indicator's latest year
-  const boards = new Map<string, Board | null>();
-  const stOf = (p: string) => p.slice(0, 2);
   const dName = (p: string) => `${nameOf(p)}, ${S.meta.districts[p]?.s ?? S.meta.states[stOf(p)]}`;
-  function board(id: string): Board | null {
-    if (boards.has(id)) return boards.get(id)!;
-    const I = IND(id); const m = S.dd[id] || {}; let y = '';
-    for (const p in m) for (const k in m[p]) if (m[p][k] != null && k > y) y = k;
-    const all: Cell[] = []; for (const p in m) { if (!S.meta.districts[p]) continue; const v = m[p][y]; if (v != null) all.push({ id: p, v }); }
-    const b = I.dir && all.length >= 5 ? { y, all, dir: I.dir } : null; boards.set(id, b); return b;
-  }
-  /** Rank (1 = best), count, best and worst among the cells; cells must already be filtered to the peer group. */
-  function standing(cells: Cell[], dir: number, pid0: string) {
-    if (!cells.length) return null;
-    const good = (c: Cell) => c.v * dir; const me = cells.find(c => c.id === pid0);
-    let best = cells[0], worst = cells[0];
-    for (const c of cells) { if (good(c) > good(best)) best = c; if (good(c) < good(worst)) worst = c; }
-    return { rank: me ? cells.filter(c => good(c) > good(me)).length + 1 : null, n: cells.length, me, best, worst };
-  }
   const posTxt = (s: ReturnType<typeof standing>) => s && s.rank ? `<b>${s.rank}</b> <span class="note">of ${s.n}</span>` : '—';
   const posCls = (s: ReturnType<typeof standing>) => { if (!s || !s.rank || s.n < 5) return ''; const sh = (s.rank - 1) / (s.n - 1); return sh >= .8 ? 'rk-b' : sh >= .6 ? 'rk-w' : sh <= .2 ? 'rk-g' : ''; };
   const who2 = (c: Cell, unit: string, showState: boolean) => `<a href="${placeUrl(c.id)}">${esc(nameOf(c.id))}</a>${showState ? ` <span class="note">${esc(S.meta.districts[c.id]?.s ?? '')}</span>` : ''}<br><span class="num">${unit === 'score' ? fmt(c.v) : fmtU(c.v, unit)}</span>`;
-  const sectorInds = (t: string) => S.meta.indicators.filter(i => i.theme === t && i.dir && board(i.id));
-  /** Sector score for every district: mean share of India's districts it beats, over the sector's indicators (needs half of them). */
-  const scores = new Map<string, Cell[]>();
-  function sectorScores(t: string): Cell[] {
-    if (scores.has(t)) return scores.get(t)!;
-    const inds = sectorInds(t); const sum = new Map<string, number>(), cnt = new Map<string, number>();
-    for (const i of inds) {
-      const b = board(i.id)!; const g = b.all.map(c => c.v * b.dir).sort((a, z) => a - z); const n = b.all.length;
-      for (const c of b.all) { // districts strictly worse than c, by binary search
-        const x = c.v * b.dir; let lo = 0, hi = n; while (lo < hi) { const md = (lo + hi) >> 1; if (g[md] < x) lo = md + 1; else hi = md; }
-        sum.set(c.id, (sum.get(c.id) || 0) + 100 * lo / (n - 1)); cnt.set(c.id, (cnt.get(c.id) || 0) + 1);
-      }
-    }
-    const need = Math.max(1, Math.ceil(inds.length / 2));
-    const out = [...sum].filter(([p]) => (cnt.get(p) || 0) >= need).map(([p, s]) => ({ id: p, v: s / cnt.get(p)! }));
-    scores.set(t, out); return out;
-  }
   let rkSector = '';
   function rankings() {
     const sec = document.getElementById('ch-rank'); if (!sec || L !== 'd') return;
@@ -272,6 +249,78 @@ const parent = district ? `${district.name}, ${state}` : state;
           ...rows.map(r => [pid, nameOf(pid), r.i.label, r.i.unit, r.y, r.me?.v ?? '', r.sS?.rank ?? '', r.sS?.n ?? '', r.sI?.rank ?? '', r.sI?.n ?? '',
             r.sS ? dName(r.sS.best.id) : '', r.sS?.best.v ?? '', r.sS ? dName(r.sS.worst.id) : '', r.sS?.worst.v ?? '', r.sI ? dName(r.sI.best.id) : '', r.sI?.best.v ?? '', r.sI ? dName(r.sI.worst.id) : '', r.sI?.worst.v ?? '', r.i.source])] });
     }
+  }
+
+  // ---------- "How does it rank?": rank pills and best/worst benchmarks for one indicator or sector score ----------
+  // District: ranked in its state and in India. Block: ranked in its district and in its state (block data is published by state).
+  let rkhKey = '';
+  async function rkHero() {
+    const st = stOf(pid); const stN = S.meta.states[st]; const dId = distOf(pid); const dN = S.meta.districts[dId]?.n || nameOf(dId);
+    const scope = L === 'd' ? 'd' : st;
+    const outer = L === 'd' ? 'India' : stN; const inner = L === 'd' ? stN : dN; const word = L === 'd' ? 'district' : 'block';
+    const inInner = (c: Cell) => (L === 'd' ? stOf(c.id) === st : distOf(c.id) === dId);
+    const secs = rankSectors(scope);
+    if (!secs.length) { $('#rk-hero').hidden = true; return; }
+    const q = Q().get('ind');
+    if (!rkhKey) rkhKey = q && board(q, scope) ? q : 'sec:' + (secs.includes(sector) ? sector : secs[0]);
+    let M = metric(rkhKey, scope); if (!M) { rkhKey = 'sec:' + secs[0]; M = metric(rkhKey, scope)!; }
+    const sec = M.sector;
+    $('#rkh-tabs').innerHTML = secs.map(t => `<button role="tab" data-v="${esc(t)}" aria-selected="${t === sec}">${shortTheme(t)}</button>`).join('');
+    $('#rkh-tabs').querySelectorAll<HTMLButtonElement>('button').forEach(b => b.onclick = () => { rkhKey = 'sec:' + b.dataset.v; track('rank_sector', { sector: b.dataset.v, from: 'profile' }); rkHero(); });
+    const inds = sectorInds(sec, scope);
+    $('#rkh-m').innerHTML = `<option value="sec:${esc(sec)}" ${M.key.startsWith('sec:') ? 'selected' : ''}>${esc(sec)} score (all ${inds.length} indicator${inds.length > 1 ? 's' : ''})</option>`
+      + inds.map(i => `<option value="${i.id}" ${i.id === M!.key ? 'selected' : ''}>${esc(i.label)}${i.dir < 0 ? ' (lower is better)' : ''}</option>`).join('');
+    $<HTMLSelectElement>('#rkh-m').onchange = e => { rkhKey = (e.target as HTMLSelectElement).value; track('rank_measure', { m: rkhKey, from: 'profile' }); rkHero(); };
+    const sO = standing(M.cells, M.dir, pid)!; const sI = standing(M.cells.filter(inInner), M.dir, pid);
+    const me = sO.me;
+    const what = M.key.startsWith('sec:') ? `Score out of 100 across ${inds.length} ${sec.toLowerCase()} indicators, higher is better` : `${M.dir > 0 ? 'Higher is better' : 'Lower is better'} · ${ylab(M.y, M.key)} · ${M.sources[0]}`;
+    const pill = (s: typeof sO | null, where: string, avg: number) => {
+      if (!s || !s.rank || !me) return '';
+      const w = cmp(me.v, avg, M!.dir);
+      return `<span class="rk-pill ${w === 'worse' ? 'down' : 'up'}" title="${w === 'worse' ? 'Worse' : 'Better'} than the ${esc(where)} average (${valTxt(avg, M!.unit)})">#${s.rank} <small>of ${s.n} in ${esc(where)}</small></span>`;
+    };
+    $('#rkh-me').innerHTML = me
+      ? `<span class="k">${esc(M.label)}</span><span class="v">${valTxt(me.v, M.unit)}</span><div class="rk-pills">${pill(sO, outer, sO.avg)}${pill(sI, inner, sI ? sI.avg : sO.avg)}</div>`
+        + `<p class="note" style="margin:0">${esc(what)}.<br>${esc(outer)} average ${valTxt(sO.avg, M.unit)}${sI ? ` · ${esc(inner)} average ${valTxt(sI.avg, M.unit)}` : ''}. Green: better than that average; red: worse.</p>`
+      : `<span class="k">${esc(M.label)}</span><p class="empty" style="margin:0">${esc(nameOf(pid))} has no value for this ${M.key.startsWith('sec:') ? 'sector score (it needs data for at least half the indicators)' : 'indicator in ' + ylab(M!.y, M!.key)}. The benchmarks are shown for reference.</p><p class="note" style="margin:0">${esc(what)}.</p>`;
+    const where = (c: Cell) => (L === 'd' ? S.meta.states[stOf(c.id)] : `${S.meta.districts[distOf(c.id)]?.n || ''}, ${S.meta.states[stOf(c.id)]}`);
+    const card = (kind: 'best' | 'worst', k: string, c: Cell) => {
+      let gl = '';
+      if (me && c.id === me.id) gl = `<div class="gl"><b class="rk-up">That is ${esc(nameOf(pid))}.</b></div>`;
+      else if (me) { const w = cmp(me.v, c.v, M!.dir); gl = w === 'same' ? `<div class="gl">${esc(nameOf(pid))} is level with it.</div>` : `<div class="gl"><b class="${w === 'better' ? 'rk-up' : 'rk-down'}">${gapTxt(me.v - c.v, M!.unit)} ${w === 'better' ? 'ahead' : 'behind'}</b><br><span class="note">gap from ${esc(nameOf(pid))}</span></div>`; }
+      return `<div class="rk-card ${kind}${me && c.id === me.id ? ' me' : ''}"><span class="k">${esc(k)}</span><a class="nm" href="${placeUrl(c.id, M!.ind ? '?ind=' + M!.ind.id : '')}">${esc(nameOf(c.id))}</a><span class="ps">${esc(where(c))}</span><span class="v">${valTxt(c.v, M!.unit)}</span>${gl}</div>`;
+    };
+    $('#rkh-bench').innerHTML = card('best', `Best in ${outer}`, sO.best) + card('worst', `Worst in ${outer}`, sO.worst) + (sI ? card('best', `Best in ${inner}`, sI.best) + card('worst', `Worst in ${inner}`, sI.worst) : '');
+    $<HTMLAnchorElement>('#rkh-more').href = url('rankings/') + `?${L === 's' ? 'level=s&' : ''}m=${encodeURIComponent(M.key)}&hl=${pid}`;
+    $('#rkh-more').textContent = `See all ${M.cells.length} ${word}s ranked on ${M.key.startsWith('sec:') ? 'the ' + sec.toLowerCase() + ' score' : 'this indicator'} →`;
+    const rowsOut = () => [['place_id', 'place', 'measure', 'unit', 'year', 'value', `rank_in_${L === 'd' ? 'india' : 'state'}`, 'of', `rank_in_${L === 'd' ? 'state' : 'district'}`, 'of', 'best', 'best_value', 'worst', 'worst_value', `best_in_${L === 'd' ? 'state' : 'district'}`, 'value', `worst_in_${L === 'd' ? 'state' : 'district'}`, 'value'],
+      [pid, nameOf(pid), M!.label, M!.unit, M!.y, me?.v ?? '', sO.rank ?? '', sO.n, sI?.rank ?? '', sI?.n ?? '', nameOf(sO.best.id), sO.best.v, nameOf(sO.worst.id), sO.worst.v, sI ? nameOf(sI.best.id) : '', sI?.best.v ?? '', sI ? nameOf(sI.worst.id) : '', sI?.worst.v ?? '']];
+    citeBar($('#cite-rkh'), { title: `${M.label}: rank of ${nameOf(pid)}`, sources: M.sources, file: `districtinsights_${pid}_rank_${M.key.replace(':', '_')}`, rows: rowsOut });
+    // blocks of this district, ranked in the district and in the state, where block data exists
+    const bx = document.getElementById('rkh-blocks');
+    if (!bx || L !== 'd') return;
+    const key = M.key;
+    const hasBlockData = key.startsWith('sec:') ? S.meta.indicators.some(i => i.theme === sec && i.dir && i.level === 'ds') : M.ind?.level === 'ds';
+    if (!hasBlockData) { bx.hidden = false; bx.innerHTML = `<p class="note" style="margin:0">Block rankings: ${M.key.startsWith('sec:') ? 'this sector has' : 'this indicator has'} no block-level data (NFHS and NITI MPI are published for districts only). Pick an indicator from the Census, Economic Census or Mission Antyodaya to rank the blocks of ${esc(nameOf(pid))}.</p>`; return; }
+    try { await ensureSub(st); } catch { bx.hidden = true; return; }
+    if (rkhKey !== key) return; // the reader moved on while block data loaded
+    const BM = metric(key, st);
+    if (!BM) { bx.hidden = true; return; }
+    const mine = BM.cells.filter(c => distOf(c.id) === pid);
+    if (!mine.length) { bx.hidden = false; bx.innerHTML = `<p class="note" style="margin:0">No block of ${esc(nameOf(pid))} has data for this measure.</p>`; return; }
+    const gS = (c: Cell) => c.v * BM.dir;
+    const rankIn = (cs: Cell[], c: Cell) => cs.filter(x => gS(x) > gS(c)).length + 1;
+    const sSt = standing(BM.cells, BM.dir, ''); const sD = standing(mine, BM.dir, '')!;
+    const avgD = sD.avg; const avgS = sSt!.avg;
+    const list = mine.slice().sort((a, b) => gS(b) - gS(a));
+    bx.hidden = false;
+    bx.innerHTML = `<h3>Blocks of ${esc(nameOf(pid))}</h3><p class="note" style="margin:2px 0 8px">${esc(BM.label)}${BM.key.startsWith('sec:') ? ` (block score from ${sectorInds(sec, st).length} block-level indicators)` : ` · ${ylab(BM.y, BM.key)}`}. Best block in ${esc(stN)}: <a href="${placeUrl(sSt!.best.id)}">${esc(nameOf(sSt!.best.id))}</a> (${esc(S.meta.districts[distOf(sSt!.best.id)]?.n || '')}, ${valTxt(sSt!.best.v, BM.unit)}). Worst: <a href="${placeUrl(sSt!.worst.id)}">${esc(nameOf(sSt!.worst.id))}</a> (${esc(S.meta.districts[distOf(sSt!.worst.id)]?.n || '')}, ${valTxt(sSt!.worst.v, BM.unit)}).</p>`
+      + `<div class="tablewrap" style="max-height:420px;box-shadow:none"><table class="rank-table rk-full"><thead><tr><th class="nmc">Block</th><th>Value</th><th>Rank in ${esc(nameOf(pid))}</th><th>Rank in ${esc(stN)}</th><th>vs ${esc(stN)} best</th></tr></thead><tbody>`
+      + list.map(c => { const rD = rankIn(mine, c), rS = rankIn(BM.cells, c); const wD = cmp(c.v, avgD, BM.dir), wS = cmp(c.v, avgS, BM.dir); const gB = c.v - sSt!.best.v;
+          return `<tr class="${rD === 1 ? 'bestrow' : rD === mine.length ? 'worstrow' : ''}"><td class="nmc"><a href="${placeUrl(c.id, BM.ind ? '?ind=' + BM.ind.id : '')}">${esc(nameOf(c.id))}</a>${rD === 1 ? `<span class="rk-badge best">Best in district</span>` : ''}${rD === mine.length && mine.length > 1 ? `<span class="rk-badge worst">Worst in district</span>` : ''}${rS === 1 ? `<span class="rk-badge best">Best in ${esc(stN)}</span>` : ''}</td>`
+            + `<td class="num">${valTxt(c.v, BM.unit)}</td><td class="rkn ${wD === 'worse' ? 'rk-down' : 'rk-up'}">#${rD} <small>/ ${mine.length}</small></td><td class="rkn ${wS === 'worse' ? 'rk-down' : 'rk-up'}">#${rS} <small>/ ${BM.cells.length}</small></td>`
+            + `<td class="num">${gB === 0 ? '<span class="rk-up">best</span>' : `<span class="rk-down">${gapTxt(gB, BM.unit)} behind</span>`}</td></tr>`; }).join('')
+      + `</tbody></table></div><p class="note" style="margin:6px 0 0">Rank colours: green is better than the average (district average for the district rank, state average for the state rank), red is worse. <a href="${url('rankings/')}?level=s&m=${encodeURIComponent(key)}&district=${pid}">Rank every block of ${esc(stN)} →</a></p>`;
   }
 
   async function pai() {
@@ -313,7 +362,7 @@ const parent = district ? `${district.name}, ${state}` : state;
     const pop = valueAt('pop', pid, '2011');
     $('#ph-meta').textContent = `${kindOf(pid)} · ${parentOf(pid)}${pop ? ' · ' + fmtU(pop.v, 'people') + ' people (2011)' : ''} · Census 2011 boundaries`;
     $('#copy-link').onclick = () => copy(location.href, 'Link copied');
-    who(); how(); rankings(); changes(); back(); fromNote(); pai();
+    rkHero(); who(); how(); rankings(); changes(); back(); fromNote(); pai();
     const bl = document.getElementById('blocks');
     if (bl) bl.innerHTML = [...S.places].filter(([id]) => id.startsWith(pid + '-')).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, p]) => `<li><a href="${placeUrl(id)}">${esc(p.n)}</a></li>`).join('') || '<li>No blocks listed.</li>';
     const pdf = L === 'd' ? S.meta.districts[pid].pdf : S.meta.districts[pid.slice(0, 6)]?.pdf;

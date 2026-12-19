@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Rankings" active="Rankings" description="Rank all of India's districts, or a state's blocks, on any indicator or sector: rank in India, rank in the state, and the best and worst performers. Official data.">
+  <div class="page-head" slot="head"><div class="wrap">
+    <h1>Rankings</h1>
+    <p>Pick a sector or an indicator and see every district ranked: its rank in India, its rank in its state, and how far it sits from the best and the worst. Choose your state to highlight its districts, or switch to blocks.</p>
+  </div></div>
+  <section class="chapter" id="rankings" style="margin-top:4px">
+    <div class="toolbar">
+      <div class="ctl"><span class="lbl" id="lv-l">Rank</span><div class="seg" role="group" aria-labelledby="lv-l"><button type="button" id="lv-d" aria-pressed="true">Districts</button><button type="button" id="lv-s" aria-pressed="false">Blocks</button></div></div>
+      <div class="ctl"><label for="r-sec">Sector</label><select id="r-sec"></select></div>
+      <div class="ctl" style="flex:1 1 260px"><label for="r-m">Indicator</label><select id="r-m"></select></div>
+      <div class="ctl"><label for="r-st">State</label><select id="r-st"></select></div>
+      <div class="ctl" id="r-dist-c" hidden><label for="r-dist">District</label><select id="r-dist"></select></div>
+      <div class="ctl" id="r-only-c"><span class="lbl" id="on-l">Show</span><div class="seg" role="group" aria-labelledby="on-l"><button type="button" id="on-a" aria-pressed="true">All</button><button type="button" id="on-s" aria-pressed="false">Only my selection</button></div></div>
+      <div class="ctl rk-search"><label for="r-q">Find</label><input id="r-q" type="search" placeholder="Name of a place" autocomplete="off"></div>
+    </div>
+    <div id="r-you"></div>
+    <div>
+      <h2 id="r-title" style="font:800 22px/1.2 var(--f-display);margin:0 0 4px"></h2>
+      <p class="note" id="r-sub" style="margin:0 0 12px"></p>
+      <div class="rk-bench" id="r-bench"><p class="loading">Loading…</p></div>
+    </div>
+    <div class="tablewrap" style="max-height:720px"><table class="rank-table rk-full" id="r-table"></table></div>
+    <p class="note" id="r-count"></p>
+    <div id="cite-r"></div>
+    <p class="note" id="r-method"></p>
+  </section>
+</Base>
+
+<script>
+  import { S, IND, $, Q, setQ, loadCore, ensureSub, esc, nameOf, placeUrl, url, track, shortTheme, fmt, isPlace, levelOf, ylab } from '../lib/core';
+  import { metric, rankSectors, sectorInds, standing, rankMap, valTxt, gapTxt, cmp, stOf, distOf, type Metric, type Cell } from '../lib/rank';
+  import { citeBar } from '../lib/share';
+
+  type Col = 'ro' | 'ri' | 'name' | 'grp' | 'v' | 'gap';
+  const st = { level: 'd' as 'd' | 's', sec: 'Education', m: 'sec:Education', state: '', dist: '', only: false, hl: '', q: '', sort: 'ro' as Col, asc: true };
+  const stName = (c: string) => S.meta.states[c] || c;
+  const dName = (d: string) => S.meta.districts[d]?.n || nameOf(d);
+
+  function sync() {
+    setQ({ level: st.level === 's' ? 's' : '', m: st.m, state: st.state, district: st.level === 's' ? st.dist : '', only: st.only ? '1' : '', hl: st.hl,
+      sort: st.sort === 'ro' && st.asc ? '' : st.sort + (st.asc ? '' : '-') });
+  }
+  /** scope for the rank engine: 'd' for districts of India, the state code for blocks of a state */
+  const scope = () => (st.level === 'd' ? 'd' : st.state);
+  /** outer and inner peer groups: India/state for districts, state/district for blocks */
+  const grpOf = (id: string) => (st.level === 'd' ? stOf(id) : distOf(id));
+  const grpName = (g: string) => (st.level === 'd' ? stName(g) : dName(g));
+  const outerName = () => (st.level === 'd' ? 'India' : stName(st.state));
+  const unitWord = () => (st.level === 'd' ? 'district' : 'block');
+  const sel = () => (st.level === 'd' ? st.state : st.dist); // the highlighted inner group
+
+  function controls() {
+    $('#lv-d').setAttribute('aria-pressed', String(st.level === 'd')); $('#lv-s').setAttribute('aria-pressed', String(st.level === 's'));
+    const secs = rankSectors(scope());
+    if (!secs.includes(st.sec)) st.sec = secs.includes('Education') ? 'Education' : secs[0];
+    $('#r-sec').innerHTML = secs.map(t => `<option value="${esc(t)}" ${t === st.sec ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    const inds = sectorInds(st.sec, scope());
+    const keys = ['sec:' + st.sec, ...inds.map(i => i.id)];
+    if (!keys.includes(st.m)) st.m = keys[0];
+    $('#r-m').innerHTML = `<option value="sec:${esc(st.sec)}" ${st.m.startsWith('sec:') ? 'selected' : ''}>${esc(st.sec)} score (all ${inds.length} indicator${inds.length > 1 ? 's' : ''})</option>`
+      + inds.map(i => `<option value="${i.id}" ${i.id === st.m ? 'selected' : ''}>${esc(i.label)}${i.dir < 0 ? ' (lower is better)' : ''}</option>`).join('');
+    const states = Object.entries(S.meta.states).sort((a, b) => a[1].localeCompare(b[1]));
+    $('#r-st').innerHTML = (st.level === 'd' ? '<option value="">All of India</option>' : '') + states.map(([c, n]) => `<option value="${c}" ${c === st.state ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    $('#r-dist-c').hidden = st.level !== 's';
+    if (st.level === 's') {
+      const ds = Object.entries(S.meta.districts).filter(([d]) => stOf(d) === st.state).sort((a, b) => a[1].n.localeCompare(b[1].n));
+      if (st.dist && !ds.some(([d]) => d === st.dist)) st.dist = '';
+      $('#r-dist').innerHTML = '<option value="">All districts</option>' + ds.map(([d, x]) => `<option value="${d}" ${d === st.dist ? 'selected' : ''}>${esc(x.n)}</option>`).join('');
+    }
+    $('#on-s').textContent = sel() ? `Only ${grpName(sel())}` : 'Only my selection';
+    $('#r-only-c').hidden = !sel();
+    if (!sel()) st.only = false;
+    $('#on-a').setAttribute('aria-pressed', String(!st.only)); $('#on-s').setAttribute('aria-pressed', String(st.only));
+  }
+
+  type Row = { id: string; v: number; ro: number; ri: number; ni: number; g: string };
+  let M: Metric | null = null; let rows: Row[] = [];
+
+  function compute() {
+    M = metric(st.m, scope()); rows = [];
+    if (!M) return;
+    const ro = rankMap(M.cells, M.dir);
+    const byG = new Map<string, Cell[]>(); for (const c of M.cells) { const g = grpOf(c.id); if (!byG.has(g)) byG.set(g, []); byG.get(g)!.push(c); }
+    const ri = new Map<string, number>(); const ni = new Map<string, number>();
+    for (const [g, cs] of byG) { const r = rankMap(cs, M.dir); for (const [id, k] of r) { ri.set(id, k); ni.set(id, cs.length); } }
+    rows = M.cells.map(c => ({ id: c.id, v: c.v, ro: ro.get(c.id)!, ri: ri.get(c.id)!, ni: ni.get(c.id)!, g: grpOf(c.id) }));
+  }
+
+  const mean = (cs: Cell[]) => cs.reduce((a, c) => a + c.v, 0) / (cs.length || 1);
+  /** A benchmark card: who, where, the value, and the gap from the highlighted place (if any). */
+  function card(kind: 'best' | 'worst' | 'avg', k: string, c: Cell | null, avgV?: number) {
+    if (!M) return '';
+    const v = c ? c.v : avgV!; const me = st.hl ? M.cells.find(x => x.id === st.hl) : null;
+    let gl = '';
+    if (me && (!c || c.id !== me.id)) {
+      const w = cmp(me.v, v, M.dir); const who = c ? esc(nameOf(c.id)) : k.toLowerCase();
+      gl = w === 'same' ? `<div class="gl">${esc(nameOf(me.id))} is level with ${who}.</div>`
+        : `<div class="gl"><b class="${w === 'better' ? 'rk-up' : 'rk-down'}">${esc(nameOf(me.id))} is ${gapTxt(me.v - v, M.unit)} ${w === 'better' ? 'ahead of' : 'behind'}</b> ${who}.</div>`;
+    } else if (me && c && c.id === me.id) gl = `<div class="gl"><b class="rk-up">This is ${esc(nameOf(me.id))}.</b></div>`;
+    const where = c ? (st.level === 'd' ? stName(stOf(c.id)) : `${dName(distOf(c.id))}, ${stName(stOf(c.id))}`) : '';
+    return `<div class="rk-card ${kind}${c && c.id === st.hl ? ' me' : ''}"><span class="k">${esc(k)}</span>${c ? `<a class="nm" href="${placeUrl(c.id, '?ind=' + (M.ind ? M.ind.id : ''))}">${esc(nameOf(c.id))}</a><span class="ps">${esc(where)}</span>` : `<span class="nm">${esc(k)}</span><span class="ps">all ${M.cells.length} ${unitWord()}s</span>`}<span class="v">${valTxt(v, M.unit)}</span>${gl}</div>`;
+  }
+
+  function bench() {
+    if (!M) { $('#r-bench').innerHTML = '<p class="empty">No data for this choice.</p>'; return; }
+    const o = standing(M.cells, M.dir, st.hl)!;
+    let html = card('best', `Best in ${outerName()}`, o.best) + card('worst', `Worst in ${outerName()}`, o.worst);
+    const g = sel();
+    if (g) {
+      const inG = M.cells.filter(c => grpOf(c.id) === g); const s = standing(inG, M.dir, st.hl);
+      if (s) html += card('best', `Best in ${grpName(g)}`, s.best) + card('worst', `Worst in ${grpName(g)}`, s.worst);
+    } else html += card('avg', `${outerName()} average`, null, o.avg) + card('avg', `Middle ${unitWord()}`, null, median(M.cells));
+    $('#r-bench').innerHTML = html;
+  }
+  const median = (cs: Cell[]) => { const a = cs.map(c => c.v).sort((x, z) => x - z); const k = a.length; return k % 2 ? a[(k - 1) / 2] : (a[k / 2 - 1] + a[k / 2]) / 2; };
+
+  /** The place picked on its profile: its two ranks as pills, coloured by whether it beats the average. */
+  function you() {
+    const box = $('#r-you');
+    if (!M || !st.hl) { box.innerHTML = ''; return; }
+    const r = rows.find(x => x.id === st.hl);
+    if (!r) { box.innerHTML = `<div class="notice">${esc(nameOf(st.hl))} has no value for this measure.</div>`; return; }
+    const avgO = mean(M.cells); const inG = M.cells.filter(c => grpOf(c.id) === r.g); const avgI = mean(inG);
+    const cO = cmp(r.v, avgO, M.dir), cI = cmp(r.v, avgI, M.dir);
+    box.innerHTML = `<div class="rk-hero" style="padding:14px 18px;gap:10px"><div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center">
+      <div><span class="lbl">Your ${unitWord()}</span><div style="font:800 22px/1.2 var(--f-display)"><a href="${placeUrl(r.id)}" style="color:var(--ink)">${esc(nameOf(r.id))}</a> <span class="note">${esc(grpName(r.g))}</span></div></div>
+      <div class="rk-pills"><span class="rk-pill ${cO === 'worse' ? 'down' : 'up'}">#${r.ro} <small>of ${M.cells.length} in ${esc(outerName())}</small></span><span class="rk-pill ${cI === 'worse' ? 'down' : 'up'}">#${r.ri} <small>of ${r.ni} in ${esc(grpName(r.g))}</small></span></div>
+      <div><span class="lbl">Value</span><div style="font:800 22px/1.2 var(--f-display)">${valTxt(r.v, M.unit)}</div></div>
+      <button type="button" class="btn" id="r-jump">Show in table</button></div>
+      <p class="note" style="margin:0">${cO === 'worse' ? 'Below' : cO === 'better' ? 'Above' : 'At'} the ${esc(outerName())} average (${valTxt(avgO, M.unit)}) and ${cI === 'worse' ? 'below' : cI === 'better' ? 'above' : 'at'} the ${esc(grpName(r.g))} average (${valTxt(avgI, M.unit)}). Green means better than average, red means worse.</p></div>`;
+    $('#r-jump').onclick = () => { st.q = ''; $<HTMLInputElement>('#r-q').value = ''; if (st.only && r.g !== sel()) st.only = false; table(); document.querySelector('#r-table tr.hl')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  }
+
+  function table() {
+    const T = $('#r-table');
+    if (!M) { T.innerHTML = ''; $('#r-count').textContent = ''; return; }
+    const g = sel(); const avgO = mean(M.cells);
+    const gAvg = new Map<string, number>(); { const s = new Map<string, [number, number]>(); for (const r of rows) { const a = s.get(r.g) || [0, 0]; a[0] += r.v; a[1]++; s.set(r.g, a); } for (const [k, [x, n]] of s) gAvg.set(k, x / n); }
+    const bestO = Math.min(...rows.map(r => r.ro)), worstO = Math.max(...rows.map(r => r.ro));
+    let list = rows.slice();
+    if (st.only && g) list = list.filter(r => r.g === g);
+    const q = st.q.trim().toLowerCase();
+    if (q) list = list.filter(r => nameOf(r.id).toLowerCase().includes(q) || grpName(r.g).toLowerCase().includes(q));
+    const key = (r: Row): number | string => st.sort === 'ro' ? r.ro : st.sort === 'ri' ? r.ri : st.sort === 'name' ? nameOf(r.id).toLowerCase() : st.sort === 'grp' ? grpName(r.g).toLowerCase() + ' ' + String(r.ri).padStart(5, '0') : st.sort === 'v' ? r.v : (r.v - avgO) * M!.dir;
+    list.sort((a, b) => { const x = key(a), y = key(b); const c = x < y ? -1 : x > y ? 1 : a.ro - b.ro; return st.asc ? c : -c; });
+    const H: [Col, string][] = [['ro', `Rank in ${outerName()}`], ['ri', st.level === 'd' ? 'Rank in state' : 'Rank in district'], ['name', st.level === 'd' ? 'District' : 'Block'], ['grp', st.level === 'd' ? 'State' : 'District'], ['v', 'Value'], ['gap', `vs ${outerName()} average`]];
+    const th = H.map(([k, l]) => `<th class="${k === 'name' || k === 'grp' ? 'nmc' : ''}" aria-sort="${st.sort === k ? (st.asc ? 'ascending' : 'descending') : 'none'}"><button type="button" data-k="${k}">${esc(l)}</button></th>`);
+    const shown = list.slice(0, 1200);
+    T.innerHTML = `<thead><tr>${th.join('')}</tr></thead><tbody>` + shown.map(r => {
+      const w = cmp(r.v, avgO, M!.dir); const isBestI = r.ri === 1, isWorstI = r.ri === r.ni;
+      const badges = (r.ro === bestO ? `<span class="rk-badge best">Best in ${esc(outerName())}</span>` : '') + (r.ro === worstO ? `<span class="rk-badge worst">Worst in ${esc(outerName())}</span>` : '')
+        + (r.g === g && isBestI && r.ro !== bestO ? `<span class="rk-badge best">Best in ${esc(grpName(r.g))}</span>` : '') + (r.g === g && isWorstI && r.ro !== worstO ? `<span class="rk-badge worst">Worst in ${esc(grpName(r.g))}</span>` : '')
+        + (r.id === st.hl ? '<span class="rk-badge you">Selected</span>' : '');
+      const cls = [r.id === st.hl ? 'hl' : '', g && r.g === g ? 'mine' : '', r.ro === bestO ? 'bestrow' : '', r.ro === worstO ? 'worstrow' : ''].filter(Boolean).join(' ');
+      const wI = cmp(r.v, gAvg.get(r.g)!, M!.dir);
+      return `<tr class="${cls}">`
+        + `<td class="rkn ${w === 'worse' ? 'rk-down' : 'rk-up'}">#${r.ro} <small>/ ${M!.cells.length}</small></td>`
+        + `<td class="rkn ${wI === 'worse' ? 'rk-down' : 'rk-up'}">#${r.ri} <small>/ ${r.ni}</small></td>`
+        + `<td class="nmc"><a href="${placeUrl(r.id, M!.ind ? '?ind=' + M!.ind.id : '')}">${esc(nameOf(r.id))}</a>${badges}</td>`
+        + `<td class="nmc">${esc(grpName(r.g))}</td><td class="num">${M!.unit === 'score' ? fmt(r.v) : valTxt(r.v, M!.unit)}</td>`
+        + `<td class="num ${w === 'worse' ? 'rk-down' : w === 'better' ? 'rk-up' : ''}">${w === 'same' ? 'at average' : (w === 'better' ? '▲ ' : '▼ ') + gapTxt(r.v - avgO, M!.unit)}</td></tr>`;
+    }).join('') + '</tbody>';
+    T.querySelectorAll<HTMLButtonElement>('th button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k as Col; if (st.sort === k) st.asc = !st.asc; else { st.sort = k; st.asc = k === 'name' || k === 'grp' || k === 'ro' || k === 'ri' || (k === 'v' && M!.dir < 0); }
+      sync(); table();
+    });
+    $('#r-count').textContent = `${list.length === rows.length ? `All ${rows.length}` : `${list.length} of ${rows.length}`} ${unitWord()}s with data${shown.length < list.length ? `, first ${shown.length} shown (use Find to narrow)` : ''}. Rank 1 is the best placed; ties share a rank. Rank colours: green is better than the average, red is worse (India average for the first rank, the ${st.level === 'd' ? 'state' : 'district'} average for the second). Click a column to sort.`;
+  }
+
+  function heads() {
+    if (!M) { $('#r-title').textContent = 'No data'; $('#r-sub').textContent = ''; return; }
+    const sec = M.key.startsWith('sec:');
+    $('#r-title').textContent = `${M.label}: ${st.level === 'd' ? "India's districts" : `blocks of ${stName(st.state)}`}${sel() ? ', ' + grpName(sel()) + ' highlighted' : ''}`;
+    $('#r-sub').textContent = sec ? `Score out of 100 across ${sectorInds(M.sector, scope()).length} ${M.sector.toLowerCase()} indicators (higher is better).` : `${M.ind!.dir > 0 ? 'Higher is better' : 'Lower is better'} · ${M.unit} · ${ylab(M.y, M.key)} · ${M.ind!.source}`;
+    $('#r-method').innerHTML = (sec ? `<b>Sector score:</b> for each indicator in the sector, the share of ${st.level === 'd' ? "India's districts" : "the state's blocks"} this ${unitWord()} does better than (0 to 100), averaged across the indicators. A ${unitWord()} is scored only when it has data for at least half of them. ` : '')
+      + `Each indicator is ranked on its latest year, the same year for every ${unitWord()}. Census 2011 boundaries. ${st.level === 'd' ? 'Blocks are ranked within their state because block data is published state by state.' : ''} <a href="${url('data/#method')}">Methodology</a> · <a href="${url('data/#sources')}">Sources</a>`;
+    citeBar($('#cite-r'), { title: `${M.label}, ranking of ${st.level === 'd' ? "India's districts" : 'blocks of ' + stName(st.state)}`, sources: M.sources, file: `districtinsights_rank_${st.level === 'd' ? 'districts' : 'blocks_' + st.state}_${M.key.replace(':', '_')}`,
+      rows: () => [[st.level === 'd' ? 'district_id' : 'block_id', st.level === 'd' ? 'district' : 'block', st.level === 'd' ? 'state' : 'district', 'measure', 'unit', 'year', 'value', `rank_in_${st.level === 'd' ? 'india' : 'state'}`, 'of', `rank_in_${st.level === 'd' ? 'state' : 'district'}`, 'of'],
+        ...rows.slice().sort((a, b) => a.ro - b.ro).map(r => [r.id, nameOf(r.id), grpName(r.g), M!.label, M!.unit, M!.y, +r.v.toFixed(3), r.ro, M!.cells.length, r.ri, r.ni])] });
+  }
+
+  async function render() {
+    if (st.level === 's') {
+      if (!st.state) st.state = st.hl ? stOf(st.hl) : '09';
+      $('#r-bench').innerHTML = '<p class="loading">Loading blocks…</p>';
+      try { await ensureSub(st.state); } catch { $('#r-bench').innerHTML = '<p class="empty">Block data did not load. Reload to try again.</p>'; return; }
+    }
+    controls(); compute(); heads(); you(); bench(); table(); sync();
+  }
+
+  (async () => {
+    await loadCore();
+    const q = Q();
+    st.level = q.get('level') === 's' ? 's' : 'd';
+    const hl = q.get('hl') || q.get('place') || '';
+    if (isPlace(hl)) { st.hl = hl; st.level = q.get('level') ? st.level : levelOf(hl); st.state = stOf(hl); if (levelOf(hl) === 's') st.dist = distOf(hl); }
+    if (q.get('state') && S.meta.states[q.get('state')!]) st.state = q.get('state')!;
+    if (q.get('district') && S.meta.districts[q.get('district')!]) { st.dist = q.get('district')!; st.state = stOf(st.dist); }
+    const m = q.get('m') || q.get('ind') || '';
+    if (m.startsWith('sec:')) { st.m = m; st.sec = m.slice(4); } else if (m && S.meta.indicators.some(i => i.id === m)) { st.m = m; st.sec = IND(m).theme; }
+    else if (q.get('sector')) { st.sec = q.get('sector')!; st.m = 'sec:' + st.sec; }
+    st.only = q.get('only') === '1';
+    const so = q.get('sort'); if (so) { const k = so.replace(/-$/, '') as Col; if (['ro', 'ri', 'name', 'grp', 'v', 'gap'].includes(k)) { st.sort = k; st.asc = !so.endsWith('-'); } }
+    $('#lv-d').onclick = () => { if (st.level === 'd') return; st.level = 'd'; if (st.hl && levelOf(st.hl) === 's') st.hl = ''; render(); };
+    $('#lv-s').onclick = () => { if (st.level === 's') return; st.level = 's'; if (st.hl && levelOf(st.hl) === 'd') { st.dist = st.hl; st.hl = ''; } if (!st.state) st.state = '09'; render(); };
+    $<HTMLSelectElement>('#r-sec').onchange = e => { st.sec = (e.target as HTMLSelectElement).value; st.m = 'sec:' + st.sec; track('rank_sector', { sector: st.sec }); render(); };
+    $<HTMLSelectElement>('#r-m').onchange = e => { st.m = (e.target as HTMLSelectElement).value; track('rank_measure', { m: st.m }); render(); };
+    $<HTMLSelectElement>('#r-st').onchange = e => { st.state = (e.target as HTMLSelectElement).value; st.dist = ''; if (st.hl && stOf(st.hl) !== st.state) st.hl = ''; render(); };
+    $<HTMLSelectElement>('#r-dist').onchange = e => { st.dist = (e.target as HTMLSelectElement).value; if (st.hl && distOf(st.hl) !== st.dist) st.hl = ''; render(); };
+    $('#on-a').onclick = () => { st.only = false; render(); };
+    $('#on-s').onclick = () => { st.only = true; render(); };
+    let t: any; $<HTMLInputElement>('#r-q').oninput = e => { clearTimeout(t); t = setTimeout(() => { st.q = (e.target as HTMLInputElement).value; table(); }, 120); };
+    track('view_rankings', { m: st.m, level: st.level });
+    render();
+  })();
+</script>
