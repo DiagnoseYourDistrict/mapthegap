@@ -1,12 +1,12 @@
 /* Layout: navy institutional band (brand, nav, intro figures) over a calm working canvas; explore = map beside profile; then compare table, trends, methods */
 :root{
-  --hero:#0a7ea4; --hero-2:#086a8a; --saffron:#f59e0b;
+  --hero:#138808; --hero-2:#0e6b06; --saffron:#f59e0b;
   --band:#0e2a3f; --band-2:#14374f; --band-ink:#ffffff; --band-muted:#b4c6d4; --band-line:#2a4a62;
   --bg:#f3f6f8; --surface:#ffffff; --ink:#132231; --muted:#5b6876; --line:#dbe2e8; --soft:#eef2f5;
-  --accent:#16708f; --accent-ink:#ffffff; --accent-soft:#e1eff4; --gold:#e3a72f;
+  --accent:#138808; --accent-hover:#16a34a; --accent-ink:#ffffff; --accent-soft:#e6f4e4; --gold:#e3a72f;
   --other:#e3e8ec; --pilot:#c9e1ea;
   --bad:#b8382f; --bad-soft:#fbe9e7; --warn:#9a6200; --warn-soft:#fbf0dc; --good:#2f7d4f; --good-soft:#e5f3ea;
-  --c0:#16708f; --c1:#c0582b; --c2:#6a4fa3; --c3:#3d8b3d;
+  --c0:#138808; --c1:#c0582b; --c2:#6a4fa3; --c3:#3d8b3d;
   --q0:#b8452f; --q1:#e39a6a; --q2:#efe6d2; --q3:#7fb7c7; --q4:#1f6f8b; --qn:#d9dee3;
   --shadow:0 1px 2px rgba(14,42,63,.06),0 4px 16px rgba(14,42,63,.06);
   --f-display:"Plus Jakarta Sans","Helvetica Neue",Arial,sans-serif; --f-body:"Inter","Segoe UI",system-ui,sans-serif; --f-data:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -14,7 +14,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --band:#0b1d2b; --band-2:#102838; --band-ink:#eef3f7; --band-muted:#93a9ba; --band-line:#22394b;
   --bg:#0f161d; --surface:#161f29; --ink:#e4eaf0; --muted:#98a5b2; --line:#283542; --soft:#1c2733;
-  --accent:#5db6d3; --accent-ink:#0b1d2b; --accent-soft:#15343f; --gold:#e8b34a;
+  --accent:#5cc85a; --accent-hover:#7bd879; --accent-ink:#0b1d2b; --accent-soft:#17321f; --gold:#e8b34a;
   --other:#25303b; --pilot:#1f4352;
   --bad:#f07b70; --bad-soft:#3a1f1d; --warn:#e2a843; --warn-soft:#382c14; --good:#6cc490; --good-soft:#17321f;
   --c0:#5db6d3; --c1:#ec8d5c; --c2:#a891e0; --c3:#7bc47b;
@@ -23,7 +23,7 @@
 :root[data-theme="dark"]{
   --band:#0b1d2b; --band-2:#102838; --band-ink:#eef3f7; --band-muted:#93a9ba; --band-line:#22394b;
   --bg:#0f161d; --surface:#161f29; --ink:#e4eaf0; --muted:#98a5b2; --line:#283542; --soft:#1c2733;
-  --accent:#5db6d3; --accent-ink:#0b1d2b; --accent-soft:#15343f; --gold:#e8b34a;
+  --accent:#5cc85a; --accent-hover:#7bd879; --accent-ink:#0b1d2b; --accent-soft:#17321f; --gold:#e8b34a;
   --other:#25303b; --pilot:#1f4352;
   --bad:#f07b70; --bad-soft:#3a1f1d; --warn:#e2a843; --warn-soft:#382c14; --good:#6cc490; --good-soft:#17321f;
   --c0:#5db6d3; --c1:#ec8d5c; --c2:#a891e0; --c3:#7bc47b;
@@ -42,10 +42,14 @@ a{color:var(--accent)}
 .topbar{position:relative;top:0;z-index:30;background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
 .topbar>.wrap{display:flex;align-items:center;gap:10px 20px;min-height:60px;padding-block:8px}
 .logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;flex:none}
-.logo svg{width:34px;height:34px;flex:none}
+.logo svg{width:38px;height:38px;flex:none}
 .logo b{font:800 19px/1 var(--f-display);letter-spacing:-.025em;display:flex;flex-direction:column;gap:3px}
-.logo small{font:500 10px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.logo .wm span{color:var(--accent)}
+.logo small{font:700 9.5px/1 var(--f-body);letter-spacing:.09em;text-transform:uppercase;font-variant:small-caps;color:#138808}
+.logo .wm{font-family:"DM Sans",var(--f-display);font-weight:700;letter-spacing:-.02em}
+.logo .wd{color:#1a1a2e}
+.logo .wi{color:#138808}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo .wd{color:var(--ink)}:root:not([data-theme="light"]) .logo .wi,:root:not([data-theme="light"]) .logo small{color:#5cc85a}}
+a.btn.primary:hover,button.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .tabsnav{display:flex;align-items:stretch;gap:2px;margin-left:auto;align-self:stretch}
 .hsearch+.tabsnav{margin-left:0}
 .tabsnav a{position:relative;display:flex;align-items:center;gap:7px;padding:0 14px;text-decoration:none;color:var(--muted);border-radius:8px;margin-block:6px}
@@ -90,7 +94,7 @@ a{color:var(--accent)}
 /* home: the whole page is one teal canvas. Headline and search on the left; the India map floats
    straight on the teal (no panel) with a soft glow, draws itself in district by district, and pings.
    Sector tiles and coverage cards are frosted glass that rise in and gently float. */
-body.home{background:linear-gradient(180deg,var(--hero) 0,#0b7699 900px,var(--hero-2) 100%)}
+body.home{background:linear-gradient(180deg,var(--hero) 0,#107a07 900px,var(--hero-2) 100%)}
 /* on teal the top map class would melt into the page, so the home map ends in deep navy instead */
 html:has(body.home){--q4:#0b3954;--q3:#8cc8da}
 body.home main{color:#fff}
