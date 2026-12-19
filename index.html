@@ -1,9 +1,10 @@
 <meta charset="utf-8">
 <title>MapTheGap India</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: control bar; map (left) beside place profile (right); then comparison table and trend small multiples */
+/* Layout: control bar with search; role quick-starts; map (left) beside place diagnosis (right); ranking and shortlist; comparison table; trend small multiples */
 :root{
   --bg:#f5f7f8; --surface:#ffffff; --ink:#17212b; --muted:#5a6572; --line:#dde2e7; --soft:#edf0f3;
   --accent:#1d6a86; --accent-soft:#e2eff4; --other:#e4e8ec; --pilot:#cfe3ea;
@@ -24,7 +25,7 @@
   --bad:#f07b70; --bad-soft:#3a1f1d; --warn:#e2a843; --warn-soft:#382c14; --good:#6cc490; --good-soft:#17321f;
   --c0:#62b8d4; --c1:#ec8d5c; --c2:#a891e0; --c3:#7bc47b;
   --q0:#d9634c; --q1:#a9654a; --q2:#4a4a44; --q3:#3f7f91; --q4:#62b8d4; --qn:#2b3540; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
@@ -33,20 +34,33 @@ header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .brand small{display:block;font:400 12px var(--f-body);color:var(--muted)}
 .ctl{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ctl label,.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-select{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+select,input[type=search]{font:inherit;font-size:14px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);max-width:100%}
+input[type=search]{width:230px}
 #ind{max-width:330px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .seg button{font:inherit;font-size:14px;border:0;background:var(--surface);color:var(--ink);padding:5px 10px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.seg.sm button{font-size:13px;padding:3px 8px}
 button.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:6px;padding:5px 10px;cursor:pointer}
 button.btn.primary{background:var(--accent);color:var(--surface)}
+button.btn.sm{font-size:12px;padding:2px 8px}
+button.link{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline;text-align:left}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 main{padding-block:16px 48px;display:flex;flex-direction:column;gap:28px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .crumbs button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:0;text-decoration:underline}
 .crumbs span.sep{color:var(--muted)}
-.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.quick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.quick .roles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.quick details{flex-basis:100%;font-size:14px}
+.quick summary{cursor:pointer;color:var(--accent);font-weight:600}
+.quick details ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;max-width:100ch}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);font-size:14px;font-weight:600;padding:7px 14px;border-radius:8px;z-index:30;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.toast:empty{display:none}
+section,.top{scroll-margin-top:170px}
+@media (max-width:760px){header.bar{position:static}section,.top{scroll-margin-top:10px}input[type=search]{width:100%}}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:860px){.top{grid-template-columns:1fr}}
 .mapbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 #map{width:100%;height:auto;display:block;aspect-ratio:1/1;max-height:640px}
@@ -63,14 +77,28 @@ main{padding-block:16px 48px;display:flex;flex-direction:column;gap:28px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);align-items:center}
 .legend i{display:inline-block;width:22px;height:10px;border-radius:2px}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:13px;padding:5px 8px;border-radius:6px;z-index:20;max-width:260px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel h2{font:800 26px/1.1 var(--f-display);margin:0;letter-spacing:-.02em;text-wrap:balance}
+.panel h3{font:700 15px var(--f-display);margin:0}
 .panel .meta{color:var(--muted);font-size:14px;margin:0}
-.prow{display:grid;grid-template-columns:minmax(0,1fr) 92px 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.bench{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.diag{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.diag.gaps{border-left:4px solid var(--bad)}
+.diag.str{border-left:4px solid var(--good)}
+.gap{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.gap:last-child{border-bottom:0;padding-bottom:0}
+.gap .top1{display:flex;gap:8px;justify-content:space-between;align-items:baseline}
+.gap .t{font-weight:700;font-size:14px}
+.gap .sub{font-size:12px;color:var(--muted)}
+.gap .prog{font-size:13px}
+.gap .prog b{font-weight:600}
+.up{color:var(--good)} .down{color:var(--bad)}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) 92px 82px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .prow .l{font-size:14px;min-width:0}
 .prow .l small{display:block;color:var(--muted);font-size:12px}
 .num{font-family:var(--f-data);font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
-.chip{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;justify-self:end}
+.chip{font-size:11px;font-family:var(--f-body);font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap;justify-self:end}
 .chip.b{background:var(--bad-soft);color:var(--bad)} .chip.w{background:var(--warn-soft);color:var(--warn)} .chip.g{background:var(--good-soft);color:var(--good)} .chip.n{background:var(--soft);color:var(--muted)}
 .empty{color:var(--muted);font-size:14px}
 section h2.sec{font:800 22px var(--f-display);margin:0;letter-spacing:-.01em}
@@ -86,6 +114,17 @@ th:first-child,td:first-child{text-align:left;white-space:normal;min-width:220px
 thead th{font-size:13px;position:sticky;top:0;background:var(--surface)}
 td.best{font-weight:700;color:var(--good)} td.worst{font-weight:700;color:var(--bad)}
 tr.theme td{background:var(--soft);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#rktable th:first-child,#rktable td:first-child{min-width:36px;text-align:right}
+#rktable td.place{text-align:left;white-space:normal;min-width:170px}
+#rktable th.place{text-align:left}
+#rktable td.v.b{background:var(--bad-soft);color:var(--bad);font-weight:700}
+#rktable td.v.w{background:var(--warn-soft);color:var(--warn)}
+#rktable td.v.g{background:var(--good-soft);color:var(--good)}
+#rktable tr.cur td{outline:2px solid var(--accent);outline-offset:-2px}
+.needbar{display:inline-block;height:8px;border-radius:4px;background:var(--bad);vertical-align:middle;margin-right:6px;opacity:.75}
+.rkctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin-bottom:8px}
+.rkctl select{max-width:250px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
 .trendctl{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
 .trendctl select{max-width:260px}
 .multiples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -99,16 +138,44 @@ tr.theme td{background:var(--soft);font-weight:700;font-size:12px;text-transform
 a{color:var(--accent)}
 .note{font-size:12px;color:var(--muted)}
 .loading{padding:40px 0;color:var(--muted)}
+.printonly{display:none}
+@media print{
+  body{background:#fff;color:#000;font-size:12px}
+  header.bar,.quick,.crumbs,.mapbox,main>section,.noprint,.tip{display:none!important}
+  .top{display:block}
+  .panel{border:0;padding:0}
+  .printonly{display:block}
+  .diag,.gap,.prow{break-inside:avoid}
+  a{color:#000}
+}
 </style>
 
 <header class="bar"><div class="wrap">
   <div class="brand">MapTheGap<small>Know before you invest · Pilot: Assam, Bihar, Chhattisgarh, Jharkhand, Odisha</small></div>
+  <div class="ctl"><label for="q">Find a district</label><input type="search" id="q" list="dlist" placeholder="Type a name, e.g. Gaya" autocomplete="off"><datalist id="dlist"></datalist></div>
   <div class="ctl"><label for="theme">Theme</label><select id="theme"></select></div>
   <div class="ctl"><label for="ind">Indicator on the map</label><select id="ind"></select></div>
   <div class="ctl"><span class="lbl" id="lvl-l">Map units</span><div class="seg" role="group" aria-labelledby="lvl-l"><button id="lv-d" aria-pressed="true">Districts</button><button id="lv-s" aria-pressed="false">Sub-districts</button></div></div>
 </div></header>
 
 <main class="wrap">
+  <div class="quick">
+    <span class="lbl">Start here</span>
+    <div class="roles">
+      <button class="btn sm" data-role="district">I run a district: diagnose it</button>
+      <button class="btn sm" data-role="state">I oversee a state: rank its districts</button>
+      <button class="btn sm" data-role="ngo">NGO: choose where to work</button>
+      <button class="btn sm" data-role="csr">CSR: find need where progress lags</button>
+    </div>
+    <span class="toast" id="toast" role="status" aria-live="polite"></span>
+    <details><summary>How to read this tool</summary><ul>
+      <li><b>Signals</b> place a district among its peers on the latest year of each indicator: <i>Worst fifth</i>, <i>Below most</i>, <i>Middle</i> or <i>Best fifth</i>. Peers are all 137 pilot districts by default; switch a profile to compare within its own state.</li>
+      <li><b>Biggest gaps</b> lists the indicators where a place falls furthest behind its peers, across every theme, with the government programmes most directly aimed at each gap. These are starting points to explore, not prescriptions.</li>
+      <li><b>Need score</b> (in the ranking) averages how far down a place sits on the chosen indicators, from 0 (best among the places listed) to 100 (worst). It shows relative need, not absolute severity.</li>
+      <li><b>Every figure shows its year.</b> Health and nutrition come from NFHS-5 (2019-21); literacy, work and population from Census 2011; village services from Mission Antyodaya 2020. Check the year before quoting a figure.</li>
+      <li><b>Share what you see.</b> The page address keeps your place, theme and comparison, so a copied link opens the same view. "Print brief" gives a one-page district summary with sources.</li>
+    </ul></details>
+  </div>
   <nav class="crumbs" id="crumbs" aria-label="Map level"></nav>
   <div class="top">
     <div class="mapbox">
@@ -119,8 +186,29 @@ a{color:var(--accent)}
     <aside class="panel" id="panel"><p class="loading">Loading data…</p></aside>
   </div>
 
-  <section>
-    <div class="sechead"><h2 class="sec">Compare places</h2><div class="tray" id="tray"></div><span class="note">Up to 4. Click a place on the map, then "Add to comparison".</span>
+  <section id="rank">
+    <div class="sechead"><h2 class="sec">Rank and shortlist</h2><span class="note">Pick up to 3 indicators. Places are ranked against each other within the set you choose.</span></div>
+    <div class="presets" id="presets"><span class="lbl">Quick shortlists</span></div>
+    <div class="rkctl">
+      <div class="ctl"><label for="rk-scope">Places</label><select id="rk-scope"></select></div>
+      <div class="ctl"><label for="rk-i0">Indicator 1</label><select id="rk-i0"></select></div>
+      <div class="ctl"><label for="rk-i1">Indicator 2</label><select id="rk-i1"></select></div>
+      <div class="ctl"><label for="rk-i2">Indicator 3</label><select id="rk-i2"></select></div>
+      <div class="ctl"><label for="rk-sort">Order by</label><select id="rk-sort">
+        <option value="need">Greatest need first</option>
+        <option value="stuck">Greatest need where progress lags</option>
+        <option value="best">Best placed first</option>
+        <option value="improved">Most improved on indicator 1</option>
+        <option value="worsened">Least improved on indicator 1</option></select></div>
+      <div class="ctl"><label for="rk-n">Show</label><select id="rk-n"><option value="15">Top 15</option><option value="30">Top 30</option><option value="9999">All</option></select></div>
+      <button class="btn" id="rk-csv">Download CSV</button>
+    </div>
+    <p class="note" id="rk-note"></p>
+    <div class="tablewrap"><table id="rktable"></table></div>
+  </section>
+
+  <section id="compare">
+    <div class="sechead"><h2 class="sec">Compare places</h2><div class="tray" id="tray"></div><span class="note">Up to 4. Add from a profile or the ranking.</span>
       <div class="ctl" style="margin-left:auto"><label for="ctheme">Themes in table</label><select id="ctheme"></select></div></div>
     <div class="tablewrap"><table id="ctable"></table></div>
   </section>
@@ -133,8 +221,9 @@ a{color:var(--accent)}
 
   <div class="foot">
     <div><b>Boundaries.</b> Maps and long-run series use the 640 districts and 5,969 sub-districts (tehsils, blocks, talukas) of Census 2011, as harmonised by SHRUG, so the same area is compared over time. Districts created after 2011 sit inside their 2011 parent district. NFHS health figures are matched to 2011 districts by name; <span id="newd"></span> newer districts have NFHS figures that are not shown here.</div>
-    <div><b>Sources.</b> Population Census 1991, 2001, 2011; Economic Census 1990, 1998, 2005, 2013; Socio-Economic and Caste Census 2012; Mission Antyodaya 2020; DMSP and VIIRS night lights; all via <a href="https://www.devdatalab.org/shrug_download/" target="_blank" rel="noopener">SHRUG 2.2 (Development Data Lab, CC BY-NC-SA 4.0)</a>. Health: <a href="https://dhsprogram.com/publications/publication-OF43-Other-Fact-Sheets.cfm" target="_blank" rel="noopener">NFHS-4 and NFHS-5 district fact sheets (MoHFW / IIPS)</a>. Each district panel links to its own fact sheet.</div>
-    <div><b>Read with care.</b> Economic Census rounds differ in coverage, so some jumps between rounds are partly measurement. Night lights are a proxy for activity, and the two satellite series are not comparable. Mission Antyodaya figures cover rural villages only. Signals compare a place with the same kind of unit across the five pilot states; they show where to look, not why.</div>
+    <div><b>Sources.</b> Population Census 1991, 2001, 2011; Economic Census 1990, 1998, 2005, 2013; Socio-Economic and Caste Census 2012; Mission Antyodaya 2020; DMSP and VIIRS night lights; all via <a href="https://www.devdatalab.org/shrug_download/" target="_blank" rel="noopener">SHRUG 2.2 (Development Data Lab, CC BY-NC-SA 4.0)</a>. Health and nutrition: <a href="https://dhsprogram.com/publications/publication-OF43-Other-Fact-Sheets.cfm" target="_blank" rel="noopener">NFHS-4 and NFHS-5 district fact sheets (MoHFW / IIPS)</a>. Each district profile links to its own fact sheet.</div>
+    <div><b>Programmes named.</b> The programmes listed against a gap are national schemes whose stated aim matches that indicator. They are starting points for a conversation with the line department, not an assessment of how well they run in a district. Check current guidelines and what is already running before planning.</div>
+    <div><b>Read with care.</b> Economic Census rounds differ in coverage, so some jumps between rounds are partly measurement. Night lights are a proxy for activity, and the two satellite series are not comparable. Mission Antyodaya figures cover rural villages only. Census 2011 figures are now old: use them for structure, not for current levels. Signals compare a place with the same kind of unit; they show where to look, not why.</div>
   </div>
 </main>
 <div class="tip" id="tip" hidden></div>
@@ -142,36 +231,107 @@ a{color:var(--accent)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script>
 const ST={'10':'Bihar','18':'Assam','20':'Jharkhand','21':'Odisha','22':'Chhattisgarh'};
-const THEMES=['Health','Education','Jobs and livelihoods','Industry and enterprise','Agriculture and livestock','Infrastructure','Growth','Population'];
-const S={meta:null,dd:null,geoS:null,geoD:null,sub:{},subGeo:{},view:'india',state:null,district:null,level:'d',theme:'Education',ind:'flit',sel:null,cmp:['10-230','20-364','21-386','22-410'],trend:['flit','farmw','nfjobs','nl_dmsp'],ctheme:'all'};
+const THEMES=['Health','Nutrition','Education','Jobs and livelihoods','Industry and enterprise','Agriculture and livestock','Infrastructure','Growth','Population'];
+// Programmes and approaches whose stated aim matches each indicator. Starting points only; see footnote.
+const PROG={
+  h73:{a:'Growth monitoring and counselling in the first 1,000 days; safe water and sanitation',p:['Mission Poshan 2.0 (POSHAN Abhiyaan)','ICDS anganwadi services','Jal Jeevan Mission']},
+  h74:{a:'Active screening for acute malnutrition at anganwadis and referral for treatment',p:['Mission Poshan 2.0','Nutrition Rehabilitation Centres (NHM)']},
+  h76:{a:'Supplementary nutrition and take-home ration with growth tracking',p:['Mission Poshan 2.0','ICDS supplementary nutrition']},
+  h81:{a:'Iron-folic acid syrup, deworming and testing for young children',p:['Anaemia Mukt Bharat','National Deworming Day']},
+  h84:{a:'Weekly iron-folic acid, testing and treatment for women; fortified rice',p:['Anaemia Mukt Bharat','Fortified rice through the public distribution system']},
+  h72:{a:'Infant and young child feeding counselling at home visits',p:['Mission Poshan 2.0','MAA (Mothers\u2019 Absolute Affection) programme']},
+  h49:{a:'Due-list tracking of every child by ASHAs; catch-up vaccination rounds',p:['Mission Indradhanush','U-WIN digital vaccination register']},
+  h42:{a:'Transport, cash support and quality care for delivery in facilities',p:['Janani Suraksha Yojana','Janani Shishu Suraksha Karyakram','LaQshya']},
+  h33:{a:'Early registration and fixed-day antenatal check-ups',p:['Pradhan Mantri Surakshit Matritva Abhiyan','Village Health, Sanitation and Nutrition Days']},
+  h12:{a:'Enrolment drives for health cover cards',p:['Ayushman Bharat PM-JAY']},
+  h16:{a:'Keep girls in secondary school; enforce the law through Child Marriage Prohibition Officers',p:['Beti Bachao Beti Padhao','Prohibition of Child Marriage Act, 2006']},
+  h18:{a:'Adolescent health services, counselling and delaying marriage',p:['Rashtriya Kishor Swasthya Karyakram','Beti Bachao Beti Padhao']},
+  lit:{a:'Adult and foundational literacy',p:['ULLAS (New India Literacy Programme)','NIPUN Bharat']},
+  flit:{a:'Adult literacy for women; foundational learning for girls',p:['ULLAS (New India Literacy Programme)','NIPUN Bharat']},
+  h15:{a:'Help girls finish secondary school: hostels, transport, scholarships',p:['Samagra Shiksha (Kasturba Gandhi Balika Vidyalayas)','Beti Bachao Beti Padhao']},
+  h1:{a:'Enrolment drives and residential schooling for girls',p:['Samagra Shiksha (Kasturba Gandhi Balika Vidyalayas)']},
+  v_hs:{a:'Expand or upgrade secondary schools within reach of villages',p:['Samagra Shiksha (secondary)','PM SHRI schools']},
+  oos:{a:'Identify out-of-school children and bring them back with special training',p:['Samagra Shiksha (special training for out-of-school children)']},
+  wpr:{a:'Wage work and self-employment for rural households',p:['MGNREGS','DAY-NRLM']},
+  fwpr:{a:'Women\u2019s self-help groups, enterprise and skilling',p:['DAY-NRLM (Lakhpati Didi)','DDU-GKY']},
+  farmw:{a:'Non-farm jobs and enterprise to diversify away from farming',p:['PMEGP','PM Formalisation of Micro Food Processing Enterprises','DDU-GKY']},
+  agl:{a:'Secure wage work and skills for landless farm labourers',p:['MGNREGS','DDU-GKY','DAY-NRLM']},
+  nonfarmhh:{a:'Credit and support for village enterprises',p:['Start-up Village Entrepreneurship Programme','PM Mudra Yojana','PMEGP']},
+  pov:{a:'Income support, wage work and food security for poor households',p:['MGNREGS','DAY-NRLM','National Food Security Act / PDS']},
+  cons:{a:'Raise rural incomes through livelihoods and wage work',p:['DAY-NRLM','MGNREGS']},
+  nfjobs:{a:'Support for local enterprise and a district product',p:['One District One Product','PMEGP','District Industries Centre']},
+  mfgjobs:{a:'Manufacturing clusters and food processing units',p:['One District One Product','PM Formalisation of Micro Food Processing Enterprises','MSE Cluster Development Programme']},
+  mfgshare:{a:'Manufacturing clusters and food processing units',p:['One District One Product','MSE Cluster Development Programme']},
+  hired:{a:'Credit and registration so firms can grow beyond self-employment',p:['PM Mudra Yojana','Udyam registration','Credit Guarantee Fund Trust for Micro and Small Enterprises']},
+  femjobs:{a:'Women-led enterprise and childcare that lets women work',p:['Stand-Up India','DAY-NRLM enterprise support']},
+  firms:{a:'Credit and support for new enterprises',p:['PMEGP','PM Mudra Yojana','Start-up Village Entrepreneurship Programme']},
+  irrig:{a:'Micro-irrigation and water harvesting',p:['PM Krishi Sinchayee Yojana (Per Drop More Crop)','MGNREGS water conservation works','Mission Amrit Sarovar']},
+  v_vet:{a:'Doorstep animal health care',p:['Mobile Veterinary Units (Livestock Health and Disease Control)']},
+  v_soil:{a:'Village-level soil testing and advice',p:['Soil Health Card scheme']},
+  v_road:{a:'All-weather road links for unconnected villages',p:['PM Gram Sadak Yojana']},
+  v_power:{a:'Reliable last-mile electricity supply',p:['Revamped Distribution Sector Scheme']},
+  v_piped:{a:'Functional tap connections for every household',p:['Jal Jeevan Mission']},
+  v_bank:{a:'Bank branches, banking correspondents and post office banking',p:['PM Jan Dhan Yojana','India Post Payments Bank']},
+  v_bband:{a:'Broadband to the village panchayat and beyond',p:['BharatNet']},
+  v_transport:{a:'Rural transport services run by community groups or the state',p:['Aajeevika Grameen Express Yojana (DAY-NRLM)','State rural bus services']},
+  kutcha:{a:'Pucca houses for households in kutcha homes',p:['PM Awas Yojana (Gramin)']},
+  h7:{a:'Last-mile household electricity connections',p:['Revamped Distribution Sector Scheme']},
+  h9:{a:'Toilet use and solid and liquid waste management',p:['Swachh Bharat Mission (Grameen) Phase II']},
+  h10:{a:'LPG connections and help with refills',p:['PM Ujjwala Yojana']},
+  csr:{a:'Change attitudes to daughters and enforce the law on sex selection',p:['Beti Bachao Beti Padhao','PC-PNDT Act, 1994']},
+};
+const NOGAP=new Set(['nl_dmsp','nl_viirs','urban']); // growth proxies: shown, but not read as problems to fix
+const PRESETS=[
+  {k:'Child nutrition',i:['h73','h81','h72']},
+  {k:'Mothers and newborns',i:['h33','h42','h49']},
+  {k:'Girls: school and early marriage',i:['h15','h16','h18']},
+  {k:'Rural livelihoods',i:['pov','fwpr','nonfarmhh']},
+  {k:'Basic services',i:['v_piped','h9','v_road']},
+  {k:'Farm productivity',i:['irrig','v_soil','agl']},
+];
+const S={meta:null,dd:null,geoS:null,geoD:null,sub:{},subGeo:{},view:'india',state:null,district:null,level:'d',theme:'Nutrition',ind:'h73',sel:null,bench:'pilot',
+  cmp:['20-364','10-230'],trend:['flit','farmw','nfjobs','nl_dmsp'],ctheme:'all',rk:{scope:'all',inds:['h73','h81','h72'],sort:'need',n:15}};
 const $=s=>document.querySelector(s); const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IND=id=>S.meta.indicators.find(i=>i.id===id);
 const levelOf=id=>id.split('-').length===3?'s':'d';
 function fmt(v,u){ if(v==null) return '—'; if(u==='people') return Math.round(v).toLocaleString('en-IN'); if(u==='Rs') return '₹'+Math.round(v).toLocaleString('en-IN');
   return Math.abs(v)>=1000?Math.round(v).toLocaleString('en-IN'):(Math.abs(v)>=100?v.toFixed(0):v.toFixed(1)); }
 const unitSfx=u=>u==='%'||u==='% of villages'?'%':'';
-const ylab=(y,id)=>(id&&id[0]==='h'&&/^h\d/.test(id)&&S.meta.year_labels[y])||y;
+const fmtU=(v,u)=>fmt(v,u)+(v==null?'':unitSfx(u));
+const ylab=(y,id)=>(id&&/^h\d/.test(id)&&S.meta.year_labels[y])||y;
 function seriesOf(ind,pid){ const L=levelOf(pid); const src=L==='d'?S.dd:(S.sub[pid.slice(0,2)]||{}); return (src[ind]||{})[pid]||null; }
 function latest(ind,pid){ const s=seriesOf(ind,pid); if(!s) return null; const ys=Object.keys(s).sort(); const y=ys[ys.length-1]; return {y,v:s[y],first:ys.length>1?{y:ys[0],v:s[ys[0]]}:null}; }
 function nameOf(pid){ const L=levelOf(pid); if(L==='d') return S.meta.districts[pid].n; const f=(S.subGeo[pid.slice(0,2)]||{features:[]}).features.find(f=>f.properties.id===pid); return f?f.properties.subdistrict_name:pid; }
 function parentOf(pid){ const L=levelOf(pid); const st=ST[pid.slice(0,2)]; return L==='d'?st:(S.meta.districts[pid.slice(0,6)]?.n+', '+st); }
-// ranking among same-level units across all pilot states (latest year of each)
-function pool(ind,L,yr){ const out=[]; if(L==='d'){ const m=S.dd[ind]||{}; for(const p in m){ const v=m[p][yr]; if(v!=null) out.push(v);} } else { for(const c in S.sub){ const m=(S.sub[c][ind]||{}); for(const p in m){ const v=m[p][yr]; if(v!=null) out.push(v);} } } return out; }
-function signal(ind,pid){ const I=IND(ind); const l=latest(ind,pid); if(!l||!I.dir) return null; const P=pool(ind,levelOf(pid),l.y); if(P.length<5) return null;
+// values of the same kind of unit in year yr, across all pilot states or within one state (stc)
+function pool(ind,L,yr,stc){ const out=[]; const take=m=>{ for(const p in m){ if(stc&&!p.startsWith(stc+'-')) continue; const v=m[p][yr]; if(v!=null) out.push(v);} };
+  if(L==='d') take(S.dd[ind]||{}); else for(const c in S.sub){ if(stc&&c!==stc) continue; take(S.sub[c][ind]||{}); } return out; }
+function signal(ind,pid,bench){ const I=IND(ind); const l=latest(ind,pid); if(!l||!I.dir) return null; const stc=(bench||S.bench)==='state'?pid.slice(0,2):null; const P=pool(ind,levelOf(pid),l.y,stc); if(P.length<5) return null;
   const better=P.filter(x=>I.dir>0?x>l.v:x<l.v).length; return {share:better/(P.length-1),rank:better+1,n:P.length}; }
-function chip(s){ if(!s) return '<span class="chip n">Context</span>'; if(s.share>=.8) return '<span class="chip b">Worst fifth</span>'; if(s.share>=.6) return '<span class="chip w">Below most</span>'; if(s.share<=.2) return '<span class="chip g">Best fifth</span>'; return '<span class="chip n">Middle</span>'; }
+const sigCls=s=>!s?'n':s.share>=.8?'b':s.share>=.6?'w':s.share<=.2?'g':'n';
+function chip(s){ if(!s) return '<span class="chip n">Context</span>'; return {b:'<span class="chip b">Worst fifth</span>',w:'<span class="chip w">Below most</span>',g:'<span class="chip g">Best fifth</span>',n:'<span class="chip n">Middle</span>'}[sigCls(s)]; }
+const median=(ind,L,yr,stc)=>{ const P=pool(ind,L,yr,stc); return P.length?d3.median(P):null; };
+function trendWord(I,l){ if(!l||!l.first||!I.dir) return ''; const d=(l.v-l.first.v)*I.dir;
+  const w=d>0?'<span class="up">improving</span>':d<0?'<span class="down">worsening</span>':'flat'; return `${w}, ${(l.v-l.first.v>0?'+':'')}${fmt(l.v-l.first.v,I.unit)} since ${ylab(l.first.y,I.id)}`; }
+const benchName=pid=>S.bench==='state'?`${levelOf(pid)==='d'?'districts':'sub-districts'} in ${ST[pid.slice(0,2)]}`:`${levelOf(pid)==='d'?'districts':'sub-districts'} in the 5 pilot states`;
+
+// ---------------- data loading ----------------
+const subP={}, geoP={};
+function ensureSubData(c){ return subP[c] ||= fetch('data_s_'+c+'.json').then(r=>r.json()).then(d=>{S.sub[c]=d;}); }
+function ensureSub(c){ return Promise.all([ensureSubData(c), geoP[c] ||= fetch('geo_subdist_'+c+'.json').then(r=>r.json()).then(g=>{S.subGeo[c]=g;})]); }
+const ensureAllSubData=()=>Promise.all(Object.keys(ST).map(ensureSubData));
 
 // ---------------- map ----------------
 const svg=d3.select('#map'), W=600,H=600; const gRoot=svg.append('g');
 const tip=$('#tip');
 function showTip(e,html){ tip.innerHTML=html; tip.hidden=false; const x=Math.min(e.clientX+12,innerWidth-270); tip.style.left=x+'px'; tip.style.top=(e.clientY+12)+'px'; }
 function hideTip(){ tip.hidden=true; }
-function colorScale(ind,vals){ const I=IND(ind); const q=d3.scaleQuantile().domain(vals).range([0,1,2,3,4]); const cols=['--q0','--q1','--q2','--q3','--q4'].map(css); const neutral=['--q2','--q3','--q3','--q4','--q4'].map(css);
+function colorScale(ind,vals){ const I=IND(ind); const q=d3.scaleQuantile().domain(vals).range([0,1,2,3,4]); const cols=['--q0','--q1','--q2','--q3','--q4'].map(css);
   return v=> v==null?css('--qn'): (I.dir===0? d3.interpolateRgb(css('--q2'),css('--q4'))(q(v)/4) : cols[I.dir>0?q(v):4-q(v)]); }
-async function ensureSub(code){ if(!S.subGeo[code]){ const [g,d]=await Promise.all([fetch('geo_subdist_'+code+'.json').then(r=>r.json()),fetch('data_s_'+code+'.json').then(r=>r.json())]); S.subGeo[code]=g; S.sub[code]=d; } }
 async function drawMap(){
   gRoot.selectAll('*').remove(); hideTip();
-  const I=IND(S.ind); let feats, units, fitTo, ghost=[];
+  const I=IND(S.ind); let feats, fitTo, ghost=[];
   if(S.view==='india'){
     fitTo={type:'FeatureCollection',features:S.geoS.features};
     const proj=d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],fitTo), path=d3.geoPath(proj);
@@ -179,9 +339,10 @@ async function drawMap(){
       .on('mousemove',(e,d)=>showTip(e, d.properties.pilot? `<b>${d.properties.state_name}</b><br>Click to open its districts` : `${d.properties.state_name}<br>Not in the pilot yet`)).on('mouseleave',hideTip)
       .on('click',(e,d)=>{ if(d.properties.pilot) go('state',d.properties.pc11_state_id); });
     gRoot.selectAll('text').data(S.geoS.features.filter(f=>f.properties.pilot)).join('text').attr('x',d=>path.centroid(d)[0]).attr('y',d=>path.centroid(d)[1]).attr('text-anchor','middle').text(d=>d.properties.state_name);
-    $('#maptitle').textContent='India'; $('#mapnote').textContent='Pilot states are shaded. Click one.'; $('#legend').innerHTML=''; crumbs(); return;
+    $('#maptitle').textContent='India'; $('#mapnote').textContent='Pilot states are shaded. Click one, or search for a district.'; $('#legend').innerHTML=''; crumbs(); syncHash(); return;
   }
   const wantSub = S.level==='s' && I.level==='ds';
+  if(wantSub||S.view==='district') await ensureAllSubData(); // sub-district ranks compare against every pilot state, not only the ones opened so far
   if(S.view==='state'){
     if(wantSub){ await ensureSub(S.state); feats=S.subGeo[S.state].features; } else feats=S.geoD.features.filter(f=>f.properties.pc11_state_id===S.state);
     fitTo={type:'FeatureCollection',features:S.geoD.features.filter(f=>f.properties.pc11_state_id===S.state)};
@@ -196,56 +357,143 @@ async function drawMap(){
   const vals=feats.map(val).filter(v=>v!=null); const col=vals.length?colorScale(S.ind,vals):()=>css('--qn');
   gRoot.selectAll('path.ghost').data(ghost).join('path').attr('class','ghost').attr('d',path);
   gRoot.selectAll('path.unit').data(feats).join('path').attr('class',d=>'unit'+(S.sel===d.properties.id?' sel':'')).attr('d',path).attr('fill',d=>col(val(d)))
-    .on('mousemove',(e,d)=>{ const l=latest(S.ind,d.properties.id); showTip(e,`<b>${d.properties.district_name||d.properties.subdistrict_name}</b><br>${I.label}: ${l?fmt(l.v,I.unit)+unitSfx(I.unit)+' ('+ylab(l.y,S.ind)+')':'no data'}`); })
+    .on('mousemove',(e,d)=>{ const id=d.properties.id; const l=latest(S.ind,id); const sg=levelOf(id)==='d'||S.sub[id.slice(0,2)]?signal(S.ind,id):null;
+      showTip(e,`<b>${d.properties.district_name||d.properties.subdistrict_name}</b><br>${I.label}: ${l?fmtU(l.v,I.unit)+' ('+ylab(l.y,S.ind)+')':'no data'}${sg?'<br>Rank '+sg.rank+' of '+sg.n+' '+benchName(id):''}<br><i>Click for its diagnosis</i>`); })
     .on('mouseleave',hideTip).on('click',(e,d)=>select(d.properties.id));
   gRoot.selectAll('path.sel').raise();
   const titlePlace = S.view==='state'?ST[S.state]:S.meta.districts[S.district].n;
   $('#maptitle').textContent=titlePlace+': '+I.label;
   const yrs=[...new Set(feats.map(f=>latest(S.ind,f.properties.id)?.y).filter(Boolean))];
-  $('#mapnote').textContent=(yrs.length?ylab(yrs.sort().pop(),S.ind):'')+(S.level==='s'&&I.level==='d'?' · District data only':'')+(wantSub||S.view==='district'?' · Sub-districts':' · Districts');
-  // legend
+  $('#mapnote').textContent=(yrs.length?ylab(yrs.sort().pop(),S.ind):'')+(S.level==='s'&&I.level==='d'?' · District data only':'')+(wantSub||(S.view==='district'&&I.level==='ds')?' · Sub-districts':' · Districts');
   if(vals.length){ const q=d3.scaleQuantile().domain(vals).range([0,1,2,3,4]).quantiles(); const lo=d3.min(vals),hi=d3.max(vals); const edges=[lo,...q,hi];
-    const order = I.dir<0?[4,3,2,1,0]:[0,1,2,3,4];
-    $('#legend').innerHTML=(I.dir===0?'':`<span>${I.dir>0?'Lower is worse':'Higher is worse'}:</span>`)+edges.slice(0,5).map((e,k)=>`<span><i style="background:${I.dir===0?d3.interpolateRgb(css('--q2'),css('--q4'))(k/4):css('--q'+(I.dir>0?k:4-k))}"></i>${fmt(e,I.unit)}–${fmt(edges[k+1],I.unit)}</span>`).join('')+`<span><i style="background:var(--qn)"></i>No data</span>`;
+    $('#legend').innerHTML=(I.dir===0?'':`<span>${I.dir>0?'Lower is worse':'Higher is worse'}:</span>`)+edges.slice(0,5).map((e,k)=>`<span><i style="background:${I.dir===0?d3.interpolateRgb(css('--q2'),css('--q4'))(k/4):css('--q'+(I.dir>0?k:4-k))}"></i>${fmt(e,I.unit)}–${fmt(edges[k+1],I.unit)}</span>`).join('')+`<span><i style="background:var(--qn)"></i>No data</span><span>Colours split the places on this map into fifths.</span>`;
   } else $('#legend').innerHTML='<span>No data for this indicator at this level.</span>';
-  crumbs();
+  crumbs(); syncHash();
 }
 function crumbs(){ const c=[`<button data-go="india">India</button>`]; if(S.state) c.push(`<span class="sep">›</span>`+(S.view==='state'?`<b>${ST[S.state]}</b>`:`<button data-go="state">${ST[S.state]}</button>`)); if(S.view==='district') c.push(`<span class="sep">›</span><b>${S.meta.districts[S.district].n}</b>`);
   $('#crumbs').innerHTML=c.join(' '); $('#crumbs').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.go, b.dataset.go==='state'?S.state:null)); }
-async function go(view,arg){ S.view=view; if(view==='india'){S.state=null;S.district=null;} if(view==='state'){S.state=arg||S.state;S.district=null;} if(view==='district'){S.district=arg;S.state=arg.slice(0,2);} await drawMap(); }
-async function select(pid){ S.sel=pid; if(levelOf(pid)==='s') await ensureSub(pid.slice(0,2)); renderPanel(); d3.selectAll('#map path.unit').classed('sel',d=>d.properties.id===pid); d3.selectAll('#map path.sel').raise(); }
+async function go(view,arg){ S.view=view; if(view==='india'){S.state=null;S.district=null;} if(view==='state'){S.state=arg||S.state;S.district=null;} if(view==='district'){S.district=arg;S.state=arg.slice(0,2);} await drawMap(); fillScope(); }
+async function select(pid){ S.sel=pid; if(levelOf(pid)==='s'){ await ensureSub(pid.slice(0,2)); await ensureAllSubData(); } renderPanel(); d3.selectAll('#map path.unit').classed('sel',d=>d.properties.id===pid); d3.selectAll('#map path.sel').raise(); fillScope(); renderRank(); }
+// Opening a district shows its blocks, so a district-only indicator (e.g. NFHS) is swapped for one that has block figures.
+async function openDistrict(pid){ let sw=null;
+  if(IND(S.ind).level!=='ds'){ const inTheme=S.meta.indicators.find(i=>i.theme===S.theme&&i.level==='ds'&&i.dir);
+    const pick=inTheme||IND('flit'); S.ind=pick.id; if(pick.theme!==S.theme){ S.theme=pick.theme; $('#theme').value=S.theme; } fillInd(); sw=pick.label; }
+  await go('district',pid); await select(pid); return sw; }
 
-// ---------------- panel ----------------
-function renderPanel(){
+// ---------------- panel: place diagnosis ----------------
+function diagnose(pid){ const L=levelOf(pid); const rows=[];
+  for(const i of S.meta.indicators){ if(!i.dir||NOGAP.has(i.id)||(L==='s'&&i.level!=='ds')) continue; const sg=signal(i.id,pid); if(!sg) continue; rows.push({i,sg,l:latest(i.id,pid)}); }
+  return {gaps:rows.filter(r=>r.sg.share>=.6).sort((a,b)=>b.sg.share-a.sg.share), strengths:rows.filter(r=>r.sg.share<=.2).sort((a,b)=>a.sg.share-b.sg.share), n:rows.length}; }
+function gapHtml(r,pid,withProg){ const {i,sg,l}=r; const L=levelOf(pid); const st=pid.slice(0,2);
+  const sm=median(i.id,L,l.y,st), pm=median(i.id,L,l.y,null); const pr=PROG[i.id];
+  return `<div class="gap"><div class="top1"><span class="t">${i.label}</span><span class="num"><b>${fmtU(l.v,i.unit)}</b> ${chip(sg)}</span></div>
+    <span class="sub">${ylab(l.y,i.id)} · rank ${sg.rank} of ${sg.n} · ${ST[st]} median ${fmtU(sm,i.unit)} · pilot median ${fmtU(pm,i.unit)}${l.first?' · '+trendWord(i,l):''} · ${i.theme}</span>
+    ${withProg&&pr?`<span class="prog"><b>What can help:</b> ${pr.a}. <span class="note">Programmes: ${pr.p.join('; ')}.</span></span>`:''}</div>`; }
+function renderPanel(opts={}){
   const pid=S.sel; const P=$('#panel');
-  if(!pid){ P.innerHTML=`<h2>Pick a place</h2><p class="meta">Click a pilot state on the map, then a district or sub-district. Its figures for the chosen theme appear here.</p><p class="note">The map colours each place by the indicator chosen at the top. Use "Sub-districts" to see blocks and tehsils.</p>`; return; }
-  const L=levelOf(pid); const inds=S.meta.indicators.filter(i=>i.theme===S.theme && (L==='d'||i.level==='ds'));
-  const pop=latest('pop',pid); const pdf=L==='d'?S.meta.districts[pid].pdf:null;
+  if(!pid){ P.innerHTML=`<h2>Pick a place</h2><p class="meta">Search for a district at the top, or click a pilot state on the map and then a district or sub-district. You will see its biggest gaps across every theme, what can help, and how it compares.</p>`; syncHash(); return; }
+  const L=levelOf(pid); const all=opts.all; const themes=all?THEMES:[S.theme];
+  const pop=latest('pop',pid); const pdf=L==='d'?S.meta.districts[pid].pdf:null; const dg=diagnose(pid);
   let h=`<div><h2>${nameOf(pid)}</h2><p class="meta">${L==='d'?'District':'Sub-district'} · ${parentOf(pid)}${pop?' · '+fmt(pop.v,'people')+' people (2011)':''}</p></div>`;
-  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap">${L==='d'?`<button class="btn" id="b-sub">Show its sub-districts</button>`:''}<button class="btn primary" id="b-add" ${S.cmp.includes(pid)||S.cmp.length>=4?'disabled':''}>${S.cmp.includes(pid)?'In comparison':'Add to comparison'}</button></div>`;
-  h+=`<div class="lbl">${S.theme} · latest year, with signal among all ${L==='d'?'districts':'sub-districts'} in the pilot</div><div>`;
-  if(!inds.length) h+=`<p class="empty">${S.theme} data is available for districts only. Pick the district to see it.</p>`;
-  for(const i of inds){ const l=latest(i.id,pid); const sg=signal(i.id,pid);
-    const ch = l&&l.first? (l.v-l.first.v) : null;
-    h+=`<div class="prow"><div class="l">${i.label}<small>${l?ylab(l.y,i.id):'no data'}${l&&l.first?' · '+(ch>0?'+':'')+fmt(ch,i.unit)+' since '+ylab(l.first.y,i.id):''}${sg?' · rank '+sg.rank+' of '+sg.n:''}</small></div><div class="num">${l?fmt(l.v,i.unit)+unitSfx(i.unit):'—'}</div>${chip(sg)}</div>`; }
-  h+=`</div><p class="note">${pdf?`Health figures: <a href="${pdf}" target="_blank" rel="noopener">NFHS-5 fact sheet for ${nameOf(pid)} (PDF)</a>. `:''}Other figures: SHRUG 2.2 tables built from the official sources listed at the foot of the page.</p>`;
+  h+=`<div class="actions noprint">${L==='d'&&S.view!=='district'?`<button class="btn" id="b-sub">Show its sub-districts</button>`:''}<button class="btn primary" id="b-add" ${S.cmp.includes(pid)||S.cmp.length>=4?'disabled':''}>${S.cmp.includes(pid)?'In comparison':S.cmp.length>=4?'Comparison full':'Add to comparison'}</button><button class="btn" id="b-print">Print brief</button><button class="btn" id="b-link">Copy link</button></div>`;
+  h+=`<div class="bench noprint"><span class="lbl" id="bench-l">Compare with</span><div class="seg sm" role="group" aria-labelledby="bench-l"><button data-b="pilot" aria-pressed="${S.bench==='pilot'}">All 5 pilot states</button><button data-b="state" aria-pressed="${S.bench==='state'}">Only ${ST[pid.slice(0,2)]}</button></div></div>`;
+  h+=`<p class="printonly note">Signals compare ${nameOf(pid)} with ${benchName(pid)}. Printed from MapTheGap, ${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}. ${esc(location.href)}</p>`;
+  // diagnosis
+  h+=`<div class="diag gaps"><h3>Biggest gaps <span class="note">where it sits in the bottom 40% of ${benchName(pid)}</span></h3>`;
+  h+= dg.gaps.length? dg.gaps.slice(0,all?12:6).map(r=>gapHtml(r,pid,true)).join('') : `<p class="empty">No indicator puts it in the bottom 40% of its peers. Look at the theme details below for smaller gaps.</p>`;
+  if(!all&&dg.gaps.length>6) h+=`<p class="note">${dg.gaps.length-6} more gaps below the top six. "Print brief" lists up to twelve.</p>`;
+  if(L==='s') h+=`<p class="note">Health, nutrition and some education figures exist for districts only. Open ${S.meta.districts[pid.slice(0,6)]?.n} to see them.</p>`;
+  h+=`</div>`;
+  if(dg.strengths.length) h+=`<div class="diag str"><h3>Relative strengths <span class="note">top fifth of its peers</span></h3>${dg.strengths.slice(0,4).map(r=>gapHtml(r,pid,false)).join('')}</div>`;
+  // theme details
+  for(const t of themes){ const inds=S.meta.indicators.filter(i=>i.theme===t && (L==='d'||i.level==='ds'));
+    h+=`<div><div class="lbl">${t} · all indicators${all?'':' <span class="noprint">(change the theme at the top)</span>'}</div>`;
+    if(!inds.length) h+=`<p class="empty">${t} data is available for districts only.</p>`;
+    for(const i of inds){ const l=latest(i.id,pid); const sg=signal(i.id,pid); const sm=l?median(i.id,L,l.y,pid.slice(0,2)):null;
+      h+=`<div class="prow"><div class="l">${i.label}<small>${l?ylab(l.y,i.id):'no data'}${l&&l.first?' · '+(l.v-l.first.v>0?'+':'')+fmt(l.v-l.first.v,i.unit)+' since '+ylab(l.first.y,i.id):''}${sg?' · rank '+sg.rank+' of '+sg.n:''}${sm!=null?' · '+ST[pid.slice(0,2)]+' median '+fmtU(sm,i.unit):''}</small></div><div class="num">${l?fmtU(l.v,i.unit):'—'}</div>${chip(sg)}</div>`; }
+    h+=`</div>`; }
+  h+=`<p class="note">${pdf?`Health and nutrition figures: <a href="${pdf}" target="_blank" rel="noopener">NFHS-5 fact sheet for ${nameOf(pid)} (PDF)</a>. `:''}Other figures: SHRUG 2.2 tables built from the official sources listed at the foot of the page.</p>`;
   P.innerHTML=h;
-  const bs=$('#b-sub'); if(bs) bs.onclick=()=>go('district',pid);
-  $('#b-add').onclick=()=>{ if(!S.cmp.includes(pid)&&S.cmp.length<4){ S.cmp.push(pid); renderCompare(); renderTrends(); renderPanel(); } };
+  const bs=$('#b-sub'); if(bs) bs.onclick=async()=>{ const sw=await openDistrict(pid); if(sw) toast('Map now shows '+sw+' for each block; health and nutrition figures exist for whole districts only.'); };
+  $('#b-add').onclick=()=>addCmp(pid);
+  $('#b-print').onclick=printBrief;
+  $('#b-link').onclick=()=>{ syncHash(); (navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(()=>toast('Link copied. It opens this exact view.'),()=>toast('Copy the address bar to share this view.')); };
+  P.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{ S.bench=b.dataset.b; renderPanel(); });
+  syncHash();
 }
+function printBrief(){ renderPanel({all:true}); const done=()=>{ renderPanel(); window.removeEventListener('afterprint',done); }; window.addEventListener('afterprint',done); window.print(); }
+function addCmp(pid){ if(!S.cmp.includes(pid)&&S.cmp.length<4){ S.cmp.push(pid); renderCompare(); renderTrends(); renderPanel(); renderRank(); toast(nameOf(pid)+' added to the comparison below.'); } }
+let toastT; function toast(m){ const t=$('#toast'); t.textContent=m; clearTimeout(toastT); toastT=setTimeout(()=>t.textContent='',4000); }
+
+// ---------------- rank and shortlist ----------------
+function fillScope(){ const sc=$('#rk-scope'); if(!sc) return; const d=S.district||(S.sel&&levelOf(S.sel)==='d'?S.sel:null);
+  const opts=[['all','All 137 pilot districts'],...Object.entries(ST).map(([c,n])=>[c,'Districts in '+n])]; if(d) opts.push(['sub:'+d,'Sub-districts in '+S.meta.districts[d].n]);
+  let changed=false; if(S.rk.scope.startsWith('sub:')&&!opts.some(o=>o[0]===S.rk.scope)){ S.rk.scope='all'; changed=true; }
+  sc.innerHTML=opts.map(([v,t])=>`<option value="${v}" ${v===S.rk.scope?'selected':''}>${t}</option>`).join(''); if(changed){ fillRankInds(); renderRank(); } }
+function fillRankInds(){ const L=S.rk.scope.startsWith('sub:')?'s':'d';
+  const opt=(sel,none)=>(none?`<option value="">— none —</option>`:'')+THEMES.map(t=>{ const o=S.meta.indicators.filter(i=>i.theme===t&&i.dir&&(L==='d'||i.level==='ds')); return o.length?`<optgroup label="${t}">${o.map(i=>`<option value="${i.id}" ${sel===i.id?'selected':''}>${i.label}</option>`).join('')}</optgroup>`:''; }).join('');
+  [0,1,2].forEach(k=>{ const v=S.rk.inds[k]; const ok=v&&IND(v)&&(L==='d'||IND(v).level==='ds'); if(!ok) S.rk.inds[k]=k===0?(L==='d'?'h73':'flit'):''; $('#rk-i'+k).innerHTML=opt(S.rk.inds[k],k>0); }); }
+async function rankData(){ const sc=S.rk.scope; let L='d',units;
+  if(sc.startsWith('sub:')){ L='s'; const dist=sc.slice(4), c=dist.slice(0,2); await ensureSub(c); units=Object.keys(S.sub[c].pop||{}).filter(p=>p.startsWith(dist+'-')); }
+  else units=Object.keys(S.meta.districts).filter(p=>sc==='all'||p.startsWith(sc+'-'));
+  const inds=S.rk.inds.filter(Boolean).map(IND).filter(i=>i&&(L==='d'||i.level==='ds'));
+  const rows=units.map(p=>({p,vals:inds.map(i=>latest(i.id,p)),b:[]}));
+  inds.forEach((I,k)=>{ const arr=rows.map(r=>r.vals[k]?.v).filter(v=>v!=null);
+    rows.forEach(r=>{ const l=r.vals[k]; r.b[k]= (!l||arr.length<3)?null : arr.filter(x=>I.dir>0?x>l.v:x<l.v).length/(arr.length-1); }); });
+  rows.forEach(r=>{ const bs=r.b.filter(x=>x!=null); r.need=bs.length?100*d3.mean(bs):null; const l=r.vals[0]; r.prog=l&&l.first&&inds[0]?(l.v-l.first.v)*inds[0].dir:null; r.pop=latest('pop',r.p)?.v; });
+  const progMed=d3.median(rows.map(r=>r.prog).filter(v=>v!=null));
+  const by=(f,desc)=>(a,b)=>{ const x=f(a),y=f(b); if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return desc?y-x:x-y; };
+  const s=S.rk.sort;
+  if(s==='need') rows.sort(by(r=>r.need,true)); else if(s==='best') rows.sort(by(r=>r.need,false));
+  else if(s==='improved') rows.sort(by(r=>r.prog,true)); else if(s==='worsened') rows.sort(by(r=>r.prog,false));
+  else if(s==='stuck'){ rows.forEach(r=>r.lag=r.prog==null||progMed==null?null:(r.prog<=progMed?1:0)); rows.sort((a,b)=>((b.lag??-1)-(a.lag??-1))||by(r=>r.need,true)(a,b)); }
+  return {L,inds,rows,progMed}; }
+async function renderRank(){ if(!S.meta) return; const {L,inds,rows,progMed}=await rankData(); const many=S.rk.scope==='all';
+  const I0=inds[0]; const firstY=rows.map(r=>r.vals[0]?.first?.y).find(Boolean), lastY=rows.map(r=>r.vals[0]?.y).find(Boolean);
+  const showN=Math.min(+S.rk.n,rows.length); const unitW=L==='d'?'districts':'sub-districts';
+  let h=`<thead><tr><th>#</th><th class="place">${L==='d'?'District':'Sub-district'}</th>${many?'<th class="place">State</th>':''}<th>People (2011)</th>${inds.map(i=>`<th title="${esc(i.source)}">${esc(i.label)}<br><span class="note">${i.unit==='people'?'':i.unit} · ${i.dir>0?'higher is better':'lower is better'}</span></th>`).join('')}${I0&&firstY?`<th>Change in ${esc(I0.label.split(' (')[0])}<br><span class="note">${ylab(firstY,I0.id)} to ${ylab(lastY,I0.id)}</span></th>`:''}<th>Need score<br><span class="note">0 best · 100 worst</span></th><th></th></tr></thead><tbody>`;
+  rows.slice(0,showN).forEach((r,k)=>{ const cur=r.p===S.sel;
+    h+=`<tr class="${cur?'cur':''}"><td class="num">${k+1}</td><td class="place"><button class="link" data-open="${r.p}">${esc(nameOf(r.p))}</button></td>${many?`<td class="place">${ST[r.p.slice(0,2)]}</td>`:''}<td class="num">${fmt(r.pop,'people')}</td>`+
+      inds.map((i,j)=>{ const l=r.vals[j]; const b=r.b[j]; const cls=b==null?'':b>=.8?'b':b>=.6?'w':b<=.2?'g':''; return `<td class="num v ${cls}">${l?fmtU(l.v,i.unit)+' <span class="note">'+ylab(l.y,i.id)+'</span>':'—'}</td>`; }).join('')+
+      (I0&&firstY?`<td class="num ${r.prog==null?'':r.prog>0?'up':r.prog<0?'down':''}">${r.prog==null?'—':((r.vals[0].v-r.vals[0].first.v)>0?'+':'')+fmt(r.vals[0].v-r.vals[0].first.v,I0.unit)}</td>`:'')+
+      `<td class="num">${r.need==null?'—':`<span class="needbar" style="width:${Math.round(r.need*.5)}px"></span>${Math.round(r.need)}`}</td><td><button class="btn sm" data-add="${r.p}" ${S.cmp.includes(r.p)||S.cmp.length>=4?'disabled':''}>${S.cmp.includes(r.p)?'In comparison':'+ Compare'}</button></td></tr>`; });
+  $('#rktable').innerHTML=h+'</tbody>';
+  const sortTxt={need:'greatest need first',best:'best placed first',improved:'most improved on indicator 1 first',worsened:'least improved on indicator 1 first',stuck:'places whose progress on indicator 1 is at or below the median come first, then by need'}[S.rk.sort];
+  $('#rk-note').innerHTML=`${rows.length} ${unitW}, showing ${showN}, ${sortTxt}. Shaded cells mark the worst fifth (red), the next fifth (amber) and the best fifth (green) among the ${unitW} listed. The need score averages each place's position on the chosen indicators (0 = best, 100 = worst); it shows relative need, not absolute severity.${S.rk.sort==='stuck'&&progMed!=null?` Median change on indicator 1: ${(progMed*(I0?.dir||1)>0?'+':'')+fmt(progMed*(I0?.dir||1),I0?.unit)}.`:''}`;
+  $('#rktable').querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{ const p=b.dataset.open; if(levelOf(p)==='d'){ await go('state',p.slice(0,2)); await select(p); } else await select(p); $('.top').scrollIntoView({behavior:'smooth'}); });
+  $('#rktable').querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addCmp(b.dataset.add));
+  window._rank={L,inds,rows};
+}
+function rankCSV(){ const R=window._rank; if(!R) return; const q=v=>{ const s=v==null?'':String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+  const head=['rank',R.L==='d'?'district':'sub-district','district_code_2011','state','population_2011',...R.inds.flatMap(i=>[i.label+' ('+i.unit+')',i.label+' year',i.label+' signal']),...(R.inds[0]?[R.inds[0].label+' change since first year']:[]),'need_score_0_100'];
+  const lines=[head.map(q).join(',')];
+  R.rows.forEach((r,k)=>{ const sig=b=>b==null?'':b>=.8?'Worst fifth':b>=.6?'Below most':b<=.2?'Best fifth':'Middle';
+    lines.push([k+1,nameOf(r.p),r.p,ST[r.p.slice(0,2)],r.pop!=null?Math.round(r.pop):'',...R.inds.flatMap((i,j)=>{ const l=r.vals[j]; return [l?l.v:'',l?ylab(l.y,i.id):'',sig(r.b[j])]; }),...(R.inds[0]?[r.vals[0]&&r.vals[0].first?+(r.vals[0].v-r.vals[0].first.v).toFixed(2):'']:[]),r.need==null?'':Math.round(r.need)].map(q).join(',')); });
+  const srcs=[...new Set(R.inds.map(i=>i.source))]; lines.push(''); lines.push(q('Sources: '+srcs.join(' | ')+'. Compiled by MapTheGap, '+location.href.split('#')[0]));
+  const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='mapthegap-ranking-'+S.rk.scope.replace(':','-')+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+function setupRank(){ fillScope(); fillRankInds(); $('#rk-sort').value=S.rk.sort; $('#rk-n').value=String(S.rk.n);
+  $('#rk-scope').onchange=e=>{ S.rk.scope=e.target.value; fillRankInds(); renderRank(); };
+  [0,1,2].forEach(k=>$('#rk-i'+k).onchange=e=>{ S.rk.inds[k]=e.target.value; renderRank(); });
+  $('#rk-sort').onchange=e=>{ S.rk.sort=e.target.value; renderRank(); }; $('#rk-n').onchange=e=>{ S.rk.n=+e.target.value; renderRank(); };
+  $('#rk-csv').onclick=rankCSV;
+  $('#presets').innerHTML='<span class="lbl">Quick shortlists</span>'+PRESETS.map((p,k)=>`<button class="btn sm" data-pre="${k}">${p.k}</button>`).join('');
+  $('#presets').querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>applyPreset(+b.dataset.pre)); }
+function applyPreset(k){ if(S.rk.scope.startsWith('sub:')) S.rk.scope='all'; S.rk.inds=[...PRESETS[k].i]; fillScope(); fillRankInds(); renderRank(); }
 
 // ---------------- compare ----------------
 const CC=['--c0','--c1','--c2','--c3'];
 function renderCompare(){
-  $('#tray').innerHTML=S.cmp.map((p,k)=>`<span class="pchip"><i style="background:var(${CC[k]})"></i>${nameOf(p)} <span class="note">${levelOf(p)==='d'?ST[p.slice(0,2)]:'sub-district'}</span><button aria-label="Remove ${nameOf(p)}" data-p="${p}">×</button></span>`).join('')||'<span class="note">No places yet.</span>';
-  $('#tray').querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.cmp=S.cmp.filter(x=>x!==b.dataset.p); renderCompare(); renderTrends(); renderPanel(); });
+  $('#tray').innerHTML=(S.cmp.map((p,k)=>`<span class="pchip"><i style="background:var(${CC[k]})"></i>${nameOf(p)} <span class="note">${levelOf(p)==='d'?ST[p.slice(0,2)]:'sub-district'}</span><button aria-label="Remove ${nameOf(p)}" data-p="${p}">×</button></span>`).join('')||'<span class="note">No places yet.</span>')+(S.cmp.length?' <button class="link" id="cmp-clear">Clear all</button>':'');
+  $('#tray').querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>{ S.cmp=S.cmp.filter(x=>x!==b.dataset.p); renderCompare(); renderTrends(); renderPanel(); renderRank(); });
+  const cl=$('#cmp-clear'); if(cl) cl.onclick=()=>{ S.cmp=[]; renderCompare(); renderTrends(); renderPanel(); renderRank(); };
   const themes = S.ctheme==='all'?THEMES:[S.ctheme];
-  let h=`<thead><tr><th>Indicator</th>${S.cmp.map((p,k)=>`<th><span style="color:var(${CC[k]})">●</span> ${nameOf(p)}</th>`).join('')}</tr></thead><tbody>`;
-  for(const t of themes){ const inds=S.meta.indicators.filter(i=>i.theme===t); h+=`<tr class="theme"><td colspan="${S.cmp.length+1}">${t}</td></tr>`;
+  let h=`<thead><tr><th>Indicator</th>${S.cmp.map((p,k)=>`<th><span style="color:var(${CC[k]})">●</span> ${nameOf(p)}</th>`).join('')}<th>Pilot median<br><span class="note">districts</span></th></tr></thead><tbody>`;
+  for(const t of themes){ const inds=S.meta.indicators.filter(i=>i.theme===t); h+=`<tr class="theme"><td colspan="${S.cmp.length+2}">${t}</td></tr>`;
     for(const i of inds){ const ls=S.cmp.map(p=>latest(i.id,p)); const vs=ls.map(l=>l?l.v:null).filter(v=>v!=null);
       const best= i.dir? (i.dir>0?Math.max(...vs):Math.min(...vs)) : null, worst= i.dir? (i.dir>0?Math.min(...vs):Math.max(...vs)) : null;
-      h+=`<tr><td>${i.label} <span class="note">${i.unit==='people'?'':'('+i.unit+')'}</span></td>${ls.map(l=>`<td class="num ${vs.length>1&&l&&l.v===best?'best':''} ${vs.length>1&&l&&l.v===worst?'worst':''}">${l?fmt(l.v,i.unit)+' <span class="note">'+ylab(l.y,i.id)+'</span>':'<span class="note">'+(i.level==='d'?'district only':'—')+'</span>'}</td>`).join('')}</tr>`; } }
-  $('#ctable').innerHTML=h+'</tbody>';
+      const yr=ls.find(Boolean)?.y; const pm=yr?median(i.id,'d',yr,null):null;
+      h+=`<tr><td>${i.label} <span class="note">${i.unit==='people'?'':'('+i.unit+')'}${i.dir?(i.dir>0?' · higher is better':' · lower is better'):''}</span></td>${ls.map(l=>`<td class="num ${vs.length>1&&l&&l.v===best?'best':''} ${vs.length>1&&l&&l.v===worst?'worst':''}">${l?fmtU(l.v,i.unit)+' <span class="note">'+ylab(l.y,i.id)+'</span>':'<span class="note">'+(i.level==='d'?'district only':'—')+'</span>'}</td>`).join('')}<td class="num note">${pm!=null?fmtU(pm,i.unit):'—'}</td></tr>`; } }
+  $('#ctable').innerHTML=h+'</tbody>'; syncHash();
 }
 
 // ---------------- trends ----------------
@@ -261,24 +509,52 @@ function renderTrends(){
     let g=yt.map(t=>`<line x1="${m.l}" x2="${w-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${fmt(t,I.unit)}</text>`).join('');
     g+=xtShow.map(t=>`<text x="${x(t)}" y="${h-8}" text-anchor="middle">${ylab(String(t),id)}</text>`).join('');
     ser.forEach(({p,s})=>{ const k=S.cmp.indexOf(p); const d=Object.entries(s).map(([yy,v])=>[+yy,v]).sort((a,b)=>a[0]-b[0]); const c=`var(${CC[k]})`;
-      g+=`<path d="${d3.line().x(q=>x(q[0])).y(q=>y(q[1]))(d)}" fill="none" stroke="${c}" stroke-width="2.2"/>`+d.map(q=>`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${d.length>12?2:3.5}" fill="${c}"><title>${nameOf(p)}, ${ylab(String(q[0]),id)}: ${fmt(q[1],I.unit)}</title></circle>`).join('');
-      const last=d[d.length-1]; });
-    return `<div class="mult"><h3>${I.label}</h3><div class="src">${I.unit==='people'?'':I.unit+' · '}${I.source}${I.note?' · '+I.note:''}</div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${I.label} over time">${g}</svg></div>`; }).join('');
+      g+=`<path d="${d3.line().x(q=>x(q[0])).y(q=>y(q[1]))(d)}" fill="none" stroke="${c}" stroke-width="2.2"/>`+d.map(q=>`<circle cx="${x(q[0])}" cy="${y(q[1])}" r="${d.length>12?2:3.5}" fill="${c}"><title>${nameOf(p)}, ${ylab(String(q[0]),id)}: ${fmt(q[1],I.unit)}</title></circle>`).join(''); });
+    return `<div class="mult"><h3>${I.label}</h3><div class="src">${I.unit==='people'?'':I.unit+' · '}${I.dir?(I.dir>0?'higher is better · ':'lower is better · '):''}${I.source}${I.note?' · '+I.note:''}</div><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${I.label} over time">${g}</svg></div>`; }).join('');
 }
+
+// ---------------- shareable view (URL hash) ----------------
+let hashReady=false;
+function syncHash(){ if(!hashReady) return; const p=new URLSearchParams(); p.set('v',S.view); if(S.state) p.set('st',S.state); if(S.district) p.set('d',S.district); if(S.sel) p.set('sel',S.sel);
+  p.set('th',S.theme); p.set('ind',S.ind); if(S.level==='s') p.set('lv','s'); if(S.bench==='state') p.set('b','state'); p.set('cmp',S.cmp.join(',')); history.replaceState(null,'','#'+p.toString()); }
+function readHash(){ const p=new URLSearchParams(location.hash.slice(1)); if(![...p.keys()].length) return null; const okP=id=>id&&(S.meta.districts[id]||/^\d\d-\d{3}-\d{5}$/.test(id));
+  const o={}; if(['india','state','district'].includes(p.get('v'))) o.view=p.get('v'); if(ST[p.get('st')]) o.state=p.get('st'); if(S.meta.districts[p.get('d')]) o.district=p.get('d');
+  if(okP(p.get('sel'))) o.sel=p.get('sel'); if(THEMES.includes(p.get('th'))) o.theme=p.get('th'); if(IND(p.get('ind')||'')) o.ind=p.get('ind'); o.level=p.get('lv')==='s'?'s':'d'; o.bench=p.get('b')==='state'?'state':'pilot';
+  if(p.has('cmp')) o.cmp=(p.get('cmp')||'').split(',').filter(okP).slice(0,4); if(o.view==='district'&&!o.district) o.view='state'; if(o.view==='state'&&!o.state&&!o.district) o.view='india'; if(o.district) o.state=o.district.slice(0,2); return o; }
 
 // ---------------- controls ----------------
 function fillInd(){ const opts=S.meta.indicators.filter(i=>i.theme===S.theme); if(!opts.some(i=>i.id===S.ind)) S.ind=opts[0].id;
   $('#ind').innerHTML=opts.map(i=>`<option value="${i.id}" ${i.id===S.ind?'selected':''}>${i.label}${i.level==='d'?' (districts)':''}</option>`).join(''); }
+function findDistrict(txt){ const t=txt.trim().toLowerCase(); if(!t) return null; const ds=Object.entries(S.meta.districts);
+  return (ds.find(([p,d])=>(d.n+', '+d.s).toLowerCase()===t)||ds.find(([p,d])=>d.n.toLowerCase()===t)||ds.find(([p,d])=>d.n.toLowerCase().startsWith(t))||[])[0]||null; }
+async function role(r){
+  if(r==='district'){ const q=$('#q'); q.focus(); toast('Type your district name in the search box at the top.'); return; }
+  if(r==='state'){ S.rk.scope=S.state||(S.sel?S.sel.slice(0,2):'20'); S.rk.sort='need'; }
+  if(r==='ngo'){ S.rk.scope='all'; S.rk.inds=[...PRESETS[0].i]; S.rk.sort='need'; }
+  if(r==='csr'){ S.rk.scope='all'; S.rk.inds=[...PRESETS[0].i]; S.rk.sort='stuck'; }
+  fillScope(); fillRankInds(); $('#rk-sort').value=S.rk.sort; await renderRank(); $('#rank').scrollIntoView({behavior:'smooth'});
+  toast(r==='state'?'Districts of '+ST[S.rk.scope]+' ranked below. Change the indicators or pick a quick shortlist.':r==='ngo'?'Shortlist below. Try other quick shortlists, then open a district for its diagnosis.':'Districts with high need and slow progress on stunting come first. Change indicator 1 to test other outcomes.'); }
 Promise.all(['meta.json','data_d.json','geo_states.json','geo_districts.json'].map(f=>fetch(f).then(r=>r.json()))).then(async ([m,dd,gs,gd])=>{
   S.meta=m; S.dd=dd; S.geoS=gs; S.geoD=gd; $('#newd').textContent=m.nfhs_new_districts.length;
+  const h=readHash(); let first=!h;
+  if(h){ Object.assign(S,{...h}); }
   $('#theme').innerHTML=THEMES.map(t=>`<option ${t===S.theme?'selected':''}>${t}</option>`).join('');
   $('#ctheme').innerHTML='<option value="all">All themes</option>'+THEMES.map(t=>`<option>${t}</option>`).join('');
+  $('#dlist').innerHTML=Object.values(m.districts).sort((a,b)=>a.n.localeCompare(b.n)).map(d=>`<option value="${esc(d.n+', '+d.s)}">`).join('');
   fillInd();
   $('#theme').onchange=e=>{ S.theme=e.target.value; fillInd(); drawMap(); renderPanel(); };
   $('#ind').onchange=e=>{ S.ind=e.target.value; drawMap(); };
   $('#ctheme').onchange=e=>{ S.ctheme=e.target.value; renderCompare(); };
   const setL=l=>{ S.level=l; $('#lv-d').setAttribute('aria-pressed',l==='d'); $('#lv-s').setAttribute('aria-pressed',l==='s'); drawMap(); };
-  $('#lv-d').onclick=()=>setL('d'); $('#lv-s').onclick=()=>setL('s');
-  S.sel='20-364'; await go('state','20'); renderPanel(); renderCompare(); renderTrendCtl(); renderTrends();
+  $('#lv-d').onclick=()=>setL('d'); $('#lv-s').onclick=()=>setL('s'); $('#lv-d').setAttribute('aria-pressed',S.level==='d'); $('#lv-s').setAttribute('aria-pressed',S.level==='s');
+  const q=$('#q'); const tryGo=async()=>{ const p=findDistrict(q.value); if(p){ q.value=''; q.blur(); const sw=await openDistrict(p); toast(S.meta.districts[p].n+': diagnosis on the right, its blocks on the map'+(sw?' (showing '+sw+', since health and nutrition figures exist for whole districts only)':'')+'.'); } };
+  q.addEventListener('change',tryGo); q.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const p=findDistrict(q.value); if(p) tryGo(); else toast('No pilot district matches "'+q.value+'".'); } });
+  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>role(b.dataset.role));
+  // sub-district places from a shared link need their files before naming or ranking
+  const subs=[S.sel,...S.cmp].filter(p=>p&&levelOf(p)==='s'); if(subs.length){ await Promise.all(subs.map(p=>ensureSub(p.slice(0,2)))); await ensureAllSubData(); }
+  if(S.view==='district'&&S.district){ await ensureSub(S.state=S.district.slice(0,2)); }
+  if(first){ S.sel='20-364'; S.view='state'; S.state='20'; }
+  hashReady=true;
+  await drawMap(); renderPanel(); renderCompare(); renderTrendCtl(); renderTrends(); setupRank(); await renderRank();
 }).catch(e=>{ $('#panel').innerHTML='<p class="loading">The data files did not load. Reload the page to try again.</p>'; console.error(e); });
 </script>
