@@ -4,10 +4,10 @@ interface Props { title: string; description?: string; active?: string; search?:
 const { title, description = 'District Insights: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p: string) => base + p;
-// Four main tabs. Each carries a short line that tells the reader what they can do there.
-// Four main tabs. The short line shows on hover or focus as a subtitle under the tab name.
+// Five main tabs. The short line shows on hover or focus as a subtitle under the tab name.
 const NAV: [string, string, string, string][] = [
   ['explore/', 'Map the Gap', 'Browse the map and open any place profile', 'M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20'],
+  ['rankings/', 'Rankings', 'See how every district ranks, in its state and in India', 'M4 20h16M6 20v-5h4v5M10 20V8h4v12M14 20v-8h4v8M12 3l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 5.3l2-.3z'],
   ['frameworks/', 'Diagnose', 'Find what holds your area back', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6'],
   ['compare/', 'Compare', 'Put places side by side on any indicator', 'M5 20V10M12 20V4M19 20v-7'],
   ['report/', 'Report', 'Download a PDF diagnostic for your area', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
@@ -51,6 +51,7 @@ const fullTitle = title === 'District Insights India' ? title : `${title} · Dis
   <span><b>District Insights</b> · Decisions with data</span>
   <nav class="flinks" aria-label="About this site">{FOOT.map(([p, l]) => <a href={u(p)}>{l}</a>)}</nav>
   <nav class="flinks" aria-label="More tools"><span>More tools:</span>{MORE.map(([p, l]) => <a href={u(p)}>{l}</a>)}</nav>
+  <span>Contact: <a href="mailto:contact@districtinsights.org">contact@districtinsights.org</a></span>
   <span>© 2026 District Insights. All rights reserved.</span>
   <span class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. District Insights and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.</span>
   <span class="fine">Data: CC BY-NC-SA 4.0 · SHRUG (Development Data Lab) · MoHFW / IIPS · Census of India · MoSPI · MoRD</span>
