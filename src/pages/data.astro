@@ -16,7 +16,7 @@ const yrs = (i: any) => {
 const cwPath = path.join(process.cwd(), 'public/data/crosswalk.json');
 const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSync(cwPath, 'utf-8')).built || 'yes' : '';
 ---
-<Base title="Data and methods" description="Every dataset MapTheGap uses, with its publisher, years, level, licence and a download link.">
+<Base title="Data and methods" description="Every dataset District Insights uses, with its publisher, years, level, licence and a download link.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Data and methods</h1>
     <p>Every figure on this site comes from a published source listed here. The data is built by scripts in the <a href={`${GH}/tree/main/pipeline`} style="color:var(--band-ink)">pipeline folder</a> on GitHub, which check each file and record its checksum, so anyone can trace a number back to its source.</p>
@@ -82,7 +82,7 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
 
   <section class="chapter">
     <h2>Licence</h2>
-    <div class="prose"><p>Data files: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, following SHRUG. Credit the original publisher when you reuse a figure. Site design, code, name and logo © 2026 MapTheGap, all rights reserved.</p></div>
+    <div class="prose"><p>Data files: <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, following SHRUG. Credit the original publisher when you reuse a figure. Site design, code, name and logo © 2026 District Insights, all rights reserved.</p></div>
   </section>
 </Base>
 
@@ -91,13 +91,13 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
   import { downloadCSV } from '../lib/share';
   (async () => {
     await loadCore();
-    $('#dl-cat').onclick = () => downloadCSV('mapthegap_indicators.csv', [['id', 'label', 'theme', 'unit', 'direction', 'level', 'years', 'source', 'note'],
+    $('#dl-cat').onclick = () => downloadCSV('districtinsights_indicators.csv', [['id', 'label', 'theme', 'unit', 'direction', 'level', 'years', 'source', 'note'],
       ...S.meta.indicators.map(i => [i.id, i.label, i.theme, i.unit, i.dir, i.level, i.years.join(' '), i.source, i.note])]);
     document.querySelectorAll<HTMLButtonElement>('[data-dl]').forEach(b => b.onclick = () => {
       const id = b.dataset.dl!; const I = S.meta.indicators.find(i => i.id === id)!;
       const rows: (string | number)[][] = [['district_id', 'district', 'state', 'indicator_id', 'indicator', 'unit', 'year', 'value', 'source']];
       for (const [pid, s] of Object.entries(S.dd[id] || {})) for (const [y, v] of Object.entries(s)) rows.push([pid, S.meta.districts[pid].n, S.meta.districts[pid].s, id, I.label, I.unit, y, v, I.source]);
-      downloadCSV(`mapthegap_${id}_districts.csv`, rows);
+      downloadCSV(`districtinsights_${id}_districts.csv`, rows);
     });
   })();
 </script>

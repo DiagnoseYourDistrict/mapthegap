@@ -485,13 +485,13 @@ export async function buildReport(o: ReportOpts) {
       ${mpi ? `<h3>Multidimensional poverty (NITI Aayog)</h3><p class="lead">Official district figures from NITI Aayog's National Multidimensional Poverty Index, which counts deprivations in health, education and living standards (Alkire-Foster method).${isBlock ? ' District figure.' : ''}</p>${mpi}` : ''}
       <h3>Life-cycle view</h3><p class="lead">Indicators ordered from before birth to working age. Each stage takes the colour of its weakest indicator.</p>${lifeCycle(pid, o.inds)}
       <div class="howto"><h4>More frameworks</h4><p>SDG and Aspirational Districts targets, the Panchayat Advancement Index, theory of change and structural change are on the Frameworks page for this place: ${esc(location.origin + url('frameworks/') + '?place=' + pid)}</p></div>
-      <p class="src">Rules: MapTheGap framework rule files (binding constraints after Hausmann, Rodrik and Velasco, 2005). A flag is a signal for local inquiry, not a verdict on causes.${mpi ? ' MPI: NITI Aayog, National Multidimensional Poverty Index: A Progress Review 2023.' : ''}</p></section>`;
+      <p class="src">Rules: District Insights framework rule files (binding constraints after Hausmann, Rodrik and Velasco, 2005). A flag is a signal for local inquiry, not a verdict on causes.${mpi ? ' MPI: NITI Aayog, National Multidimensional Poverty Index: A Progress Review 2023.' : ''}</p></section>`;
   }
 
   // Solutions
   if (o.parts.solutions) {
     h += `<section class="rpage"><h2>${sec('Recommended solutions')}</h2><p class="lead">Programmes and approaches with published evidence, then every gap with the central programmes linked to it. Use them as a starting list for discussion with the district administration: check state schemes, the District Plan and current coverage before committing resources.</p>${evidenceSolutions(gaps, pid)}<h3>Central programmes for each gap</h3>${solutions(gaps)}
-      <p class="src">Programme links and evidence: MapTheGap Solutions library (scheme pages of the ministries named, and the studies cited on each card).</p></section>`;
+      <p class="src">Programme links and evidence: District Insights Solutions library (scheme pages of the ministries named, and the studies cited on each card).</p></section>`;
   }
 
   // Sources and method
@@ -501,8 +501,8 @@ export async function buildReport(o: ReportOpts) {
       <li>Worst fifth: 80% or more of peers do better. Below most: 60% to 80%. Best fifth: 20% or fewer do better. State and India medians are the middle values across districts${isBlock ? ' (state median: across blocks)' : ''} for that year.</li>
       <li>Census, Economic Census and village data are mapped to Census 2011 boundaries with SHRUG 2.2. NFHS figures come from the district fact sheets and are matched to 2011 districts; newer districts may share a figure with their parent.</li>
       <li>NFHS figures are survey estimates with sampling error, which is larger for small districts. Treat small differences with care.</li></ul>
-    <h3>How to cite this report</h3><p class="cite">MapTheGap (${new Date().getFullYear()}). ${isBlock ? 'Block' : 'District'} Diagnostic Report: ${esc(place)}, ${esc(state)}. ${esc(reportUrl)} (generated ${esc(today)}).</p>
-    <p class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. MapTheGap and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use. Data licence: CC BY-NC-SA 4.0.</p>
+    <h3>How to cite this report</h3><p class="cite">District Insights (${new Date().getFullYear()}). ${isBlock ? 'Block' : 'District'} Diagnostic Report: ${esc(place)}, ${esc(state)}. ${esc(reportUrl)} (generated ${esc(today)}).</p>
+    <p class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. District Insights and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use. Data licence: CC BY-NC-SA 4.0.</p>
     <p class="fine">Online profile: ${esc(location.origin + placeUrl(pid))}</p></section>`;
   return h;
 }

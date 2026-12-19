@@ -72,7 +72,7 @@ import Base from '../layouts/Base.astro';
     const x = document.getElementById('sp-x'); if (x) x.onclick = () => { pid = ''; sync(); render(); };
     $('#count').textContent = `${items.length} interventions${pid ? ' matched to ' + nameOf(pid) + ', best match first' : ''}.`;
     $('#lib').innerHTML = items.map(s => card(s, why.get(s.id) || [])).join('') || '<p class="empty">No intervention matches these filters.</p>';
-    citeBar($('#cite-lib'), { title: `Solutions library${pid ? ' matched to ' + nameOf(pid) : ''}`, sources: ['MapTheGap solutions library (government schemes and published evaluations)'], file: 'mapthegap_solutions',
+    citeBar($('#cite-lib'), { title: `Solutions library${pid ? ' matched to ' + nameOf(pid) : ''}`, sources: ['District Insights solutions library (government schemes and published evaluations)'], file: 'districtinsights_solutions',
       rows: () => [['intervention', 'sector', 'evidence_strength', 'schemes', 'ministries', 'study', 'where', 'design', 'finding', 'link', 'csr_schedule_vii', 'indicators', 'matched_flags'],
         ...items.flatMap(s => (s.evidence.length ? s.evidence : [{ cite: '', where: '', design: '', finding: 'No rigorous impact evaluation found', url: '' }]).map(e => [s.title, s.sector, s.strength, s.schemes.map(x => x.name).join('; '), s.schemes.map(x => x.ministry).join('; '), e.cite, e.where, e.design, e.finding, e.url, s.csr.join('; '), s.inds.join('; '), (why.get(s.id) || []).map(w => w.replace(/<[^>]+>/g, '')).join('; ')]))] });
   }

@@ -118,7 +118,7 @@ const TABS = [
     body.querySelectorAll<HTMLButtonElement>('.subtabs button').forEach(b => b.onclick = () => { sub = b.dataset.sub!; node = ''; sync(); render(); });
     const flagged = leaves.filter(l => ['r', 'a'].includes(stOf.get(l.id)!));
     $('#fw-sol').innerHTML = solCards(matchSolutions(flagged.flatMap(l => (l.inds || []).filter(i => ['r', 'a'].includes(test(i).st))), flagged.map(l => l.id)), `What could work for the red and amber branches`);
-    citeBar($('#fw-cite'), { title: `Binding constraints (${T.name}) for ${nameOf(pid)}`, sources: [...tests.values()].filter(t => t.v != null).map(t => IND(t.ind).source), file: `mapthegap_${pid}_binding_${T.id}`,
+    citeBar($('#fw-cite'), { title: `Binding constraints (${T.name}) for ${nameOf(pid)}`, sources: [...tests.values()].filter(t => t.v != null).map(t => IND(t.ind).source), file: `districtinsights_${pid}_binding_${T.id}`,
       rows: () => [['tree', 'branch', 'branch_status', 'indicator', 'value', 'year', 'status', 'similar_doing_better', 'similar_n', 'share_all_peers_better', 'trend_from', 'trend_to', 'falling_behind', 'spearman_with_outcome', 'similar_places'],
         ...leaves.flatMap(l => (l.inds || []).map(i => { const t = test(i); return [T.name, l.label, ST_LABEL[stOf.get(l.id)!], lab(i), t.v ?? '', t.y ?? '', ST_LABEL[t.st], t.ps?.better ?? '', t.ps?.n ?? '', t.nat ? t.nat.share.toFixed(3) : '', t.tr?.y0 ?? '', t.tr?.y1 ?? '', t.tr ? (t.tr.behind ? 'yes' : 'no') : '', t.rho != null ? t.rho.toFixed(3) : '', P.map(nameOf).join('; ')]; }))] });
   }
@@ -166,7 +166,7 @@ const TABS = [
         <div class="grid2">${th.map(x => `<div class="card"><h3 style="font-size:15px">${esc(x.t.name)}</h3>${scoreBars(x.rows.map(r => ({ label: lab(r.i), score: r.f ? r.f.score : null, cls: cls(r.f ? r.f.score : null), right: r.f ? `${fmtU(r.f.v, IND(r.i).unit)} <span class="note">best ${fmtU(r.f.best, IND(r.i).unit)}</span>` : 'no data' })))}</div>`).join('')}</div>`;
       $('#fw-sol').innerHTML = solCards(matchSolutions(th.flatMap(x => x.rows.filter(r => r.f && r.f.score < 33).map(r => r.i)), []), 'What could work for the weakest indicators');
     }
-    citeBar($('#fw-cite'), { title: `${sub === 'adp' ? 'Aspirational Districts themes' : 'Distance to SDG targets'} for ${nameOf(pid)}`, sources: ['NITI Aayog SDG India Index method', 'NFHS-5', 'Mission Antyodaya 2020', 'Census 2011'], file: `mapthegap_${pid}_${sub}`, rows: () => csv });
+    citeBar($('#fw-cite'), { title: `${sub === 'adp' ? 'Aspirational Districts themes' : 'Distance to SDG targets'} for ${nameOf(pid)}`, sources: ['NITI Aayog SDG India Index method', 'NFHS-5', 'Mission Antyodaya 2020', 'Census 2011'], file: `districtinsights_${pid}_${sub}`, rows: () => csv });
   }
 
   // ---------- 3. Poverty: NITI MPI ----------
@@ -242,7 +242,7 @@ const TABS = [
       <div class="card"><h3>${esc(MPI.beyond.title)}</h3><p class="note">${esc(MPI.beyond.note)}</p><div class="kpis">${MPI.beyond.inds.filter(has).map(i => `<div class="kpi ${ST_CLS[bandOf(i, pid)]}"><span>${esc(lab(i))}</span><b>${avail(i, pid) ? fmtU(latest(i, pid)!.v, IND(i).unit) : '—'}</b>${avail(i, pid) ? chip(signal(i, pid)) : ''}</div>`).join('')}</div></div>`;
     box.innerHTML = html;
     $('#fw-sol').innerHTML = solCards(matchSolutions(MPI.dimensions.flatMap(d => d.inds.flatMap(it => (it.proxy as { ind: string }[]).map(p => p.ind))).filter(i => ['r', 'a'].includes(bandOf(i, pid))), []), 'What could work for the worst deprivations');
-    citeBar($('#fw-cite'), { title: `Multidimensional deprivation (NITI MPI indicators) for ${nameOf(pid)}`, sources: ['NITI Aayog National MPI (indicators and weights)', 'NFHS-5', 'Mission Antyodaya 2020'], file: `mapthegap_${pid}_mpi`, rows: () => csv });
+    citeBar($('#fw-cite'), { title: `Multidimensional deprivation (NITI MPI indicators) for ${nameOf(pid)}`, sources: ['NITI Aayog National MPI (indicators and weights)', 'NFHS-5', 'Mission Antyodaya 2020'], file: `districtinsights_${pid}_mpi`, rows: () => csv });
   }
 
   // ---------- 4. Panchayat Advancement Index ----------
@@ -268,7 +268,7 @@ const TABS = [
         <p class="note">Filled dot: latest round. Hollow ring: previous round. The band between them is green for a rise, red for a fall.</p>
         <a class="btn" href="${url('panchayats/')}" style="align-self:flex-start">See every gram panchayat →</a></div></div>`;
     $('#fw-sol').innerHTML = solCards(matchSolutions(weakest.map(r => r.t.ind), ['w_pan', 'g_gov', 'h_gov']), 'What could work for the weakest themes');
-    citeBar($('#fw-cite'), { title: `Panchayat Advancement Index themes for ${nameOf(pid)}`, sources: ['Panchayat Advancement Index, Ministry of Panchayati Raj'], file: `mapthegap_${pid}_pai`,
+    citeBar($('#fw-cite'), { title: `Panchayat Advancement Index themes for ${nameOf(pid)}`, sources: ['Panchayat Advancement Index, Ministry of Panchayati Raj'], file: `districtinsights_${pid}_pai`,
       rows: () => [['theme', 'year', 'district_avg_gp_score', 'grade', 'previous_round', 'state_median_district', 'india_median_district'], ...rows.map(r => [r.t.name, yr, r.v ?? '', r.v == null ? '' : grade(r.v).label, r.prev ?? '', r.st ?? '', r.in ?? ''])] });
   }
 
@@ -293,7 +293,7 @@ const TABS = [
       <div id="fw-cite"></div><div id="fw-sol"></div>`);
     body.querySelectorAll<HTMLButtonElement>('.subtabs button').forEach(b => b.onclick = () => { sub = b.dataset.sub!; sync(); render(); });
     $('#fw-sol').innerHTML = solCards(matchSolutions(stages.flatMap(s => s.items.filter(i => i.b === 'r' || i.b === 'a').map(i => i.ind)), []));
-    citeBar($('#fw-cite'), { title: `Theory of change (${C.name}) for ${nameOf(pid)}`, sources: stages.flatMap(s => s.items.filter(i => avail(i.ind, pid)).map(i => IND(i.ind).source)), file: `mapthegap_${pid}_toc_${C.id}`,
+    citeBar($('#fw-cite'), { title: `Theory of change (${C.name}) for ${nameOf(pid)}`, sources: stages.flatMap(s => s.items.filter(i => avail(i.ind, pid)).map(i => IND(i.ind).source)), file: `districtinsights_${pid}_toc_${C.id}`,
       rows: () => [['stage', 'item', 'indicator', 'value', 'year', 'peer_band'], ...stages.flatMap(s => s.items.map(i => [s.stage, i.label, lab(i.ind), avail(i.ind, pid) ? latest(i.ind, pid)!.v : '', avail(i.ind, pid) ? latest(i.ind, pid)!.y : '', ST_LABEL[i.b]]))] });
   }
 
@@ -309,7 +309,7 @@ const TABS = [
     });
     body.insertAdjacentHTML('beforeend', head({ name: LIFE.name, idea: LIFE.idea, rule: LIFE.rule, caveat: LIFE.caveat, refs: LIFE.refs }) + `<div class="life">${cards.join('')}</div><div id="fw-cite"></div><div id="fw-sol"></div>`);
     $('#fw-sol').innerHTML = solCards(matchSolutions(LIFE.stages.flatMap(s => s.inds).filter(i => ['r'].includes(bandOf(i, pid))), []));
-    citeBar($('#fw-cite'), { title: `Life-cycle view of ${nameOf(pid)}`, sources: out.slice(1).map(r => String(r[8])), file: `mapthegap_${pid}_lifecycle`, rows: () => out });
+    citeBar($('#fw-cite'), { title: `Life-cycle view of ${nameOf(pid)}`, sources: out.slice(1).map(r => String(r[8])), file: `districtinsights_${pid}_lifecycle`, rows: () => out });
   }
 
   // ---------- 7. Structural change ----------
@@ -332,7 +332,7 @@ const TABS = [
       <div class="legend"><span><i style="background:var(--accent)"></i>${esc(nameOf(pid))}</span><span><i style="background:var(--muted)"></i>Median ${levelOf(pid) === 'd' ? 'district in India' : 'block in the state'} (dashed)</span></div>
       <div class="grid2">${mult.join('')}</div><div id="fw-cite"></div><div id="fw-sol"></div>`);
     $('#fw-sol').innerHTML = solCards(matchSolutions(STRUCT.series.concat(STRUCT.spec as any).map((s: any) => s.ind).filter((i: string) => ['r', 'a'].includes(bandOf(i, pid))), ['g_mkt', 'w_jobs']));
-    citeBar($('#fw-cite'), { title: `Structural change in ${nameOf(pid)}`, sources: ['Population Census', 'Economic Census via SHRUG', 'VIIRS night lights'], file: `mapthegap_${pid}_structural`, rows: () => rows });
+    citeBar($('#fw-cite'), { title: `Structural change in ${nameOf(pid)}`, sources: ['Population Census', 'Economic Census via SHRUG', 'VIIRS night lights'], file: `districtinsights_${pid}_structural`, rows: () => rows });
   }
 
   // ---------- 8. Peer gaps ----------
@@ -342,7 +342,7 @@ const TABS = [
       + `<div class="grid2"><div class="card"><h3>Gaps</h3>${gaps.length ? gaps.map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${BAND_LABEL[band(r.sg)]}: ${Math.round(r.sg.share * 100)}% of ${r.sg.n - 1} peers do better · ${ylab(r.l.y, r.i.id)} · ${esc(r.i.source)}</div></div>`).join('') : '<p class="empty">No gaps.</p>'}</div>
       <div class="card"><h3>Strengths</h3>${strengths.length ? strengths.map(r => `<div class="gap" style="border-left-color:var(--good)"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">Best fifth: ${Math.round(r.sg.share * 100)}% of peers do better · ${ylab(r.l.y, r.i.id)}</div></div>`).join('') : '<p class="empty">None in the top fifth.</p>'}</div></div><div id="fw-cite"></div><div id="fw-sol"></div>`);
     $('#fw-sol').innerHTML = solCards(matchSolutions(gaps.filter(r => r.sg.share >= 0.8).map(r => r.i.id), []));
-    citeBar($('#fw-cite'), { title: `Peer gaps for ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `mapthegap_${pid}_peer_gaps`,
+    citeBar($('#fw-cite'), { title: `Peer gaps for ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `districtinsights_${pid}_peer_gaps`,
       rows: () => [['indicator', 'theme', 'unit', 'year', 'value', 'share_of_peers_doing_better', 'rank', 'of', 'band', 'source'], ...rows.map(r => [r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.share.toFixed(3), r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], r.i.source])] });
   }
 

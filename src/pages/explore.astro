@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Explore the map" active="Explore" description="Map any of 56 indicators for India's districts and blocks, plot one against another, or rank places.">
+<Base title="Explore the map" active="Map the Gap" description="Map any of 56 indicators for India's districts and blocks, plot one against another, or rank places.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Explore</h1>
     <p>Pick an indicator and a year. Click a state, then a district, to go down to its blocks. Switch to a scatter or a ranking table. The address bar always holds a link to this exact view.</p>
@@ -102,7 +102,7 @@ import Base from '../layouts/Base.astro';
     const yrs = [...new Set(feats.map((f: any) => val(f.properties.id)?.y).filter(Boolean))].sort();
     $('#mapnote').textContent = (yrs.length ? (yrs.length > 1 && !st.year ? 'Latest: ' : '') + ylab(yrs[yrs.length - 1]!, st.ind) : '') + (st.level === 's' && I.level === 'd' ? ' · District data only' : '') + (wantSub || (st.view === 'district' && I.level === 'ds') ? ' · Blocks' : ' · Districts');
     $('#legend').innerHTML = legendHTML(st.ind, vals);
-    citeBar($('#cite-map'), { title: `${I.label}, ${placeLabel()}, ${st.year ? ylab(st.year, st.ind) : 'latest year'}`, sources: [I.source], file: `mapthegap_${st.ind}_${st.state || 'india'}`,
+    citeBar($('#cite-map'), { title: `${I.label}, ${placeLabel()}, ${st.year ? ylab(st.year, st.ind) : 'latest year'}`, sources: [I.source], file: `districtinsights_${st.ind}_${st.state || 'india'}`,
       rows: () => [['place_id', 'place', 'parent', 'indicator_id', 'indicator', 'unit', 'year', 'value', 'source'], ...feats.map((f: any) => { const l = val(f.properties.id); return [f.properties.id, nameOf(f.properties.id), parentOf(f.properties.id), st.ind, I.label, I.unit, l?.y ?? '', l?.v ?? '', I.source]; })] });
     crumbs();
   }
@@ -177,7 +177,7 @@ import Base from '../layouts/Base.astro';
     g.selectAll('circle').filter((p: any) => p.id === st.sel).raise();
     const yx = [...new Set(pts.map(p => p.x.y))].sort(), yy = [...new Set(pts.map(p => p.y.y))].sort();
     $('#scnote').textContent = `${n} ${levelOf(pts[0].id) === 'd' ? 'districts' : 'blocks'} · latest year for each · correlation r = ${r.toFixed(2)} · years ${yx.map(v => ylab(v, st.x)).join(', ')} and ${yy.map(v => ylab(v, st.y)).join(', ')}`;
-    citeBar($('#cite-scatter'), { title: `${Y.label} against ${X.label}, ${placeLabel()}`, sources: [X.source, Y.source], file: `mapthegap_scatter_${st.x}_${st.y}`,
+    citeBar($('#cite-scatter'), { title: `${Y.label} against ${X.label}, ${placeLabel()}`, sources: [X.source, Y.source], file: `districtinsights_scatter_${st.x}_${st.y}`,
       rows: () => [['place_id', 'place', 'parent', 'x_indicator', 'x_year', 'x_value', 'y_indicator', 'y_year', 'y_value'], ...pts.map(p => [p.id, nameOf(p.id), parentOf(p.id), X.label, p.x.y, p.x.v, Y.label, p.y.y, p.y.v])] });
   }
 
@@ -216,7 +216,7 @@ import Base from '../layouts/Base.astro';
       `<tr><td><a href="${placeUrl(r.id, '?ind=' + st.ind)}">${esc(nameOf(r.id))}</a> <span class="note">${esc(parentOf(r.id))}</span></td><td class="num">${fmtU(r.l.v, I.unit)}</td><td class="num">${ylab(r.l.y, st.ind)}</td>` +
       `<td class="num" title="${r.pr ? ylab(r.pr.from, st.ind) + ' to ' + ylab(r.pr.to, st.ind) : ''}">${r.pr ? `<span style="color:var(${r.pr.better > 0 ? '--good' : r.pr.better < 0 ? '--bad' : '--muted'})">${r.pr.raw > 0 ? '+' : ''}${fmtU(r.pr.raw, I.unit)}</span>` : '—'}</td>` +
       `<td class="num">${r.sg ? r.sg.rank + ' / ' + r.sg.n : '—'}</td><td>${chip(r.sg)}</td></tr>`).join('') + '</tbody>';
-    citeBar($('#cite-table'), { title: `Ranking: ${I.label}, ${placeLabel()}`, sources: [I.source], file: `mapthegap_rank_${st.ind}_${st.state || 'india'}`,
+    citeBar($('#cite-table'), { title: `Ranking: ${I.label}, ${placeLabel()}`, sources: [I.source], file: `districtinsights_rank_${st.ind}_${st.state || 'india'}`,
       rows: () => [['place_id', 'place', 'parent', 'indicator', 'unit', 'year', 'value', 'change_from_year', 'change', 'rank', 'of', 'ranked_among'], ...rows.map(r => [r.id, nameOf(r.id), parentOf(r.id), I.label, I.unit, r.l.y, r.l.v, r.pr?.from ?? '', r.pr ? +r.pr.raw.toFixed(2) : '', r.sg?.rank ?? '', r.sg?.n ?? '', peerLabel(r.id, st.peers)])] });
   }
 

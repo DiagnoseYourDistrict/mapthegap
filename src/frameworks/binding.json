@@ -1,7 +1,7 @@
 {
  "id": "binding",
  "name": "Binding constraints",
- "idea": "Growth diagnostics (Hausmann, Rodrik and Velasco) asks which single constraint, if relaxed, would do most for the outcome, instead of listing everything that is wrong. It works down a decision tree and looks for symptoms: a binding constraint has a high 'shadow price' (it is scarce where outcomes are poor), moves with the outcome, and is something people try to get around. MapTheGap applies the same logic to four sectors. The growth tree follows Hausmann, Rodrik and Velasco; the health and nutrition tree follows UNICEF's conceptual framework of immediate, underlying and enabling causes; the women's work tree follows the demand, supply and norms review by Fletcher, Pande and Troyer Moore.",
+ "idea": "Growth diagnostics (Hausmann, Rodrik and Velasco) asks which single constraint, if relaxed, would do most for the outcome, instead of listing everything that is wrong. It works down a decision tree and looks for symptoms: a binding constraint has a high 'shadow price' (it is scarce where outcomes are poor), moves with the outcome, and is something people try to get around. District Insights applies the same logic to four sectors. The growth tree follows Hausmann, Rodrik and Velasco; the health and nutrition tree follows UNICEF's conceptual framework of immediate, underlying and enabling causes; the women's work tree follows the demand, supply and norms review by Fletcher, Pande and Troyer Moore.",
  "tests": [
   {
    "id": "gap",

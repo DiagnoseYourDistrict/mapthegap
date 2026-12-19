@@ -95,7 +95,7 @@ import '../styles/report.css';
     const o: ReportOpts = { pid: pid(), sectors, inds, gp: gp || undefined, gpName: gpList.find(g => g.code === gp)?.n, parts: { trends: ($('#rp-trends') as HTMLInputElement).checked, frameworks: ($('#rp-fw') as HTMLInputElement).checked, solutions: ($('#rp-sol') as HTMLInputElement).checked } };
     try { const html = await buildReport(o); if (my === built) el.innerHTML = html; }
     catch (e) { console.error(e); el.innerHTML = '<p class="loading">The report could not be built. Reload the page to try again.</p>'; }
-    document.title = `${nameOf(pid())} · District Diagnostic Report · MapTheGap`;
+    document.title = `${nameOf(pid())} · District Diagnostic Report · District Insights`;
   }
   function refresh(rebuildPanel = true) {
     if (rebuildPanel) { const open = [...document.querySelectorAll<HTMLDetailsElement>('.rp-sector')].map(d => d.open); panel(); document.querySelectorAll<HTMLDetailsElement>('.rp-sector').forEach((d, k) => d.open = !!open[k]); }

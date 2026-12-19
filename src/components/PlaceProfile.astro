@@ -105,7 +105,7 @@ const parent = district ? `${district.name}, ${state}` : state;
     }
     $('#who').innerHTML = tiles.map(([b, s, c]) => `<div class="tile"><b>${b}</b><span>${esc(s)}</span>${c || ''}</div>`).join('') || '<p class="empty">No population data for this place.</p>';
     const ids = ['pop', 'urban', 'sexr', 'csr', 'sc', 'st', 'lit'];
-    citeBar($('#cite-who'), { title: `Who lives in ${nameOf(pid)}`, sources: ids.map(i => IND(i).source), file: `mapthegap_${pid}_population`,
+    citeBar($('#cite-who'), { title: `Who lives in ${nameOf(pid)}`, sources: ids.map(i => IND(i).source), file: `districtinsights_${pid}_population`,
       rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'source'], ...ids.flatMap(i => Object.entries(seriesOf(i, pid) || {}).map(([y, v]) => [pid, nameOf(pid), IND(i).label, IND(i).unit, y, v, IND(i).source]))] });
   }
 
@@ -135,7 +135,7 @@ const parent = district ? `${district.name}, ${state}` : state;
       return `${head}<div class="prow"><div class="l"><a href="#" data-ind="${i.id}" style="color:inherit;text-decoration:none">${esc(i.label)}</a><small>${l ? ylab(l.y, i.id) : 'no data'}${l && l.first ? ' · ' + (ch! > 0 ? '+' : '') + fmt(ch, i.unit) + ' since ' + ylab(l.first.y, i.id) : ''}${sg ? ' · rank ' + sg.rank + ' of ' + sg.n : ''}</small></div>${strip(sg)}<div class="num">${l ? fmtU(l.v, i.unit) : '—'}</div>${chip(sg)}</div>`;
     }).join('') + '</div><p class="note">The bar shows where this place sits among its peers: left is worse, right is better, the tick is the middle. Click an indicator to map it.</p>';
     $('#how-rows').querySelectorAll<HTMLAnchorElement>('a[data-ind]').forEach(a => a.onclick = e => { e.preventDefault(); mmInd = a.dataset.ind!; setQ({ ind: mmInd }); minimap(); });
-    citeBar($('#cite-how'), { title: `${sector} in ${nameOf(pid)}`, sources: inds.map(i => i.source), file: `mapthegap_${pid}_${sector}`,
+    citeBar($('#cite-how'), { title: `${sector} in ${nameOf(pid)}`, sources: inds.map(i => i.source), file: `districtinsights_${pid}_${sector}`,
       rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'first_year', 'first_value', 'rank', 'of', 'band', 'source'],
         ...inds.map(i => { const l = latest(i.id, rp); const sg = signal(i.id, rp); return [rp, nameOf(rp), i.label, i.unit, l?.y ?? '', l?.v ?? '', l?.first?.y ?? '', l?.first?.v ?? '', sg?.rank ?? '', sg?.n ?? '', BAND_LABEL[band(sg)], i.source]; })] });
     if (!indsFor(pid).some(i => i.id === mmInd)) mmInd = inds[0]?.id || 'lit';
@@ -164,7 +164,7 @@ const parent = district ? `${district.name}, ${state}` : state;
       selected: I.level === 'ds' ? (L === 's' ? pid : null) : dist, width: 600, height: 450, onClick: id => { location.href = placeUrl(id, '?ind=' + mmInd); } });
     $('#mm-title').textContent = title; $('#mm-note').textContent = I.unit === 'people' ? '' : I.unit;
     $('#mm-legend').innerHTML = legendHTML(mmInd, vals);
-    citeBar($('#cite-mm'), { title: `${I.label}, ${title}`, sources: [I.source], file: `mapthegap_${dist}_${mmInd}_map`,
+    citeBar($('#cite-mm'), { title: `${I.label}, ${title}`, sources: [I.source], file: `districtinsights_${dist}_${mmInd}_map`,
       rows: () => [['place_id', 'place', 'indicator', 'unit', 'year', 'value', 'source'], ...feats.map((f: any) => { const l = latest(mmInd, f.properties.id); return [f.properties.id, nameOf(f.properties.id), I.label, I.unit, l?.y ?? '', l?.v ?? '', I.source]; })] });
   }
 
@@ -181,7 +181,7 @@ const parent = district ? `${district.name}, ${state}` : state;
       div.innerHTML = `<h3>${esc(I.label)}</h3><div class="src">${I.unit === 'people' ? '' : esc(I.unit) + ' · '}${esc(I.source)}${I.note ? ' · ' + esc(I.note) : ''}</div>${lineChart(id, lines)}`;
       box.appendChild(div);
       const c = document.createElement('div'); div.appendChild(c);
-      citeBar(c, { title: `${I.label}, ${nameOf(pid)}, over time`, sources: [I.source], file: `mapthegap_${pid}_${id}_trend`, rows: () => lineRows(id, lines) });
+      citeBar(c, { title: `${I.label}, ${nameOf(pid)}, over time`, sources: [I.source], file: `districtinsights_${pid}_${id}_trend`, rows: () => lineRows(id, lines) });
     }
     if (!box.children.length) box.innerHTML = '<p class="empty">No time series for this place.</p>';
   }
@@ -190,7 +190,7 @@ const parent = district ? `${district.name}, ${state}` : state;
     const { gaps, strengths } = diagnose(pid);
     $('#back').innerHTML = `<div class="card"><h3>Biggest gaps</h3>${gaps.length ? gaps.slice(0, 8).map(r => `<div class="gap${r.sg.share < .8 ? ' mid' : ''}"><div class="gt"><b>${esc(r.i.label)}</b><span class="num">${fmtU(r.l.v, r.i.unit)}</span></div><div class="note">${r.sg.share >= .8 ? 'Worst fifth' : 'Below most'} · ${esc(r.i.theme)} · ${ylab(r.l.y, r.i.id)} · rank ${r.sg.rank} of ${r.sg.n}</div></div>`).join('') : '<p class="empty">No indicator in the bottom two-fifths.</p>'}</div>`
       + `<div class="card"><h3>Strengths</h3>${strengths.length ? `<div class="strong">${strengths.slice(0, 10).map(r => `<span class="chip g">${esc(r.i.label)}</span>`).join(' ')}</div>` : '<p class="empty">No indicator in the top fifth.</p>'}<p class="note">Rule: a place is in the worst fifth when at least 80% of its peers do better; below most at 60%; best fifth when at most 20% do better. Peers are ${peerLabel(pid)}, on the same year. See <a href="${url('frameworks/')}?place=${pid}">Frameworks</a> for other ways to read the same data.</p></div>`;
-    citeBar($('#cite-back'), { title: `Gaps and strengths of ${nameOf(pid)}`, sources: [...gaps, ...strengths].map(r => r.i.source), file: `mapthegap_${pid}_gaps`,
+    citeBar($('#cite-back'), { title: `Gaps and strengths of ${nameOf(pid)}`, sources: [...gaps, ...strengths].map(r => r.i.source), file: `districtinsights_${pid}_gaps`,
       rows: () => [['place_id', 'place', 'indicator', 'theme', 'unit', 'year', 'value', 'rank', 'of', 'band', 'source'], ...[...gaps, ...strengths].map(r => [pid, nameOf(pid), r.i.label, r.i.theme, r.i.unit, r.l.y, r.l.v, r.sg.rank, r.sg.n, BAND_LABEL[band(r.sg)], r.i.source])] });
     // chapter 5
     const by = new Map<string, string[]>();
@@ -253,7 +253,7 @@ const parent = district ? `${district.name}, ${state}` : state;
         `<td class="num ${posCls(r.sS)}">${posTxt(r.sS)}</td><td class="num ${posCls(r.sI)}">${posTxt(r.sI)}</td>` +
         [r.sS?.best, r.sS?.worst].map(c => `<td>${c ? who2(c, 'score', false) : '—'}</td>`).join('') + [r.sI?.best, r.sI?.worst].map(c => `<td>${c ? who2(c, 'score', true) : '—'}</td>`).join('') + '</tr>').join('') + '</tbody>';
     $('#rk-sec').querySelectorAll<HTMLButtonElement>('[data-sec]').forEach(b => b.onclick = () => { rkSector = b.dataset.sec!; indRanks(); $('#rk-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-    citeBar($('#cite-rk-sec'), { title: `Sector rankings of ${nameOf(pid)}`, sources: [...new Set(secs.flatMap(t => sectorInds(t).map(i => i.source)))], file: `mapthegap_${pid}_sector_ranks`,
+    citeBar($('#cite-rk-sec'), { title: `Sector rankings of ${nameOf(pid)}`, sources: [...new Set(secs.flatMap(t => sectorInds(t).map(i => i.source)))], file: `districtinsights_${pid}_sector_ranks`,
       rows: () => [['district_id', 'district', 'sector', 'indicators', 'score_0_100', 'rank_in_state', 'districts_in_state', 'rank_in_india', 'districts_in_india', 'best_in_state', 'worst_in_state', 'best_in_india', 'worst_in_india'],
         ...srows.map(r => [pid, nameOf(pid), r.t, r.n, r.me ? +r.me.v.toFixed(1) : '', r.sS?.rank ?? '', r.sS?.n ?? '', r.sI?.rank ?? '', r.sI?.n ?? '', r.sS ? dName(r.sS.best.id) : '', r.sS ? dName(r.sS.worst.id) : '', r.sI ? dName(r.sI.best.id) : '', r.sI ? dName(r.sI.worst.id) : ''])] });
     if (!secs.includes(rkSector)) rkSector = secs.includes(sector) ? sector : secs[0];
@@ -267,7 +267,7 @@ const parent = district ? `${district.name}, ${state}` : state;
         rows.map(r => `<tr><td>${esc(r.i.label)}<br><span class="note">${ylab(r.y, r.i.id)} · ${r.i.dir > 0 ? 'higher is better' : 'lower is better'}</span></td><td class="num">${r.me ? fmtU(r.me.v, r.i.unit) : `<span class="note">no ${ylab(r.y, r.i.id)} value</span>`}</td>` +
           `<td class="num ${posCls(r.sS)}">${posTxt(r.sS)}</td><td class="num ${posCls(r.sI)}">${posTxt(r.sI)}</td>` +
           [r.sS?.best, r.sS?.worst].map(c => `<td>${c ? who2(c, r.i.unit, false) : '—'}</td>`).join('') + [r.sI?.best, r.sI?.worst].map(c => `<td>${c ? who2(c, r.i.unit, true) : '—'}</td>`).join('') + '</tr>').join('') + '</tbody>';
-      citeBar($('#cite-rk-ind'), { title: `${rkSector} indicator rankings of ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `mapthegap_${pid}_${rkSector}_ranks`,
+      citeBar($('#cite-rk-ind'), { title: `${rkSector} indicator rankings of ${nameOf(pid)}`, sources: rows.map(r => r.i.source), file: `districtinsights_${pid}_${rkSector}_ranks`,
         rows: () => [['district_id', 'district', 'indicator', 'unit', 'year', 'value', 'rank_in_state', 'districts_in_state', 'rank_in_india', 'districts_in_india', 'best_in_state', 'best_in_state_value', 'worst_in_state', 'worst_in_state_value', 'best_in_india', 'best_in_india_value', 'worst_in_india', 'worst_in_india_value', 'source'],
           ...rows.map(r => [pid, nameOf(pid), r.i.label, r.i.unit, r.y, r.me?.v ?? '', r.sS?.rank ?? '', r.sS?.n ?? '', r.sI?.rank ?? '', r.sI?.n ?? '',
             r.sS ? dName(r.sS.best.id) : '', r.sS?.best.v ?? '', r.sS ? dName(r.sS.worst.id) : '', r.sS?.worst.v ?? '', r.sI ? dName(r.sI.best.id) : '', r.sI?.best.v ?? '', r.sI ? dName(r.sI.worst.id) : '', r.sI?.worst.v ?? '', r.i.source])] });

@@ -1,6 +1,6 @@
-# MapTheGap: Decisions with data
+# District Insights: Decisions with data
 
-MapTheGap is a free, open district diagnostic tool for India. It helps government officials, NGOs and corporate CSR teams see where a district stands, what is holding it back, and where an intervention is most likely to make a difference, before they commit money or effort.
+District Insights (districtinsights.org) is a free, open district diagnostic tool for India. It helps government officials, NGOs and corporate CSR teams see where a district stands, what is holding it back, and where an intervention is most likely to make a difference, before they commit money or effort.
 
 ## Pages
 
@@ -28,7 +28,7 @@ Population Census (1991, 2001, 2011), Economic Census (1990 to 2013), NFHS-5 dis
 
 See [`pipeline/sources.csv`](pipeline/sources.csv) for URLs, licences, download dates and checksums, and [`pipeline/README.md`](pipeline/README.md) for how the data is built.
 
-MapTheGap shows where to look, not why.
+District Insights shows where to look, not why.
 
 ## Working on the site
 
@@ -49,8 +49,8 @@ The site is built with [Astro](https://astro.build) in static mode, with D3 for 
 
 ## Licence
 
-© 2026 MapTheGap. All rights reserved for the site design, code, name and logo. Data files (`public/data/*.json` and `pipeline/` data): CC BY-NC-SA 4.0, following SHRUG. See LICENSE.
+© 2026 District Insights. All rights reserved for the site design, code, name and logo. Data files (`public/data/*.json` and `pipeline/` data): CC BY-NC-SA 4.0, following SHRUG. See LICENSE.
 
 ## Disclaimer
 
-Data compiled from publicly available sources. Provided as is, without warranty. MapTheGap and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.
+Data compiled from publicly available sources. Provided as is, without warranty. District Insights and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.

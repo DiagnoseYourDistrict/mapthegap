@@ -282,7 +282,7 @@ import Base from '../layouts/Base.astro';
     const rows = () => [['indicator_id', 'indicator', 'theme', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])],
       ...allInds.map(i => [i.id, i.label, i.theme, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])];
     const title = `Comparison of ${cmp.map(nameOf).join(', ')}${ctheme === 'all' ? '' : ' (' + X.label + ')'}`;
-    citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'mapthegap_compare', rows });
+    citeBar($('#cite-table'), { title, sources: allInds.map(i => i.source), file: 'districtinsights_compare', rows });
     // profile ladder
     const P: Place[] = cmp.map((p, k) => ({ pid: p, name: nameOf(p), color: css(CC[k]) }));
     const ladInds = themes.flatMap(t => ctheme === 'all' ? KEY[t] || [] : indsOf(t).map(i => i.id));
@@ -291,7 +291,7 @@ import Base from '../layouts/Base.astro';
     $('#ladder-card').hidden = !lad.svg;
     $('#ladder-lead').textContent = `Each line is a place. A dot further right means the place does better than more of its peers on that indicator (${cmp.every(p => levelOf(p) === 's') ? 'each block is ranked among the blocks of its state' : mixed ? 'districts are ranked among all districts in India, blocks among the blocks of their state' : 'ranked among all districts in India'}). Where lines cross, the places differ. Hover a dot for the value and rank. Context indicators with no better or worse direction are left out.`;
     $('#ladder').innerHTML = lad.svg;
-    citeBar($('#cite-ladder'), { title: `Profile of ${cmp.map(nameOf).join(', ')}`, sources: lad.rows.map(r => r.I.source), file: 'mapthegap_compare_profile',
+    citeBar($('#cite-ladder'), { title: `Profile of ${cmp.map(nameOf).join(', ')}`, sources: lad.rows.map(r => r.I.source), file: 'districtinsights_compare_profile',
       rows: () => [['indicator_id', 'indicator', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' better_than_pct', nameOf(p) + ' rank', nameOf(p) + ' of'])],
         ...lad.rows.map(r => [r.id, r.I.label, ...r.p.flatMap((q, k) => [latest(r.id, cmp[k])?.v ?? '', q ? Math.round(q.pct) : '', q?.rank ?? '', q?.n ?? ''])])] });
     // cards: lines over time, or a strip among all peers when there is one year only
@@ -312,7 +312,7 @@ import Base from '../layouts/Base.astro';
       return body ? `<article class="ccard"><h3>${t}</h3>${body}</article>` : '';
     }).join('');
     const cardInds = themes.flatMap(cardIds).map(IND);
-    citeBar($('#cite-cards'), { title, sources: cardInds.map(i => i.source), file: 'mapthegap_compare_highlights',
+    citeBar($('#cite-cards'), { title, sources: cardInds.map(i => i.source), file: 'districtinsights_compare_highlights',
       rows: () => [['indicator_id', 'indicator', 'unit', ...cmp.flatMap(p => [nameOf(p) + ' value', nameOf(p) + ' year'])], ...cardInds.map(i => [i.id, i.label, i.unit, ...cmp.flatMap(p => { const l = latest(i.id, p); return [l?.v ?? '', l?.y ?? '']; })])] });
     if (ctheme !== 'all') ($('#full') as HTMLDetailsElement).open = false;
   }
@@ -348,7 +348,7 @@ import Base from '../layouts/Base.astro';
       return `<article class="ccard tcard"><h3>${esc(i.label)}</h3><div class="note">${i.unit === 'people' ? '' : esc(i.unit) + ' · '}${ylab(yrs[0], i.id)} to ${ylab(yrs[yrs.length - 1], i.id)}${i.dir < 0 ? ' · lower is better' : ''}</div><div class="kchart">${lineChart(i.id, lines, { w: 460, h: 200 })}</div><div class="trrows">${rows}</div></article>`;
     }).join('') : `<p class="note">None of the ${esc(X.label.toLowerCase())} indicators for these ${LV[level].many} have more than one round yet.</p>`;
     $('#tr-one').textContent = one.length && cmp.length ? `Only one round so far, so not shown here (see Data): ${one.map(i => i.label).join('; ')}.` : '';
-    citeBar($('#cite-trends'), { title: `Trends for ${cmp.map(nameOf).join(', ')} (${X.label})`, sources: multi.map(i => i.source), file: 'mapthegap_compare_trends',
+    citeBar($('#cite-trends'), { title: `Trends for ${cmp.map(nameOf).join(', ')} (${X.label})`, sources: multi.map(i => i.source), file: 'districtinsights_compare_trends',
       rows: () => { const out = lineRows(multi[0]?.id || 'flit', []).slice(0, 1); multi.forEach((i, k) => out.push(...lineRows(i.id, all[k] || []).slice(1))); return out; } });
   }
 
@@ -400,7 +400,7 @@ import Base from '../layouts/Base.astro';
       const l = latest(mapInd, h.id); const sg = signal(mapInd, h.id);
       return `<li><i style="background:var(${CC[h.k]})"></i><span class="mn">${esc(h.name)}</span><b class="num">${l ? fmtU(l.v, I.unit) : '—'}</b>${sg ? `<span class="note">rank ${sg.rank} of ${sg.n}</span>` : ''}</li>`;
     }).join('') : '<li class="note">No places yet.</li>';
-    citeBar($('#cite-map'), { title: `${I.label}, ${where}`, sources: [I.source], file: 'mapthegap_compare_map',
+    citeBar($('#cite-map'), { title: `${I.label}, ${where}`, sources: [I.source], file: 'districtinsights_compare_map',
       rows: () => [['id', 'name', 'year', 'value'], ...feats.map((f: any) => { const l = latest(mapInd, f.properties.id); return [f.properties.id, nameOf(f.properties.id), l?.y ?? '', l?.v ?? '']; })] });
   }
 
@@ -510,7 +510,7 @@ import Base from '../layouts/Base.astro';
       return (n === gjs.length && gjs.length < PTH.length ? `<tr class="theme"><td colspan="${gps.length + 1}">Other themes</td></tr>` : '')
         + `<tr><td>${n < gjs.length ? '<b>' + esc(PTH[j]) + '</b>' : esc(PTH[j])}</td>${vs.map(v => `<td class="num ${v != null && v === best ? 'best' : ''} ${v != null && v === worst ? 'worst' : ''}">${v != null ? fmt(v) : '<span class="note">—</span>'}</td>`).join('')}</tr>`;
     }).join('') + '</tbody>' : '';
-    citeBar($('#cite-gpscore'), { title, sources: [PSRC], file: 'mapthegap_compare_panchayats_scores',
+    citeBar($('#cite-gpscore'), { title, sources: [PSRC], file: 'districtinsights_compare_panchayats_scores',
       rows: () => [['measure', ...gps.map(g => `${gname(g)} (${g.c})`)], ...order.map(j => [PTH[j], ...gps.map(g => scores(g, gyear)?.[j] ?? '')])] });
     $('#gp-cards').innerHTML = gjs.map(j => [PTH[j], j] as [string, number]).map(([t, j]) => {
       const vs = gps.map(g => scores(g, gyear)?.[j] ?? null); const ok = vs.filter((v): v is number => v != null);
@@ -535,7 +535,7 @@ import Base from '../layouts/Base.astro';
         return `<div class="kb"><span class="kn"><i style="background:var(${CC[k]})"></i>${esc(gname(gp))}</span><span class="num${v != null && v === best ? ' kbest' : ''}">${v != null ? fmt(v) : '—'}</span><span class="kd ${d == null ? '' : d >= 0 ? 'up' : 'down'}">${d != null && Math.abs(d) > 0 ? (d > 0 ? '▲ +' : '▼ ') + fmt(d) : ''}</span></div>`; }).join('');
       return `<article class="ccard"><h3>${esc(t)}</h3><div class="kind"><div class="kl">Score out of 100 <span class="note">· ${pyl(gyear)}</span></div><div class="kchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t)}: change between rounds">${g}</svg></div><div class="note">Dashed: India average${yA !== yB ? ` · ▲▼ change since ${pyl(yA)}` : ''}</div>${rows}</div></article>`;
     }).join('');
-    citeBar($('#cite-gpcards'), { title, sources: [PSRC], file: 'mapthegap_compare_panchayats',
+    citeBar($('#cite-gpcards'), { title, sources: [PSRC], file: 'districtinsights_compare_panchayats',
       rows: () => [['measure', ...gps.flatMap(g => pyears().map(y => `${gname(g)} (${g.c}) ${pyl(y)}`))], ...PTH.map((t, j) => [t, ...gps.flatMap(g => pyears().map(y => scores(g, y)?.[j] ?? ''))])] });
     // progress table: each panchayat, then the averages it sits in
     const ys = pyears(); const first = ys[0], last = ys[ys.length - 1];
@@ -557,7 +557,7 @@ import Base from '../layouts/Base.astro';
     refs.push(['India average', 'all scored gram panchayats', X.india[first] || null, X.india[last] || null]);
     h += refs.map(([n, s, a, b]) => tr(n, s, a, b, 'ref')).join('');
     $('#gp-prog').innerHTML = gps.length ? h + '</tbody>' : '';
-    citeBar($('#cite-gpprog'), { title: `PAI score progress, ${pyl(first)} to ${pyl(last)}`, sources: [PSRC], file: 'mapthegap_compare_panchayats_progress',
+    citeBar($('#cite-gpprog'), { title: `PAI score progress, ${pyl(first)} to ${pyl(last)}`, sources: [PSRC], file: 'districtinsights_compare_panchayats_progress',
       rows: () => [['place', 'gp_lgd_code', 'detail', ...ys.map(pyl), 'change'],
         ...gps.map(g => { const a = scores(g, first), b = scores(g, last); return [gname(g), g.c, gwhere(g), ...ys.map(y => scores(g, y)?.[0] ?? ''), a && b ? (b[0] - a[0]).toFixed(2) : '']; }),
         ...refs.map(([n, s, a, b]) => [n, '', s, a?.[0] ?? '', b?.[0] ?? '', a && b ? (b[0] - a[0]).toFixed(2) : ''])] });

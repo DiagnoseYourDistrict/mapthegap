@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Panchayats" active="Explore" description="Panchayat Advancement Index scores for every gram panchayat in India, by district and block, with the nine localised SDG themes. Source: Ministry of Panchayati Raj.">
+<Base title="Panchayats" active="Map the Gap" description="Panchayat Advancement Index scores for every gram panchayat in India, by district and block, with the nine localised SDG themes. Source: Ministry of Panchayati Raj.">
   <div class="page-head" slot="head"><div class="wrap">
     <span class="crumb" id="pa-crumb"><a href="?">India</a></span>
     <h1 id="pa-title">Panchayats</h1>
@@ -157,7 +157,7 @@ import Base from '../layouts/Base.astro';
     });
     $('#th-chart').innerHTML = `<svg class="hbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Theme scores">${g}</svg>`;
     $('#th-legend').innerHTML = gradeLegend() + (pA ? `<span><i style="background:var(--surface);border:1.5px solid var(--muted);border-radius:50%"></i>${yl(prevY)}</span>` : '') + (lvl === 'district' ? `<span><i style="background:var(--c2);width:3px"></i>State average</span>` : '') + (lvl !== 'india' ? `<span>▼ India average</span>` : '');
-    citeBar($('#cite-th'), { title: `PAI theme scores, ${name}, ${yl(year)}`, sources: [SRC], file: `mapthegap_pai_themes_${code || 'india'}_${year}`,
+    citeBar($('#cite-th'), { title: `PAI theme scores, ${name}, ${yl(year)}`, sources: [SRC], file: `districtinsights_pai_themes_${code || 'india'}_${year}`,
       rows: () => [['place', 'year', 'theme', 'score', 'previous_round', 'state_average', 'india_average'], ...THEMES.map((th, k) => [name, yl(year), th, here[k + 1], pA?.[k + 1] ?? '', sA?.[k + 1] ?? '', iA?.[k + 1] ?? ''])] });
   }
   const gradeLegend = () => GRADES.slice().reverse().map(g => `<span><i style="background:${css(g[2])}"></i>${g[1]} ${g[0] ? g[0] + '+' : '<40'}</span>`).join('');
@@ -181,7 +181,7 @@ import Base from '../layouts/Base.astro';
     g += `<line x1="${x(md)}" x2="${x(md)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" stroke-dasharray="4 3"/><text x="${x(md) + 4}" y="${m.t + 12}" style="font-size:11px">median ${fmt(md)}</text>`;
     $('#hist').innerHTML = `<svg class="hbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="Distribution of scores">${g}</svg>`;
     $('#hist-legend').innerHTML = gradeLegend();
-    citeBar($('#cite-hist'), { title: `Distribution of PAI scores, ${what}, ${yl(year)}`, sources: [SRC], file: `mapthegap_pai_hist_${dl || st || 'india'}_${year}`,
+    citeBar($('#cite-hist'), { title: `Distribution of PAI scores, ${what}, ${yl(year)}`, sources: [SRC], file: `districtinsights_pai_hist_${dl || st || 'india'}_${year}`,
       rows: () => [['band_from', 'band_to', 'count'], ...bins.map(b => [b.x0, b.x1, b.length])] });
   }
 
@@ -219,7 +219,7 @@ import Base from '../layouts/Base.astro';
       g += `<text x="${W - m.r + 8}" y="${y + 4}" style="font-family:var(--f-data)">${fmt(r.v)} <tspan class="m">· ${r.n.toLocaleString('en-IN')}</tspan></text>`;
     });
     $('#cmp').innerHTML = rows.length ? `<svg class="hbar" viewBox="0 0 ${W} ${H}" role="img" aria-label="${what} ranked">${g}</svg><p class="note">Right-hand numbers: average score · gram panchayats scored.</p>` : '<p class="empty">No data.</p>';
-    citeBar($('#cite-cmp'), { title: `${what} by average PAI score, ${yl(year)}`, sources: [SRC], file: `mapthegap_pai_${what.toLowerCase()}_${dl || st || 'india'}_${year}`,
+    citeBar($('#cite-cmp'), { title: `${what} by average PAI score, ${yl(year)}`, sources: [SRC], file: `districtinsights_pai_${what.toLowerCase()}_${dl || st || 'india'}_${year}`,
       rows: () => [[what.slice(0, -1).toLowerCase(), 'year', 'average_pai', 'p10', 'p90', 'gps_scored'], ...rows.map(r => [r.name, yl(year), r.v.toFixed(2), r.lo?.toFixed(2) ?? '', r.hi?.toFixed(2) ?? '', r.n])] });
   }
 
@@ -238,7 +238,7 @@ import Base from '../layouts/Base.astro';
       + shown.map(r => `<tr><td><b>${esc(r.name)}</b><br><small class="note">LGD ${r.code}</small></td><td>${esc(r.block)}</td><td class="num">${r.ch == null ? '' : (r.ch >= 0 ? '+' : '') + fmt(r.ch)}</td><td class="num"><b>${fmt(r.s![0])}</b> ${gchip(r.s![0])}</td>${r.s!.slice(1).map((v, k) => `<td class="t" style="background:${gcol(v)};color:${ink(v)}" title="${esc(THEMES[k])}: ${fmt(v)}">${Math.round(v)}</td>`).join('')}</tr>`).join('') + '</tbody>';
     $('#gp-table').querySelectorAll<HTMLElement>('th[data-k]').forEach(th => th.onclick = () => { const k = +th.dataset.k!; if (k === sortK) sortDir = -sortDir; else { sortK = k; sortDir = k <= 1 ? 1 : -1; } table(); });
     const more = $('#gp-more'); more.hidden = rows.length <= 100 || showAll; more.textContent = `Show all ${rows.length.toLocaleString('en-IN')}`; more.onclick = () => { showAll = true; table(); };
-    citeBar($('#cite-gp'), { title: `PAI scores of gram panchayats in ${D.n}, ${yl(year)}`, sources: [SRC], file: `mapthegap_pai_gps_${D.lgd}_${year}`,
+    citeBar($('#cite-gp'), { title: `PAI scores of gram panchayats in ${D.n}, ${yl(year)}`, sources: [SRC], file: `districtinsights_pai_gps_${D.lgd}_${year}`,
       rows: () => [['gp_lgd_code', 'gram_panchayat', 'block', 'year', 'pai', ...THEMES.map(t => 'theme_' + t), 'grade', 'change_since_previous_year'], ...rows.map(r => [r.code, r.name, r.block, yl(year), r.s![0], ...r.s!.slice(1), grade(r.s![0])[1], r.ch == null ? '' : r.ch.toFixed(2)])] });
   }
 
@@ -256,7 +256,7 @@ import Base from '../layouts/Base.astro';
     const name = dl ? dname(dl) : st ? sname(st) : 'India';
     $('#pa-title').textContent = dl ? `Panchayats of ${name}` : st ? `Panchayats of ${name}` : 'Panchayats of India';
     $('#pa-crumb').innerHTML = `<a href="?year=${year}">India</a>${st ? ` › <a href="?state=${st}&year=${year}">${esc(sname(st))}</a>` : ''}${dl ? ` › ${esc(name)}` : ''}`;
-    document.title = `${$('#pa-title').textContent} · MapTheGap`;
+    document.title = `${$('#pa-title').textContent} · District Insights`;
   }
 
   async function load() {

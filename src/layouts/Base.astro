@@ -1,13 +1,13 @@
 ---
 import '../styles/global.css';
 interface Props { title: string; description?: string; active?: string; search?: boolean }
-const { title, description = 'MapTheGap: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
+const { title, description = 'District Insights: decisions with data. A free district diagnostic for India from official sources.', active = '', search = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const u = (p: string) => base + p;
 // Four main tabs. Each carries a short line that tells the reader what they can do there.
 // Four main tabs. The short line shows on hover or focus as a subtitle under the tab name.
 const NAV: [string, string, string, string][] = [
-  ['explore/', 'Explore', 'Browse the map and open any place profile', 'M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20'],
+  ['explore/', 'Map the Gap', 'Browse the map and open any place profile', 'M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20zM9 4v13.5M15 6.5V20'],
   ['frameworks/', 'Diagnose', 'Find what holds your area back', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6'],
   ['compare/', 'Compare', 'Put places side by side on any indicator', 'M5 20V10M12 20V4M19 20v-7'],
   ['report/', 'Report', 'Download a PDF diagnostic for your area', 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6'],
@@ -17,7 +17,7 @@ const FOOT: [string, string][] = [
   ['about/', 'About'], ['data/#sources', 'Data sources'], ['data/#method', 'Methodology'], ['frameworks/?fw=sdg', 'SDG targets'], ['about/#contact', 'Contact'],
 ];
 const MORE: [string, string][] = [['panchayats/', 'Panchayats (PAI)'], ['trends/', 'Trends since 1991'], ['solutions/', 'Solutions library'], ['frameworks/', 'All frameworks']];
-const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
+const fullTitle = title === 'District Insights India' ? title : `${title} · District Insights`;
 ---
 <!doctype html>
 <html lang="en">
@@ -32,15 +32,15 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 </head>
-<body class={title === 'MapTheGap India' ? 'home' : undefined}>
+<body class={title === 'District Insights India' ? 'home' : undefined}>
 <header class="topbar"><div class="wrap">
-  <a class="logo" href={u('')} aria-label="MapTheGap home">
+  <a class="logo" href={u('')} aria-label="District Insights home">
     <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9" fill="#16708f"/><path d="M8.5 30V10l7.5 9.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 30V10L24 19.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="27.5" r="3.4" fill="#e3a72f"/></svg>
-    <b><span class="wm">MapThe<span>Gap</span></span><small>Decisions with data</small></b>
+    <b><span class="wm">District<span> Insights</span></span><small>Decisions with data</small></b>
   </a>
   {search && <div class="hsearch search"><label for="hsearch" class="sr">Search a district or block</label><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="hsearch" type="search" placeholder="Search a district or block" autocomplete="off"></div>}
   <nav class="tabsnav" aria-label="Main">
-    {NAV.map(([p, l, d, icon]) => <a href={u(p)} class={l === 'Compare' ? 'key' : undefined} aria-current={active === l ? 'page' : undefined} aria-describedby={'tabd-' + l}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg><b>{l}</b><span class="tsub" id={'tabd-' + l} role="tooltip">{d}</span></a>)}
+    {NAV.map(([p, l, d, icon]) => <a href={u(p)} class={l === 'Compare' ? 'key' : undefined} aria-current={active === l ? 'page' : undefined} aria-describedby={'tabd-' + l.replace(/\s+/g, '')}><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg><b>{l}</b><span class="tsub" id={'tabd-' + l.replace(/\s+/g, '')} role="tooltip">{d}</span></a>)}
   </nav>
 </div></header>
 
@@ -48,11 +48,11 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
 <main class="wrap"><slot /></main>
 
 <footer class="site"><div class="wrap">
-  <span><b>MapTheGap</b> · Decisions with data</span>
+  <span><b>District Insights</b> · Decisions with data</span>
   <nav class="flinks" aria-label="About this site">{FOOT.map(([p, l]) => <a href={u(p)}>{l}</a>)}</nav>
   <nav class="flinks" aria-label="More tools"><span>More tools:</span>{MORE.map(([p, l]) => <a href={u(p)}>{l}</a>)}<a href="https://github.com/DiagnoseYourDistrict/mapthegap" rel="noopener">Source on GitHub</a></nav>
-  <span>© 2026 MapTheGap. All rights reserved.</span>
-  <span class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. MapTheGap and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.</span>
+  <span>© 2026 District Insights. All rights reserved.</span>
+  <span class="fine"><b>Disclaimer:</b> Data compiled from publicly available sources. Provided as is, without warranty. District Insights and its owners are not responsible for its accuracy or for decisions based on it. Verify figures with the original source before use.</span>
   <span class="fine">Data: CC BY-NC-SA 4.0 · SHRUG (Development Data Lab) · MoHFW / IIPS · Census of India · MoSPI · MoRD</span>
 </div></footer>
 <div class="tip" id="tip" hidden></div>
@@ -60,7 +60,7 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
   <div class="gbox">
     <div class="ghead"><div><h2 id="g-title">Free access</h2><p id="g-sub">One minute · asked once</p></div><button type="button" class="gclose" id="g-close">Not now</button></div>
     <form class="gform" id="gform" novalidate>
-      <p class="gwhy full" id="g-why">MapTheGap is free. Tell us who you are so we can keep it free and improve it for people like you.</p>
+      <p class="gwhy full" id="g-why">District Insights is free. Tell us who you are so we can keep it free and improve it for people like you.</p>
       <label>Full name<input id="g-name" name="name" autocomplete="name" required></label>
       <label>Designation<input id="g-desig" name="designation" autocomplete="organization-title" required></label>
       <label class="full">Organisation<input id="g-org" name="organisation" autocomplete="organization" required></label>
@@ -68,7 +68,7 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
       <label><span>Mobile <span class="opt">(optional)</span></span><input id="g-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
       <label class="full">Purpose<select id="g-purpose" name="purpose" required>
         <option value="">Choose one</option><option>Government Strategy and Planning</option><option>NGO Strategy and Planning</option><option>CSR Strategy and Planning</option><option>Research and Learning</option><option>Media</option><option>Others</option></select></label>
-      <label class="ck full"><input type="checkbox" id="g-consent" required>I agree that MapTheGap may store these details to understand who uses the tool. I understand the data comes from public sources and I will verify it before use.</label>
+      <label class="ck full"><input type="checkbox" id="g-consent" required>I agree that District Insights may store these details to understand who uses the tool. I understand the data comes from public sources and I will verify it before use.</label>
       <p class="gerr full" id="g-err" hidden></p>
       <button type="submit" class="full" id="g-go">Get free access</button>
     </form>
@@ -115,9 +115,9 @@ const fullTitle = title === 'MapTheGap India' ? title : `${title} · MapTheGap`;
       const tick = () => {
         if (document.visibilityState !== 'visible' || registered()) return;
         t += 10; LSset('mtg_t', String(t));
-        if (t >= LIMIT && G.hidden) open('You have been exploring for a few minutes. Sign up once to keep using MapTheGap for free.', false);
+        if (t >= LIMIT && G.hidden) open('You have been exploring for a few minutes. Sign up once to keep using District Insights for free.', false);
       };
-      if (t >= LIMIT) open('You have been exploring for a few minutes. Sign up once to keep using MapTheGap for free.', false);
+      if (t >= LIMIT) open('You have been exploring for a few minutes. Sign up once to keep using District Insights for free.', false);
       setInterval(tick, 10000);
     }
     $('#gform').addEventListener('submit', e => {

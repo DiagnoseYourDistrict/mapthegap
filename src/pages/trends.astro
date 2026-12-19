@@ -43,7 +43,7 @@ import Base from '../layouts/Base.astro';
       const blocksSkipped = I.level === 'd' && cmp.some(p => levelOf(p) === 's');
       div.innerHTML = `<h3>${esc(I.label)}</h3><div class="src">${I.unit === 'people' ? '' : esc(I.unit) + ' · '}${esc(I.source)}${I.note ? ' · ' + esc(I.note) : ''}${blocksSkipped ? ' · districts only' : ''}</div>${lineChart(id, lines)}`;
       const c = document.createElement('div'); div.appendChild(c);
-      citeBar(c, { title: `${I.label} over time: ${lines.map(l => l.name).join(', ')}`, sources: [I.source], file: `mapthegap_trend_${id}`, rows: () => lineRows(id, lines) });
+      citeBar(c, { title: `${I.label} over time: ${lines.map(l => l.name).join(', ')}`, sources: [I.source], file: `districtinsights_trend_${id}`, rows: () => lineRows(id, lines) });
     }
   }
 

@@ -20,7 +20,7 @@ const SECTORS: [string, string, string][] = [
   ['Panchayats', 'Panchayats', 'M3 10l9-6 9 6M5 10v9M19 10v9M9.7 10v9M14.3 10v9M3 20h18'],
 ];
 ---
-<Base title="MapTheGap India" search={false}>
+<Base title="District Insights India" search={false}>
   <section class="hero" slot="head" aria-labelledby="hero-h">
     <div class="wrap hero-grid">
       <div class="hero-text">
@@ -149,7 +149,7 @@ const SECTORS: [string, string, string][] = [
       ind, value: id => latest(ind, id), name: f => nameOf(f.properties.id), onClick: id => { location.href = placeUrl(id); } });
     $('#legend').innerHTML = legendHTML(ind, vals);
     animateMap($<SVGSVGElement>('#map'));
-    citeBar($('#cite-map'), { title: `${I.label} by district, India`, sources: [I.source], file: 'mapthegap_india_flit',
+    citeBar($('#cite-map'), { title: `${I.label} by district, India`, sources: [I.source], file: 'districtinsights_india_flit',
       rows: () => [['district_id', 'district', 'state', 'year', 'value'], ...feats.map((f: any) => { const l = latest(ind, f.properties.id); return [f.properties.id, nameOf(f.properties.id), S.meta.districts[f.properties.id].s, l?.y ?? '', l?.v ?? '']; })] });
   })();
 </script>

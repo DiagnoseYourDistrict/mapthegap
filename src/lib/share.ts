@@ -42,7 +42,7 @@ const today = () => new Date().toLocaleDateString('en-GB', { day: 'numeric', mon
 /** Citation line: what the chart shows, its sources, the link to this exact view and the access date. */
 export function citation(title: string, sources: string[]) {
   const src = [...new Set(sources)].join('; ');
-  return `MapTheGap (${new Date().getFullYear()}). ${title}. Data: ${src}. ${location.href} (accessed ${today()}).`;
+  return `District Insights (${new Date().getFullYear()}). ${title}. Data: ${src}. ${location.href} (accessed ${today()}).`;
 }
 
 /**

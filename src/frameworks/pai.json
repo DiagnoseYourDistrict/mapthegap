@@ -1,7 +1,7 @@
 {
   "id": "pai",
   "name": "Panchayat Advancement Index",
-  "idea": "The Ministry of Panchayati Raj scores every gram panchayat on 435 local indicators grouped into the nine themes of the Localised Sustainable Development Goals. MapTheGap uses only this source at panchayat level.",
+  "idea": "The Ministry of Panchayati Raj scores every gram panchayat on 435 local indicators grouped into the nine themes of the Localised Sustainable Development Goals. District Insights uses only this source at panchayat level.",
   "rule": "District values are the average score (0-100) of all scored gram panchayats in the district. Each theme is graded with the ministry's own bands: Achiever 90+, Front Runner 75 to 90, Performer 60 to 75, Aspirant 40 to 60, Beginner below 40. A theme is also compared with the median district in the state and in India, and with the district's own score in the previous round.",
   "grades": [
     {"label": "Achiever (A+)", "min": 90, "cls": "g"},

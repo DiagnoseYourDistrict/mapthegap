@@ -378,7 +378,7 @@ export async function gapView(body: HTMLElement, pid: string, onPick: (id: strin
   const X = IND(xi), Y = IND(yi);
   citeBar(body.querySelector<HTMLElement>('#gx-cite')!, {
     title: `${Y.label} against ${X.label}${st.mode === 'change' ? ' (change between rounds)' : ''}, ${st.scope === 'india' ? 'districts in India' : st.scope === 'state' ? 'districts in ' + stateName(pid) : 'blocks in ' + stateName(pid)}`,
-    sources: [X.source, Y.source], file: `mapthegap_gap_${yi}_${xi}_${st.scope}`,
+    sources: [X.source, Y.source], file: `districtinsights_gap_${yi}_${xi}_${st.scope}`,
     rows: () => [['place_id', 'place', 'state', st.mode === 'change' ? `change_${xi}` : `${xi}_${xy}`, st.mode === 'change' ? `change_${yi}` : `${yi}_${yy}`, 'fitted', 'residual'],
       ...pts.map(p => { const pr = f ? f.icpt + f.slope * p.x : null; return [p.id, nameOf(p.id), stateName(p.id), p.x, p.y, pr == null ? '' : pr.toFixed(2), pr == null ? '' : (p.y - pr).toFixed(2)]; })],
   });

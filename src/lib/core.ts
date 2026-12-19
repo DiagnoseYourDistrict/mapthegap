@@ -1,5 +1,5 @@
 // Shared data access and ranking logic for every page.
-// The rules are the same as the first MapTheGap release: districts are ranked across India,
+// The rules are the same as the first District Insights release: districts are ranked across India,
 // blocks within their state, each on the latest year available for that place.
 
 export const B = import.meta.env.BASE_URL.replace(/\/?$/, '/');

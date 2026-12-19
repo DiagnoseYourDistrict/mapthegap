@@ -130,7 +130,7 @@
 
 /* ---------- print ---------- */
 @page{size:A4;margin:12mm 0 12mm;
-  @bottom-center{content:"MapTheGap · District Diagnostic Report · page " counter(page);font:8pt Inter,sans-serif;color:#5b6876}}
+  @bottom-center{content:"District Insights · District Diagnostic Report · page " counter(page);font:8pt Inter,sans-serif;color:#5b6876}}
 @page :first{margin:0;@bottom-center{content:none}}
 @media print{
   html,body{background:#fff!important}
