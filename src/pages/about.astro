@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const GH = 'https://github.com/DiagnoseYourDistrict/mapthegap';
 ---
 <Base title="About" description="What District Insights is, who it is for, and how to reach the team.">
   <div class="page-head" slot="head"><div class="wrap">
@@ -30,7 +29,7 @@ const GH = 'https://github.com/DiagnoseYourDistrict/mapthegap';
   <section class="chapter" id="contact">
     <h2>Contact</h2>
     <div class="prose">
-      <p>To report a wrong figure, suggest a dataset or ask a question, <a href={`${GH}/issues`} rel="noopener">open an issue on GitHub</a>. Please name the place, the indicator and the page link, so we can trace the number to its source.</p>
+      <p>To report a wrong figure, suggest a dataset or ask a question, write to the District Insights team. Please name the place, the indicator and the page link, so we can trace the number to its source.</p>
     </div>
   </section>
 </Base>

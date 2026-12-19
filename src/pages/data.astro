@@ -4,7 +4,6 @@ import path from 'node:path';
 import Base from '../layouts/Base.astro';
 import meta from '../../public/data/meta.json';
 import sources from '../../public/data/sources.json';
-const GH = 'https://github.com/DiagnoseYourDistrict/mapthegap';
 const THEMES = ['Education', 'Health', 'Nutrition', 'Panchayats', 'Jobs and livelihoods', 'Industry and enterprise', 'Agriculture and livestock', 'Infrastructure', 'Growth', 'Population'];
 const srcName = Object.fromEntries((sources as any[]).map(s => [s.source_id, s.name]));
 const yl = (meta as any).year_labels as Record<string, Record<string, string>>;
@@ -19,7 +18,7 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
 <Base title="Data and methods" description="Every dataset District Insights uses, with its publisher, years, level, licence and a download link.">
   <div class="page-head" slot="head"><div class="wrap">
     <h1>Data and methods</h1>
-    <p>Every figure on this site comes from a published source listed here. The data is built by scripts in the <a href={`${GH}/tree/main/pipeline`} style="color:var(--band-ink)">pipeline folder</a> on GitHub, which check each file and record its checksum, so anyone can trace a number back to its source.</p>
+    <p>Every figure on this site comes from a published source listed here. The data is built by scripts that check each file and record its checksum, so anyone can trace a number back to its source.</p>
   </div></div>
 
   <section class="chapter" id="method">
@@ -35,12 +34,12 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
         <td><a href={s.original_url} target="_blank" rel="noopener">{s.name}</a>{s.via && <> <span class="note">via <a href={s.via_url} target="_blank" rel="noopener">{s.via}</a></span></>}{s.notes && <div class="note" style="white-space:normal">{s.notes}</div>}</td>
         <td style="white-space:normal">{s.publisher}</td><td>{s.years}</td><td style="white-space:normal">{s.levels}</td><td style="white-space:normal">{s.licence}</td></tr>)}</tbody>
     </table></div>
-    <p class="note">Machine-readable: <a href={`${GH}/blob/main/pipeline/sources.csv`}>sources.csv</a> (URL, download date, licence, checksum) and <a href={`${GH}/blob/main/pipeline/tidy/MANIFEST.csv`}>MANIFEST.csv</a> (SHA-256 of every data file).</p>
+    <p class="note">For each source we keep the URL, download date, licence and a SHA-256 checksum of every data file.</p>
   </section>
 
   <section class="chapter">
     <h2>Indicators</h2>
-    <div class="toolbar"><button class="btn" id="dl-cat">Download the indicator list (CSV)</button><span class="note">Each row has a button for all district values. Block values for every state are in the <a href={`${GH}/tree/main/pipeline/tidy`}>tidy files</a>.</span></div>
+    <div class="toolbar"><button class="btn" id="dl-cat">Download the indicator list (CSV)</button><span class="note">Each row has a button for all district values. Block values can be downloaded from each map and ranking.</span></div>
     <div class="tablewrap"><table>
       <thead><tr><th>Indicator</th><th>Unit</th><th>Years</th><th>Level</th><th>Source</th><th>Download</th></tr></thead>
       <tbody>{THEMES.map(t => <>
@@ -59,15 +58,15 @@ const crosswalkBuilt: string = fs.existsSync(cwPath) ? JSON.parse(fs.readFileSyn
       <div class="card"><h3>Census 2011 units</h3><p>All data is shown on Census 2011 boundaries: {Object.keys((meta as any).districts).length} districts and their sub-districts (shown as blocks). Long-run series from 1991 are harmonised to these boundaries by SHRUG. Districts are ranked across India; blocks within their state.</p></div>
       <div class="card"><h3>Today's districts, blocks and panchayats</h3>
         {crosswalkBuilt
-          ? <p>Search also finds today's districts, blocks and gram panchayats from the Local Government Directory (LGD). Each is linked to the 2011 unit that holds its data, with the share of the 2011 population it covers. Built: {crosswalkBuilt}. Method: <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>crosswalk README</a>.</p>
-          : <p>About 140 districts created after 2011 are shown inside their 2011 parent district. Search by the 2011 name. Method: <a href={`${GH}/blob/main/pipeline/crosswalk/README.md`}>crosswalk README</a>.</p>}
+          ? <p>Search also finds today's districts, blocks and gram panchayats from the Local Government Directory (LGD). Each is linked to the 2011 unit that holds its data, with the share of the 2011 population it covers. Built: {crosswalkBuilt}.</p>
+          : <p>About 140 districts created after 2011 are shown inside their 2011 parent district. Search by the 2011 name.</p>}
       </div>
     </div>
   </section>
 
   <section class="chapter" id="frameworks">
     <h2>Frameworks, similar places and solutions</h2>
-    <p>Each framework on the <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}frameworks/`}>Frameworks</a> page is a rule file in <code>src/frameworks/</code>: binding constraints (Hausmann, Rodrik and Velasco; UNICEF's nutrition framework), NITI Aayog's SDG India Index and Aspirational Districts methods, NITI Aayog's MPI indicators and weights (Alkire-Foster), the Ministry of Panchayati Raj's PAI grades, theory of change (NITI DMEO output-outcome framework), the RMNCH+A life cycle and structural change. The full rulebook, with every target, weight, branch and citation, is <a href="https://github.com/DiagnoseYourDistrict/mapthegap/blob/main/docs/FRAMEWORKS.md">docs/FRAMEWORKS.md</a>.</p>
+    <p>Each framework on the <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}frameworks/`}>Frameworks</a> page is a rule file in <code>src/frameworks/</code>: binding constraints (Hausmann, Rodrik and Velasco; UNICEF's nutrition framework), NITI Aayog's SDG India Index and Aspirational Districts methods, NITI Aayog's MPI indicators and weights (Alkire-Foster), the Ministry of Panchayati Raj's PAI grades, theory of change (NITI DMEO output-outcome framework), the RMNCH+A life cycle and structural change.</p>
     <p><b>Similar places.</b> For each district, the 10 nearest districts in India (for a block, the 10 nearest blocks in its state) by standardised distance on log population, urban share, SC and ST share (Census 2011), forest share of village land (2011) and log night-time light per km² (latest VIIRS). These are the default peers in Compare and in the binding-constraints tests.</p>
     <p><b>Solutions.</b> Each intervention names the central scheme that funds it and the strongest published Indian evaluations (randomised trials and well-identified studies), rated strong, moderate, mixed or limited. Where we found no rigorous evaluation of a scheme we say so. Matches are evidence from elsewhere, not a forecast.</p>
   </section>
