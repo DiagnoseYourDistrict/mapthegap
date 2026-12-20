@@ -52,8 +52,8 @@ a{color:var(--accent)}
 a.btn.primary:hover,button.btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 .tabsnav{display:flex;align-items:stretch;gap:2px;margin-left:auto;align-self:stretch}
 .hsearch+.tabsnav{margin-left:0}
-.tabsnav a{position:relative;display:flex;align-items:center;gap:7px;padding:0 14px;text-decoration:none;color:var(--muted);border-radius:8px;margin-block:6px}
-.tabsnav a b{font:600 15px/1 var(--f-display);letter-spacing:-.005em}
+.tabsnav a{position:relative;display:flex;align-items:center;gap:7px;padding:0 12px;text-decoration:none;color:var(--muted);border-radius:8px;margin-block:6px}
+.tabsnav a b{font:600 15px/1 var(--f-display);letter-spacing:-.005em;white-space:nowrap}
 .tabsnav .ti{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabsnav a:hover,.tabsnav a:focus-visible{color:var(--ink);background:var(--soft)}
 .tabsnav a[aria-current="page"]{color:var(--accent)}
